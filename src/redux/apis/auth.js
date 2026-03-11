@@ -1,0 +1,159 @@
+import Cookies from 'js-cookie';
+import { handleApiError } from '../../utils/apiError';
+import apiClient from '../../utils/axois';
+import {
+  removeUserDetails,
+  updateUserDetails,
+} from '../slices/userDetailsSlice';
+import encryptData from '../../utils/encrypt';
+
+// Login API
+export const userLogin = (params) => async (dispatch) => {
+  dispatch(removeUserDetails());
+  try {
+    const payload = {
+      username: encryptData(params.username),
+      password: encryptData(params.password),
+      // username: params.username,
+      // password: params.password,
+      captchaInput: params.captchaInput,
+      captchaToken: params.captchaToken,
+    };
+    const response = await apiClient.post('/users/admin/signin', payload, {
+      headers: {
+        skipAuth: true,
+      },
+    });
+    console.log("response",response);
+    
+    const { data } = response;
+    if (response.data.statusCode === 200) {
+      console.log("response",data?.data.role);
+      
+      Cookies.set('accessToken', data.data.accessToken, { expires: 1 });
+      dispatch(
+        updateUserDetails({
+          username: data?.data?.username,
+          name: data.data?.fullName,
+          userId: data?.data?._id,
+          userRole: data?.data.role,
+          profileId:data.data?.profile?._id
+        })
+      );
+    }
+    return data;
+  } catch (error) {
+    return handleApiError(error);
+  }
+};
+
+
+export const sendOTP = async ({phoneNumber }) => {
+  try {
+    const response = await apiClient.post('/student/send-otp', {
+      phoneNumber,
+    });
+    console.log("resss",response);
+    
+    if (response.status === 200 && response.data.success) {
+      return response.data;
+    } else {
+      throw new Error(response.data.message || 'Failed to send OTP');
+    }
+  } catch (error) {
+    return handleApiError(error);
+  }
+};
+
+export const verifyOTP = (params) => async (dispatch) => {
+  try {
+    const response = await apiClient.post('/student/verify-otp', {
+      phoneNumber: params.phoneNumber,
+      phoneOtp: params.phoneOtp,
+    });
+
+    if (response.data.success) {
+      const { accessToken, email, phoneNumber, role, userId } =
+        response.data.data;
+
+      // Store token in cookies
+      Cookies.set('accessToken', accessToken, { expires: 1 });
+
+      // Update Redux store with user details
+      dispatch(
+        updateUserDetails({
+          email,
+          phoneNumber,
+          userId,
+          userRole: role,
+        })
+      );
+
+      return response.data;
+    } else {
+      throw new Error(response.data.message || 'Failed to verify OTP');
+    }
+  } catch (error) {
+    return handleApiError(error);
+  }
+};
+
+
+// Change Password API
+export const changePassword = (params) => async (dispatch) => {
+  try {
+    const payload = {
+      currentPassword: encryptData(params.currentPassword),
+      newPassword: encryptData(params.newPassword),
+    };
+    const response = await apiClient.post('/pass/update-password', payload);
+    return response.data;
+  } catch (error) {
+    return handleApiError(error);
+  }
+};
+
+// Change Password API
+export const resetPassword = (params) => async (dispatch) => {
+  try {
+    const payload = {
+      token: params.token,
+      newPassword: encryptData(params.newPassword),
+    };
+    const response = await apiClient.post('/pass/reset-password', payload);
+    return response.data;
+  } catch (error) {
+    return handleApiError(error);
+  }
+};
+
+// Send Reset password link API
+export const sendLink = (payload) => async (dispatch) => {
+  try {
+    const response = await apiClient.post(
+      '/pass/send-reset-password-link',
+      payload
+    );
+    return response.data;
+  } catch (error) {
+    return handleApiError(error);
+  }
+};
+
+// Captcha API
+export const fetchCaptcha = async () => {
+  try {
+    const response = await apiClient.get(
+      '/captcha/generate',
+      { generate: 'captcha' },
+      {
+        headers: {
+          skipAuth: true,
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    return handleApiError(error);
+  }
+};
