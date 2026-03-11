@@ -324,7 +324,7 @@ const JoinMemberForm = () => {
               >
                 <img src="/logo_ram.png" alt="RAM Logo" />
               </div>
-              <div className="hidden sm:block">
+              <div className="">
                 <h1
                   className={`text-xl font-black ${theme.maroonText} leading-none`}
                 >
@@ -374,6 +374,9 @@ const JoinMemberForm = () => {
         {/* Mobile Menu Dropdown */}
         {isMenuOpen && (
           <div className="md:hidden bg-white border-b border-gray-200 p-4 space-y-4 shadow-xl">
+            <a href="/" className="block font-bold text-gray-800">
+              Home
+            </a>
             <a href="#vision" className="block font-bold text-gray-800">
               Our Vision
             </a>
@@ -400,7 +403,9 @@ const JoinMemberForm = () => {
             </div>
             <h2 className="text-4xl lg:text-6xl font-black leading-[1.1]">
               राष्ट्र प्रथम, <br />
-              <span className="text-[#FF7700]">सदस्य सदैव।</span>
+              <span className="text-[#FF7700] block mt-2 md:mt-6">
+                सदस्य सदैव।
+              </span>
             </h2>
             <p className="text-lg text-red-100/70 max-w-md leading-relaxed">
               Become a verified member of RAM and lead the change in your

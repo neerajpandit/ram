@@ -302,7 +302,7 @@
 
 // export default LandingPage;
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay } from 'swiper/modules';
@@ -323,10 +323,15 @@ import {
   MapPin,
   Calendar,
 } from 'lucide-react';
+import {
+  fetchStateList,
+} from '../../redux/apis/stateDist';
+import { useDispatch } from 'react-redux';
 
 const LandingPage = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 const navigate = useNavigate();
+const dispatch = useDispatch();
   // Custom RAM Theme Colors
   const theme = {
     maroon: 'bg-[#631919]',
@@ -336,6 +341,17 @@ const navigate = useNavigate();
     saffronText: 'text-[#FF7700]',
     goldText: 'text-[#D4AF37]', // Gold color from the bow/wreath
   };
+
+    const loadStates = () => {
+      dispatch(fetchStateList({ limit: 100 })).then((res) => {
+        if (res.success){}
+      });
+    };
+
+      useEffect(() => {
+        loadStates();
+      }, []);
+    
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans selection:bg-orange-200">
@@ -352,7 +368,7 @@ const navigate = useNavigate();
                 <br />
                 {/* <span className="text-white">RAM</span> */}
               </div>
-              <div className="hidden sm:block">
+              <div className="">
                 <h1
                   className={`text-xl font-black ${theme.maroonText} leading-none`}
                 >
@@ -405,6 +421,9 @@ const navigate = useNavigate();
         {/* Mobile Menu Dropdown */}
         {isMenuOpen && (
           <div className="md:hidden bg-white border-b border-gray-200 p-4 space-y-4 shadow-xl">
+            <a href="/" className="block font-bold text-gray-800">
+              Home
+            </a>
             <a href="#vision" className="block font-bold text-gray-800">
               Our Vision
             </a>
@@ -422,63 +441,67 @@ const navigate = useNavigate();
       </nav>
 
       {/* --- HERO SECTION --- */}
-      <section className="relative pt-32 pb-20 lg:pt-52 lg:pb-40 px-4 overflow-hidden">
-        {/* Background Accents */}
-        <div className="absolute top-0 right-0 w-full lg:w-1/2 h-full bg-orange-50 -z-10 skew-x-[-12deg] translate-x-32 hidden lg:block"></div>
+      <section className="relative pt-24 pb-16 md:pt-32 md:pb-20 lg:pt-48 lg:pb-32 px-4 overflow-hidden">
+        {/* Background Accent */}
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-orange-50 -z-10 skew-x-[-12deg] translate-x-32 hidden lg:block"></div>
 
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
-          <div className="text-center lg:text-left space-y-8">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow-sm border border-orange-100 text-orange-600 text-sm font-black tracking-wide">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+          {/* LEFT CONTENT */}
+          <div className="text-center lg:text-left space-y-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow border border-orange-100 text-orange-600 text-xs sm:text-sm font-bold">
               <Flag size={16} /> नवनिर्माण की ओर अग्रसर
             </div>
+
             <h2
-              className={`text-5xl md:text-7xl lg:text-8xl font-black ${theme.maroonText} leading-[1]`}
+              className={`font-black leading-tight 
+        text-4xl sm:text-5xl md:text-6xl lg:text-7xl ${theme.maroonText}`}
             >
               शौर्य, सेवा,
               <br />
-              <span
-                className={`block mt-4 md:mt-6 lg:mt-8 ${theme.saffronText}`}
-              >
+              <span className={`block mt-2 md:mt-4 ${theme.saffronText}`}>
                 समर्पण।
               </span>
             </h2>
-            <p className="text-lg md:text-xl text-gray-600 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-              Join the <b> राष्ट्रीय अधिकार मोर्चा (RAM)</b>. We are a movement
+
+            <p className="text-sm sm:text-base md:text-lg text-gray-600 max-w-lg mx-auto lg:mx-0">
+              Join the <b>राष्ट्रीय अधिकार मोर्चा (RAM)</b>. We are a movement
               dedicated to the empowerment of every citizen through justice and
               rights.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-4">
+            {/* Buttons */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
               <button
                 onClick={() => navigate('/join-as-member')}
-                className={`group bg-[#FF7700] text-white px-10 py-5 rounded-2xl font-black text-xl flex items-center justify-center gap-3 shadow-2xl shadow-orange-200 hover:bg-orange-600 transition-all active:scale-95`}
+                className="group bg-[#FF7700] text-white px-8 py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg hover:bg-orange-600 transition"
               >
                 BECOME A MEMBER
-                <ChevronRight className="group-hover:translate-x-1 transition-transform" />
+                <ChevronRight className="group-hover:translate-x-1 transition" />
               </button>
+
               <button
-                className={`px-10 py-5 rounded-2xl font-bold text-lg border-2 ${theme.maroonBorder} ${theme.maroonText} hover:bg-red-50 transition-colors`}
+                className={`px-8 py-4 rounded-xl font-bold border-2 ${theme.maroonBorder} ${theme.maroonText} hover:bg-red-50 transition`}
               >
                 Our Manifesto
               </button>
             </div>
           </div>
 
-          {/* Visual Element */}
-          <div className="relative group">
-            <div className="absolute -inset-4 bg-gradient-to-tr from-orange-400 to-red-800 rounded-[3rem] opacity-20 blur-2xl group-hover:opacity-30 transition-opacity"></div>
+          {/* RIGHT IMAGE SLIDER */}
+          <div className="relative">
+            <div className="absolute -inset-4 bg-gradient-to-tr from-orange-400 to-red-800 rounded-3xl opacity-20 blur-2xl"></div>
 
-            <div className="relative bg-white p-4 rounded-[3rem] shadow-2xl border border-white">
+            <div className="relative bg-white p-3 rounded-3xl shadow-xl">
               <Swiper
                 modules={[Autoplay]}
                 autoplay={{ delay: 2500, disableOnInteraction: false }}
-                loop={true}
-                className="rounded-[2.5rem]"
+                loop
+                className="rounded-2xl"
               >
                 <SwiperSlide>
                   <img
                     src="https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?auto=format&fit=crop&q=80&w=1000"
-                    className="w-full h-[350px] md:h-[500px] object-cover rounded-[2.5rem]"
+                    className="w-full h-[220px] sm:h-[300px] md:h-[400px] lg:h-[480px] object-cover rounded-2xl"
                     alt=""
                   />
                 </SwiperSlide>
@@ -486,7 +509,7 @@ const navigate = useNavigate();
                 <SwiperSlide>
                   <img
                     src="https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&q=80&w=1000"
-                    className="w-full h-[350px] md:h-[500px] object-cover rounded-[2.5rem]"
+                    className="w-full h-[220px] sm:h-[300px] md:h-[400px] lg:h-[480px] object-cover rounded-2xl"
                     alt=""
                   />
                 </SwiperSlide>
@@ -494,19 +517,21 @@ const navigate = useNavigate();
                 <SwiperSlide>
                   <img
                     src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1000"
-                    className="w-full h-[350px] md:h-[500px] object-cover rounded-[2.5rem]"
+                    className="w-full h-[220px] sm:h-[300px] md:h-[400px] lg:h-[480px] object-cover rounded-2xl"
                     alt=""
                   />
                 </SwiperSlide>
               </Swiper>
 
-              <div className="absolute -bottom-6 -left-6 bg-white p-6 rounded-2xl shadow-xl border border-gray-100 hidden sm:flex items-center gap-4">
-                <div className="w-14 h-14 bg-orange-500 rounded-full flex items-center justify-center text-white">
-                  <Users size={28} />
+              {/* Support Card */}
+              <div className="absolute -bottom-5 left-4 md:left-6 bg-white px-4 py-3 rounded-xl shadow-lg border flex items-center gap-3">
+                <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white">
+                  <Users size={20} />
                 </div>
+
                 <div>
-                  <p className="text-2xl font-black text-gray-900">10L+</p>
-                  <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                  <p className="text-lg font-black text-gray-900">10L+</p>
+                  <p className="text-[10px] uppercase font-bold text-gray-400">
                     Global Supporters
                   </p>
                 </div>
