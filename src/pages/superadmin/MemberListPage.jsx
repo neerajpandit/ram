@@ -10,10 +10,7 @@ import Search from '../../components/Search';
 import Underline from '../../components/Underline';
 import { fetchMemberList } from '../../redux/apis/member'; // updated API
 // import AddMemberModal from './components/AddMemberModal';
-import {
-  Download,
-} from 'lucide-react';
-
+import { Download } from 'lucide-react';
 
 const MemberListPage = () => {
   const dispatch = useDispatch();
@@ -111,54 +108,54 @@ const MemberListPage = () => {
   };
 
   // Table columns
-    const columns = useMemo(
+  const columns = useMemo(
     () => [
-        {
-        Header: 'Form Number',
-        accessor: 'formNumber',
-        },
-        {
+      {
+        Header: 'Application Number',
+        accessor: 'applicationNo',
+      },
+      {
         Header: 'Name',
         accessor: 'name',
-        },
-        {
+      },
+      {
         Header: 'Cell / प्रकोष्ठ',
         accessor: 'prakoshth',
         Cell: ({ value }) =>
-            value ? (
+          value ? (
             <div>
-                <div className="font-medium text-gray-800">{value.nameEn}</div>
-                <div className="text-xs text-gray-500">{value.nameHi}</div>
+              <div className="font-medium text-gray-800">{value.nameEn}</div>
+              <div className="text-xs text-gray-500">{value.nameHi}</div>
             </div>
-            ) : (
-            "-"
-            ),
-        },
-        {
+          ) : (
+            '-'
+          ),
+      },
+      {
         Header: 'Phone',
         accessor: 'phoneNumber',
-        },
-        {
+      },
+      {
         Header: 'Status',
         accessor: 'status',
         Cell: ({ value }) => (value ? value : 'pending'),
-        },
-        {
+      },
+      {
         Header: 'Actions',
         accessor: '_id',
         Cell: ({ row }) => (
-            <Link
+          <Link
             className="relative group text-blue-500"
             to={`/member/${row.original._id}`}
-            >
+          >
             {CONSTANTS.LINK.VIEW_DETAILS}
             <Underline />
-            </Link>
+          </Link>
         ),
-        },
+      },
     ],
     []
-    );
+  );
 
   // React Table setup
   const tableInstance = useTable(

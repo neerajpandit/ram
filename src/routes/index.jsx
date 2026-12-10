@@ -8,6 +8,7 @@ import MemberListPage from '../pages/superadmin/MemberListPage';
 import MemberDetailsPage from '../pages/superadmin/components/MemberDetailsPage';
 import LandingPage from '../pages/user/LandingPage';
 import JoinMemberForm from '../pages/user/JoinMemberForm';
+import UnderDevelopment from '../pages/underDevelopment/UnderDevelopment';
 // Lazy load the components
 const PublicOutlet = lazy(() => import('./PublicOutlet'));
 const PrivateOutlet = lazy(() => import('./PrivateOutlet'));
@@ -27,7 +28,8 @@ const RouterComponent = () => {
 
   const DashboardRoute = () => {
     if (userRole === 0) {
-      return <SuperAdminDashboard />;
+      return <UnderDevelopment />;
+      // return <SuperAdminDashboard />;
     }
     //  else if (userRole === '1') {
     //   return <EntityDashboardPage />;
@@ -36,7 +38,7 @@ const RouterComponent = () => {
     // }
 
     // return <StudentDashboard />;
-    return <SuperAdminDashboard />;
+    return <UnderDevelopment />;
   };
 
   // useMemo to prevent re-creation of router object on every render
@@ -44,6 +46,10 @@ const RouterComponent = () => {
     return createBrowserRouter([
       {
         path: '/',
+        element: <Navigate to="/landingpage" replace />,
+      },
+      {
+        path: '/home',
         element: <Navigate to="/landingpage" replace />,
       },
       {
@@ -117,8 +123,6 @@ const RouterComponent = () => {
                 path: '/member/:id',
                 element: <MemberDetailsPage />,
               },
-              
-             
             ],
           },
         ],

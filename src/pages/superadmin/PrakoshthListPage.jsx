@@ -11,25 +11,19 @@ import Underline from '../../components/Underline';
 import { fetchPrakoshthList } from '../../redux/apis/prakoshth';
 import AddPrakoshthModal from './components/AddPrakoshthModal';
 
-
-const Search = ({ searchInput = "", onSearch, placeHolder }) => {
-
+const Search = ({ searchInput = '', onSearch, placeHolder }) => {
   const [value, setValue] = useState(searchInput);
 
   useEffect(() => {
-
     const timer = setTimeout(() => {
       onSearch(value);
     }, 500); // debounce
 
     return () => clearTimeout(timer);
-
   }, [value]);
 
   return (
-
     <div className="mb-4">
-
       <input
         type="text"
         value={value}
@@ -37,13 +31,9 @@ const Search = ({ searchInput = "", onSearch, placeHolder }) => {
         onChange={(e) => setValue(e.target.value)}
         className="border px-3 py-2 rounded w-64"
       />
-
     </div>
-
   );
-
 };
-
 
 const PrakoshthListPage = () => {
   const dispatch = useDispatch();

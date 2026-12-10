@@ -1,784 +1,828 @@
-// import React, { useState } from 'react';
-// import {
-//   UserPlus,
-//   Flag,
-//   ShieldCheck,
-//   Users,
-//   ChevronRight,
-//   Menu,
-//   X,
-//   ArrowRight,
-//   MapPin,
-//   Calendar
-// } from 'lucide-react';
-
-// const LandingPage = () => {
-//   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-//   // Custom RAM Theme Colors
-//   const theme = {
-//     maroon: 'bg-[#631919]',
-//     maroonText: 'text-[#631919]',
-//     maroonBorder: 'border-[#631919]',
-//     saffron: 'bg-[#FF7700]', // Vibrant orange from your logo top bar
-//     saffronText: 'text-[#FF7700]',
-//     goldText: 'text-[#D4AF37]', // Gold color from the bow/wreath
-//   };
-
-//   return (
-//     <div className="min-h-screen bg-slate-50 font-sans selection:bg-orange-200">
-//       {/* --- NAVIGATION --- */}
-//       <nav className="fixed w-full z-[100] bg-white/90 backdrop-blur-md border-b-2 border-[#FF7700] shadow-sm">
-//         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-//           <div className="flex justify-between h-20 items-center">
-//             {/* Logo Section */}
-//             <div className="flex items-center gap-3">
-//               <div
-//                 className={`w-12 h-12 ${theme.maroon} rounded-lg flex items-center justify-center border-2 border-[#D4AF37] shadow-md`}
-//               >
-//                 <span className="text-white font-bold text-xl">RAM</span>
-//               </div>
-//               <div className="hidden sm:block">
-//                 <h1
-//                   className={`text-xl font-black ${theme.maroonText} leading-none`}
-//                 >
-//                   राष्ट्रीय अधिकार मोर्चा
-//                 </h1>
-//                 <p className="text-[10px] uppercase tracking-widest font-bold text-orange-600">
-//                   RAM Political Party
-//                 </p>
-//               </div>
-//             </div>
-
-//             {/* Desktop Menu */}
-//             <div className="hidden md:flex items-center gap-8 font-bold text-gray-700">
-//               <a
-//                 href="#vision"
-//                 className="hover:text-orange-600 transition-colors"
-//               >
-//                 Our Vision
-//               </a>
-//               <a
-//                 href="#initiatives"
-//                 className="hover:text-orange-600 transition-colors"
-//               >
-//                 Initiatives
-//               </a>
-//               <button
-//                 className={`${theme.maroon} text-white px-6 py-2.5 rounded-full flex items-center gap-2 hover:shadow-lg active:scale-95 transition-all`}
-//               >
-//                 <UserPlus size={18} /> Join Now
-//               </button>
-//             </div>
-
-//             {/* Mobile Toggle */}
-//             <div className="md:hidden">
-//               <button
-//                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-//                 className="p-2 text-gray-600"
-//               >
-//                 {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
-//               </button>
-//             </div>
-//           </div>
-//         </div>
-
-//         {/* Mobile Menu Dropdown */}
-//         {isMenuOpen && (
-//           <div className="md:hidden bg-white border-b border-gray-200 p-4 space-y-4 shadow-xl">
-//             <a href="#vision" className="block font-bold text-gray-800">
-//               Our Vision
-//             </a>
-//             <a href="#initiatives" className="block font-bold text-gray-800">
-//               Initiatives
-//             </a>
-//             <button
-//               className={`w-full ${theme.maroon} text-white py-3 rounded-xl font-bold`}
-//             >
-//               Become a Member
-//             </button>
-//           </div>
-//         )}
-//       </nav>
-
-//       {/* --- HERO SECTION --- */}
-//       <section className="relative pt-32 pb-20 lg:pt-52 lg:pb-40 px-4 overflow-hidden">
-//         {/* Background Accents */}
-//         <div className="absolute top-0 right-0 w-full lg:w-1/2 h-full bg-orange-50 -z-10 skew-x-[-12deg] translate-x-32 hidden lg:block"></div>
-
-//         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
-//           <div className="text-center lg:text-left space-y-8">
-//             <div className="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow-sm border border-orange-100 text-orange-600 text-sm font-black tracking-wide">
-//               <Flag size={16} /> नवनिर्माण की ओर अग्रसर
-//             </div>
-//             <h2
-//               className={`text-5xl md:text-7xl lg:text-8xl font-black ${theme.maroonText} leading-[1]`}
-//             >
-//               शौर्य, सेवा, <br />
-//               <span className={theme.saffronText}>समर्पण।</span>
-//             </h2>
-//             <p className="text-lg md:text-xl text-gray-600 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-//               Join the <b>Rashtriya Adarsh Mission (RAM)</b>. We are a movement
-//               dedicated to the empowerment of every citizen through justice and
-//               rights.
-//             </p>
-
-//             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-4">
-//               <button
-//                 className={`group bg-[#FF7700] text-white px-10 py-5 rounded-2xl font-black text-xl flex items-center justify-center gap-3 shadow-2xl shadow-orange-200 hover:bg-orange-600 transition-all active:scale-95`}
-//               >
-//                 BECOME A MEMBER
-//                 <ChevronRight className="group-hover:translate-x-1 transition-transform" />
-//               </button>
-//               <button
-//                 className={`px-10 py-5 rounded-2xl font-bold text-lg border-2 ${theme.maroonBorder} ${theme.maroonText} hover:bg-red-50 transition-colors`}
-//               >
-//                 Our Manifesto
-//               </button>
-//             </div>
-//           </div>
-
-//           {/* Visual Element */}
-//           <div className="relative group">
-//             <div className="absolute -inset-4 bg-gradient-to-tr from-orange-400 to-red-800 rounded-[3rem] opacity-20 blur-2xl group-hover:opacity-30 transition-opacity"></div>
-//             <div className="relative bg-white p-4 rounded-[3rem] shadow-2xl border border-white">
-//               <img
-//                 src="https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?auto=format&fit=crop&q=80&w=1000"
-//                 alt="Community Leadership"
-//                 className="rounded-[2.5rem] w-full h-[350px] md:h-[500px] object-cover"
-//               />
-//               <div className="absolute -bottom-6 -left-6 bg-white p-6 rounded-2xl shadow-xl border border-gray-100 hidden sm:flex items-center gap-4">
-//                 <div className="w-14 h-14 bg-orange-500 rounded-full flex items-center justify-center text-white">
-//                   <Users size={28} />
-//                 </div>
-//                 <div>
-//                   <p className="text-2xl font-black text-gray-900">10L+</p>
-//                   <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
-//                     Global Supporters
-//                   </p>
-//                 </div>
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-//       </section>
-
-//       {/* --- FEATURES BENTO GRID --- */}
-//       <section className="py-24 px-4 bg-white">
-//         <div className="max-w-7xl mx-auto">
-//           <div className="text-center mb-16">
-//             <h2 className={`text-4xl font-black ${theme.maroonText} mb-4`}>
-//               Our Core Pillars
-//             </h2>
-//             <div className="w-24 h-2 bg-orange-500 mx-auto rounded-full"></div>
-//           </div>
-
-//           <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-//             {/* Main Feature */}
-//             <div className="md:col-span-8 bg-slate-900 rounded-[2.5rem] p-10 text-white flex flex-col justify-end relative overflow-hidden h-[400px]">
-//               <div className="absolute top-0 right-0 p-10 opacity-20">
-//                 <ShieldCheck size={200} />
-//               </div>
-//               <div className="relative z-10">
-//                 <span className="text-orange-400 font-bold tracking-widest uppercase text-sm">
-//                   Transparency
-//                 </span>
-//                 <h3 className="text-4xl font-black mt-2 mb-4">
-//                   Digital Rights & Security
-//                 </h3>
-//                 <p className="text-slate-400 text-lg max-w-md">
-//                   Every member's voice is protected. We use advanced digital
-//                   tools to ensure internal party democracy.
-//                 </p>
-//               </div>
-//             </div>
-
-//             {/* Small Feature 1 */}
-//             <div className="md:col-span-4 bg-orange-500 rounded-[2.5rem] p-8 text-white flex flex-col justify-between">
-//               <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-//                 <MapPin size={24} />
-//               </div>
-//               <div>
-//                 <h3 className="text-2xl font-black mb-2">Booth Level</h3>
-//                 <p className="font-medium opacity-90">
-//                   Micro-management at every polling station.
-//                 </p>
-//               </div>
-//             </div>
-
-//             {/* Small Feature 2 */}
-//             <div className="md:col-span-4 bg-white border border-gray-200 rounded-[2.5rem] p-8 shadow-sm flex flex-col justify-between">
-//               <div
-//                 className={`w-12 h-12 ${theme.maroon} text-white rounded-xl flex items-center justify-center`}
-//               >
-//                 <Calendar size={24} />
-//               </div>
-//               <div>
-//                 <h3 className={`text-2xl font-black ${theme.maroonText} mb-2`}>
-//                   Events
-//                 </h3>
-//                 <p className="text-gray-500 font-medium">
-//                   Join our daily rallies and public discussions.
-//                 </p>
-//               </div>
-//             </div>
-
-//             {/* Action Feature */}
-//             <div className="md:col-span-8 bg-[#fdf2f2] rounded-[2.5rem] p-10 border border-red-100 group">
-//               <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-//                 <div className="space-y-4">
-//                   <h3 className={`text-3xl font-black ${theme.maroonText}`}>
-//                     Ready to fill the form?
-//                   </h3>
-//                   <p className="text-gray-600">
-//                     It takes less than 2 minutes to become a verified member.
-//                   </p>
-//                   <button
-//                     className={`${theme.maroon} text-white px-8 py-4 rounded-xl font-bold flex items-center gap-2 group-hover:gap-4 transition-all`}
-//                   >
-//                     Start Membership Form <ArrowRight size={20} />
-//                   </button>
-//                 </div>
-//                 <div className="text-9xl font-black text-red-100 select-none">
-//                   RAM
-//                 </div>
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-//       </section>
-
-//       {/* --- FOOTER --- */}
-//       <footer className={`${theme.maroon} text-white py-20 px-4`}>
-//         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-12">
-//           <div className="max-w-xs space-y-6">
-//             <div className="flex items-center gap-3">
-//               <div className="w-10 h-10 bg-white rounded flex items-center justify-center font-bold text-[#631919]">
-//                 R
-//               </div>
-//               <span className="text-2xl font-black tracking-tighter">
-//                 RAM PARTY
-//               </span>
-//             </div>
-//             <p className="text-red-100/60 leading-relaxed font-medium">
-//               Dedicated to building an ideal society based on the principles of
-//               justice, rights, and equality.
-//             </p>
-//           </div>
-
-//           <div className="grid grid-cols-2 sm:grid-cols-3 gap-12">
-//             <div className="space-y-4">
-//               <h4 className="text-orange-400 font-black uppercase text-xs tracking-widest">
-//                 Connect
-//               </h4>
-//               <ul className="space-y-2 opacity-80 text-sm font-bold">
-//                 <li>Facebook</li>
-//                 <li>Twitter (X)</li>
-//                 <li>WhatsApp</li>
-//               </ul>
-//             </div>
-//             <div className="space-y-4">
-//               <h4 className="text-orange-400 font-black uppercase text-xs tracking-widest">
-//                 Links
-//               </h4>
-//               <ul className="space-y-2 opacity-80 text-sm font-bold">
-//                 <li>About Mission</li>
-//                 <li>Leadership</li>
-//                 <li>Media Kit</li>
-//               </ul>
-//             </div>
-//           </div>
-//         </div>
-
-//         <div className="max-w-7xl mx-auto mt-20 pt-8 border-t border-white/10 text-center md:text-left">
-//           <p className="text-xs font-bold text-red-200/40 uppercase tracking-[0.2em]">
-//             © 2026 राष्ट्रीय अधिकार मोर्चा (RAM). All Rights Reserved.
-//           </p>
-//         </div>
-//       </footer>
-//     </div>
-//   );
-// };
-
-// export default LandingPage;
-
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay } from 'swiper/modules';
-import 'swiper/css';
-import {
-  UserPlus,
-  Flag,
-  ShieldCheck,
-  Users,
-  ChevronRight,
-  Menu,
-  X,
-  ShieldAlert,
-  BookOpen ,
-  GraduationCap, 
-  Scale,
-  ArrowRight,
-  MapPin,
-  Calendar,
-} from 'lucide-react';
-import {
-  fetchStateList,
-} from '../../redux/apis/stateDist';
+import React, { useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
+import Navbar, { NAV_ITEMS } from './components/Navbar';
+import {
+  ArrowUpRight,
+  BriefcaseBusiness,
+  GraduationCap,
+  HeartPulse,
+  Scale,
+  ShieldCheck,
+  Sprout,
+} from 'lucide-react';
+import { fetchStateList } from '../../redux/apis/stateDist';
+
+const PILLARS = [
+  {
+    number: '01',
+    title: 'समान अवसर एवं न्याय',
+    description:
+      'संवैधानिक मूल्यों के अनुरूप शिक्षा, अवसर, गरिमा और न्याय तक समान पहुँच को बढ़ावा देना।',
+    icon: Scale,
+  },
+  {
+    number: '02',
+    title: 'गुणवत्तापूर्ण शिक्षा',
+    description:
+      'सुलभ, गुणवत्तापूर्ण और अवसर-समानता सुनिश्चित करने वाली शिक्षा के लिए प्रयास करना।',
+    icon: GraduationCap,
+  },
+  {
+    number: '03',
+    title: 'रोजगार एवं उद्यमिता',
+    description:
+      'युवाओं, पेशेवरों और छोटे उद्यमों के लिए कौशल, रोजगार और उद्यमिता के अवसरों को प्रोत्साहित करना।',
+    icon: BriefcaseBusiness,
+  },
+  {
+    number: '04',
+    title: 'किसान एवं श्रमिक कल्याण',
+    description:
+      'किसानों, श्रमिकों और मेहनतकश वर्गों की समस्याओं को नीतिगत विमर्श में स्थान देना।',
+    icon: Sprout,
+  },
+  {
+    number: '05',
+    title: 'स्वास्थ्य एवं सामाजिक सुरक्षा',
+    description:
+      'सुलभ स्वास्थ्य सेवाओं और जरूरतमंदों के लिए प्रभावी सामाजिक सुरक्षा की दिशा में काम करना।',
+    icon: HeartPulse,
+  },
+  {
+    number: '06',
+    title: 'पारदर्शी शासन',
+    description:
+      'जनभागीदारी, जवाबदेही और पारदर्शिता पर आधारित प्रशासनिक व्यवस्था को प्रोत्साहित करना।',
+    icon: ShieldCheck,
+  },
+];
+
+const GALLERY_ITEMS = [
+  {
+    image: '/alankar-journey.webp',
+    title: 'राष्ट्रीय अधिकार मोर्चा',
+    alt: 'राष्ट्रीय अधिकार मोर्चा',
+  },
+  {
+    image: '/party-logo.webp',
+    title: 'संस्थापक परिचय',
+    alt: 'संस्थापक का परिचय',
+  },
+  {
+    image: '/alankar-journey.webp',
+    title: 'नेतृत्व की यात्रा',
+    alt: 'नेतृत्व की यात्रा',
+  },
+];
 
 const LandingPage = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-const navigate = useNavigate();
-const dispatch = useDispatch();
-  // Custom RAM Theme Colors
-  const theme = {
-    maroon: 'bg-[#631919]',
-    maroonText: 'text-[#631919]',
-    maroonBorder: 'border-[#631919]',
-    saffron: 'bg-[#FF7700]', // Vibrant orange from your logo top bar
-    saffronText: 'text-[#FF7700]',
-    goldText: 'text-[#D4AF37]', // Gold color from the bow/wreath
-  };
+  const navigate = useNavigate();
+  const location = useLocation();
+  const dispatch = useDispatch();
 
-    const loadStates = () => {
-      dispatch(fetchStateList({ limit: 100 })).then((res) => {
-        if (res.success){}
+  useEffect(() => {
+    dispatch(fetchStateList({ limit: 100 }));
+  }, [dispatch]);
+
+  const scrollToSection = (sectionId) => {
+    document.getElementById(sectionId)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  };
+  // Handle section navigation when Landing Page is opened from another route.
+  // Example: /join-as-member -> /#vision
+  useEffect(() => {
+    if (location.pathname !== '/') return;
+
+    const sectionId = location.hash.replace('#', '');
+
+    if (!sectionId) {
+      window.scrollTo({
+        top: 0,
+        behavior: 'instant',
+      });
+      return;
+    }
+
+    let timeoutId;
+
+    const scrollToTarget = () => {
+      const section = document.getElementById(sectionId);
+
+      if (!section) {
+        console.warn(`Section not found: ${sectionId}`);
+        return;
+      }
+
+      const navbarHeight = 76;
+
+      const sectionPosition =
+        section.getBoundingClientRect().top + window.scrollY;
+
+      window.scrollTo({
+        top: sectionPosition - navbarHeight,
+        behavior: 'smooth',
       });
     };
 
-      useEffect(() => {
-        loadStates();
-      }, []);
-    
+    // Wait until the page has rendered
+    timeoutId = setTimeout(scrollToTarget, 300);
+
+    return () => clearTimeout(timeoutId);
+  }, [location.pathname, location.hash, location.key]);
+
+  const handleJoin = () => navigate('/join-as-member');
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans selection:bg-orange-200">
-      {/* --- NAVIGATION --- */}
-      <nav className="fixed w-full z-[100] bg-white/90 backdrop-blur-md border-b-2 border-[#FF7700] shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-20 items-center">
-            {/* Logo Section */}
-            <div className="flex items-center gap-3">
-              <div
-                className={`w-12 h-12 ${theme.maroon} rounded-lg flex items-center justify-center border-2 border-[#D4AF37] shadow-md`}
-              >
-                <img src="/logo_ram.png" alt="" />
-                <br />
-                {/* <span className="text-white">RAM</span> */}
-              </div>
-              <div className="">
-                <h1
-                  className={`text-xl font-black ${theme.maroonText} leading-none`}
-                >
-                  राष्ट्रीय अधिकार मोर्चा
-                </h1>
-                {/* <p className="text-[12px] uppercase tracking-widest font-bold text-orange-600">
-                  RAM
-                </p> */}
-              </div>
-            </div>
+    <main className="ram-site min-h-screen bg-white text-slate-800">
+      <Navbar />
 
-            {/* Desktop Menu */}
-            <div className="hidden md:flex items-center gap-8 font-bold text-gray-700">
-              <a href="/" className="hover:text-orange-600 transition-colors">
-                Home
-              </a>
-              <a
-                href="#vision"
-                className="hover:text-orange-600 transition-colors"
-              >
-                Our Vision
-              </a>
-              <a
-                href="#initiatives"
-                className="hover:text-orange-600 transition-colors"
-              >
-                Initiatives
-              </a>
-
-              <button
-                onClick={() => navigate('/join-as-member')}
-                className={`${theme.maroon} text-white px-6 py-2.5 rounded-full flex items-center gap-2 hover:shadow-lg active:scale-95 transition-all`}
-              >
-                <UserPlus size={18} /> Join Now
-              </button>
-            </div>
-
-            {/* Mobile Toggle */}
-            <div className="md:hidden">
-              <button
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="p-2 text-gray-600"
-              >
-                {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
-              </button>
-            </div>
-          </div>
+      {/* HOME / HERO */}
+      {/* <section id="home" className="ram-section scroll-mt-[76px] relative flex min-h-[700px] items-center overflow-hidden bg-[#071a38] pt-[76px]">
+        <div className="absolute inset-0">
+          <img
+            src="/alankar-journey.webp"
+            alt=""
+            className="h-[500px] w-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#061630] via-[#071a38]/95 to-[#071a38]/35" />
+          <div className="absolute inset-0 bg-[#071a38]/15" />
         </div>
 
-        {/* Mobile Menu Dropdown */}
-        {isMenuOpen && (
-          <div className="md:hidden bg-white border-b border-gray-200 p-4 space-y-4 shadow-xl">
-            <a href="/" className="block font-bold text-gray-800">
-              Home
-            </a>
-            <a href="#vision" className="block font-bold text-gray-800">
-              Our Vision
-            </a>
-            <a href="#initiatives" className="block font-bold text-gray-800">
-              Initiatives
-            </a>
-            <button
-              onClick={() => navigate('/join-as-member')}
-              className={`w-full ${theme.maroon} text-white py-3 rounded-xl font-bold`}
-            >
-              Become a Member
-            </button>
-          </div>
-        )}
-      </nav>
-
-      {/* --- HERO SECTION --- */}
-      <section className="relative pt-24 pb-16 md:pt-32 md:pb-20 lg:pt-48 lg:pb-32 px-4 overflow-hidden">
-        {/* Background Accent */}
-        <div className="absolute top-0 right-0 w-1/2 h-full bg-orange-50 -z-10 skew-x-[-12deg] translate-x-32 hidden lg:block"></div>
-
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-          {/* LEFT CONTENT */}
-          <div className="text-center lg:text-left space-y-6">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow border border-orange-100 text-orange-600 text-xs sm:text-sm font-bold">
-              <Flag size={16} /> नवनिर्माण की ओर अग्रसर
+        <div className="relative z-10 mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-10 px-6 py-20 md:px-12 lg:grid-cols-[1.05fr_.95fr] lg:px-20 lg:py-24">
+          <div className="max-w-[660px]">
+            <p className="mb-4 text-sm font-bold tracking-wide text-[#e5b45c] sm:text-base">
+              जनता की अपनी पार्टी
+            </p>
+            <h1 className="text-4xl font-black leading-[1.2] text-white sm:text-5xl md:text-6xl xl:text-[68px]">
+              अधिकार हमारा,
+              <span className="mt-2 block text-[#efbd62]">संकल्प हमारा।</span>
+            </h1>
+            <p className="mt-7 max-w-[590px] text-base leading-8 text-slate-200 sm:text-lg">
+              सम्मान, समान अवसर, शिक्षा, स्वास्थ्य, रोजगार और न्याय के संकल्प के साथ
+              एक सशक्त एवं समावेशी भारत की दिशा में प्रयास।
+            </p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={handleJoin}
+                className="rounded-md bg-[#d99428] px-7 py-4 text-sm font-bold text-white shadow-lg transition hover:bg-[#bd7818]"
+              >
+                पार्टी से जुड़ें <ArrowUpRight className="ml-1 inline" size={17} />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('vision')}
+                className="rounded-md border border-[#e3b45d] px-7 py-4 text-sm font-bold text-white transition hover:bg-white/10"
+              >
+                हमारे उद्देश्य जानें
+              </button>
             </div>
+          </div>
+          <div className="hidden lg:block" aria-hidden="true" />
+        </div>
 
-            <h2
-              className={`font-black leading-tight 
-        text-4xl sm:text-5xl md:text-6xl lg:text-7xl ${theme.maroonText}`}
-            >
-              शौर्य, सेवा,
-              <br />
-              <span className={`block mt-2 md:mt-4 ${theme.saffronText}`}>
-                समर्पण।
-              </span>
-            </h2>
+        <div className="absolute bottom-0 left-0 right-0 z-10 bg-[#79142f]">
+          <div className="mx-auto grid max-w-[1440px] grid-cols-2 px-4 py-5 md:grid-cols-4 md:px-10">
+            {PILLARS.slice(0, 4).map((pillar) => (
+              <div
+                key={pillar.number}
+                className="flex items-center justify-center gap-3 border-white/20 px-2 py-2 text-center md:border-r last:border-r-0"
+              >
+                <span className="font-serif text-lg font-bold text-[#efbd62]">{pillar.number}</span>
+                <span className="text-xs font-semibold text-white sm:text-sm">{pillar.title}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section> */}
 
-            <p className="text-sm sm:text-base md:text-lg text-gray-600 max-w-lg mx-auto lg:mx-0">
-              Join the <b>राष्ट्रीय अधिकार मोर्चा (RAM)</b>. We are a movement
-              dedicated to the empowerment of every citizen through justice and
-              rights.
+      <section
+        id="home"
+        className="ram-section scroll-mt-[76px] relative flex min-h-[740px] items-center overflow-hidden bg-[#071a38] pt-[76px]"
+      >
+        {/* Full Background Image */}
+        <div className="absolute inset-0">
+          <img
+            src="/alankar-journey.webp"
+            alt="Journey of Alankar Agnihotri"
+            className="mt-20 h-[950px] w-full object-cover object-center"
+          />
+
+          {/* Dark overlay for text readability */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#061630]/75 via-[#071a38]/45 to-[#071a38]/15" />
+        </div>
+
+        {/* Hero Content */}
+        <div className="relative z-10 mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-10 px-6 py-24 md:px-12 lg:grid-cols-[1.05fr_.95fr] lg:px-20">
+          <div className="max-w-[660px]">
+            <p className="mb-4 text-sm font-bold tracking-wide text-[#e5b45c] sm:text-base">
+              जनता की अपनी पार्टी
             </p>
 
-            {/* Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+            <h1 className="text-4xl font-black leading-[1.2] text-white sm:text-5xl md:text-6xl xl:text-[68px]">
+              अधिकार हमारा,
+              <span className="mt-2 block text-[#efbd62]">संकल्प हमारा।</span>
+            </h1>
+
+            <p className="mt-7 max-w-[590px] text-base leading-8 text-slate-100 sm:text-lg">
+              सम्मान, समान अवसर, शिक्षा, स्वास्थ्य, रोजगार और न्याय के संकल्प के साथ एक
+              सशक्त एवं समावेशी भारत की दिशा में प्रयास।
+            </p>
+
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <button
-                onClick={() => navigate('/join-as-member')}
-                className="group bg-[#FF7700] text-white px-8 py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg hover:bg-orange-600 transition"
+                type="button"
+                onClick={handleJoin}
+                className="rounded-md bg-[#d99428] px-7 py-4 text-sm font-bold text-white shadow-lg transition hover:bg-[#bd7818]"
               >
-                BECOME A MEMBER
-                <ChevronRight className="group-hover:translate-x-1 transition" />
+                पार्टी से जुड़ें
+                <ArrowUpRight className="ml-1 inline" size={17} />
               </button>
 
               <button
-                className={`px-8 py-4 rounded-xl font-bold border-2 ${theme.maroonBorder} ${theme.maroonText} hover:bg-red-50 transition`}
+                type="button"
+                onClick={() => scrollToSection('vision')}
+                className="rounded-md border border-[#e3b45d] px-7 py-4 text-sm font-bold text-white transition hover:bg-white/10"
               >
-                Our Manifesto
+                हमारे उद्देश्य जानें
               </button>
             </div>
           </div>
 
-          {/* RIGHT IMAGE SLIDER */}
-          <div className="relative">
-            <div className="absolute -inset-4 bg-gradient-to-tr from-orange-400 to-red-800 rounded-3xl opacity-20 blur-2xl"></div>
-
-            <div className="relative bg-white p-3 rounded-3xl shadow-xl">
-              <Swiper
-                modules={[Autoplay]}
-                autoplay={{ delay: 2500, disableOnInteraction: false }}
-                loop
-                className="rounded-2xl"
-              >
-                <SwiperSlide>
-                  <img
-                    src="https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?auto=format&fit=crop&q=80&w=1000"
-                    className="w-full h-[220px] sm:h-[300px] md:h-[400px] lg:h-[480px] object-cover rounded-2xl"
-                    alt=""
-                  />
-                </SwiperSlide>
-
-                <SwiperSlide>
-                  <img
-                    src="https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&q=80&w=1000"
-                    className="w-full h-[220px] sm:h-[300px] md:h-[400px] lg:h-[480px] object-cover rounded-2xl"
-                    alt=""
-                  />
-                </SwiperSlide>
-
-                <SwiperSlide>
-                  <img
-                    src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1000"
-                    className="w-full h-[220px] sm:h-[300px] md:h-[400px] lg:h-[480px] object-cover rounded-2xl"
-                    alt=""
-                  />
-                </SwiperSlide>
-              </Swiper>
-
-              {/* Support Card */}
-              <div className="absolute -bottom-5 left-4 md:left-6 bg-white px-4 py-3 rounded-xl shadow-lg border flex items-center gap-3">
-                <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white">
-                  <Users size={20} />
-                </div>
-
-                <div>
-                  <p className="text-lg font-black text-gray-900">10L+</p>
-                  <p className="text-[10px] uppercase font-bold text-gray-400">
-                    Global Supporters
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+          <div className="hidden lg:block" aria-hidden="true" />
         </div>
-      </section>
 
-      {/* --- FEATURES BENTO GRID --- */}
-      <section className="py-24 px-4 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className={`text-4xl font-black ${theme.maroonText} mb-4`}>
-              Our Core Pillars
-            </h2>
-            <div className="w-24 h-2 bg-orange-500 mx-auto rounded-full"></div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-            {/* Main Feature */}
-            <div className="md:col-span-8 bg-slate-900 rounded-[2.5rem] p-10 text-white flex flex-col justify-end relative overflow-hidden h-[400px]">
-              <div className="absolute top-0 right-0 p-10 opacity-20">
-                <ShieldCheck size={200} />
-              </div>
-              <div className="relative z-10">
-                <span className="text-orange-400 font-bold tracking-widest uppercase text-sm">
-                  Transparency
+        {/* Bottom Pillars */}
+        <div className="absolute bottom-0 left-0 right-0 z-10 bg-[#79142f]/95">
+          <div className="mx-auto grid max-w-[1440px] grid-cols-2 px-4 py-5 md:grid-cols-4 md:px-10">
+            {PILLARS.slice(0, 4).map((pillar) => (
+              <div
+                key={pillar.number}
+                className="flex items-center justify-center gap-3 border-white/20 px-2 py-2 text-center md:border-r last:border-r-0"
+              >
+                <span className="font-serif text-lg font-bold text-[#efbd62]">
+                  {pillar.number}
                 </span>
-                <h3 className="text-4xl font-black mt-2 mb-4">
-                  Digital Rights & Security
-                </h3>
-                <p className="text-slate-400 text-lg max-w-md">
-                  Every member's voice is protected. We use advanced digital
-                  tools to ensure internal party democracy.
-                </p>
+                <span className="text-xs font-semibold text-white sm:text-sm">
+                  {pillar.title}
+                </span>
               </div>
-            </div>
-
-            {/* Small Feature 1 */}
-            <div className="md:col-span-4 bg-orange-500 rounded-[2.5rem] p-8 text-white flex flex-col justify-between">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                <MapPin size={24} />
-              </div>
-              <div>
-                <h3 className="text-2xl font-black mb-2">Booth Level</h3>
-                <p className="font-medium opacity-90">
-                  Micro-management at every polling station.
-                </p>
-              </div>
-            </div>
-
-            {/* Small Feature 2 */}
-            <div className="md:col-span-4 bg-white border border-gray-200 rounded-[2.5rem] p-8 shadow-sm flex flex-col justify-between">
-              <div
-                className={`w-12 h-12 ${theme.maroon} text-white rounded-xl flex items-center justify-center`}
-              >
-                <Calendar size={24} />
-              </div>
-              <div>
-                <h3 className={`text-2xl font-black ${theme.maroonText} mb-2`}>
-                  Events
-                </h3>
-                <p className="text-gray-500 font-medium">
-                  Join our daily rallies and public discussions.
-                </p>
-              </div>
-            </div>
-
-            {/* Action Feature */}
-            <div className="md:col-span-8 bg-[#fdf2f2] rounded-[2.5rem] p-10 border border-red-100 group">
-              <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-                <div className="space-y-4">
-                  <h3 className={`text-3xl font-black ${theme.maroonText}`}>
-                    Ready to fill the form?
-                  </h3>
-                  <p className="text-gray-600">
-                    It takes less than 2 minutes to become a verified member.
-                  </p>
-                  <button
-                    className={`${theme.maroon} text-white px-8 py-4 rounded-xl font-bold flex items-center gap-2 group-hover:gap-4 transition-all`}
-                  >
-                    Start Membership Form <ArrowRight size={20} />
-                  </button>
-                </div>
-                <div className="text-9xl font-black text-red-100 select-none">
-                  RAM
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* --- ADVOCACY & POLICY SECTION --- */}
-      <section className="py-24 px-4 bg-[#fdf2f2] relative overflow-hidden">
-        {/* Decorative Background Icon */}
-        <div className="absolute -right-20 top-20 text-[#631919] opacity-[0.03] rotate-12">
-          <Scale size={600} />
-        </div>
-
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
-            <div className="max-w-2xl">
-              <h3 className="text-[#FF7700] font-bold tracking-[0.2em] uppercase mb-4 text-sm">
-                Legal & Educational Vision
-              </h3>
-              <h2
-                className={`text-4xl md:text-5xl font-black ${theme.maroonText}`}
-              >
-                Standing for Justice & Merit
-              </h2>
-            </div>
-            <button
-              className={`flex items-center gap-2 font-bold ${theme.maroonText} border-b-2 ${theme.maroonBorder} pb-1 hover:text-orange-600 hover:border-orange-600 transition-all`}
-            >
-              Read Our Full Whitepaper <ArrowRight size={18} />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Policy Card: SC/ST Act */}
-            <div className="bg-white rounded-[3rem] p-8 md:p-12 shadow-xl shadow-red-900/5 border border-red-100 relative overflow-hidden group">
-              <div
-                className={`absolute top-0 left-0 w-2 h-full ${theme.maroon}`}
-              ></div>
-              <div className="flex items-start gap-6 mb-8">
-                <div
-                  className={`w-16 h-16 rounded-2xl ${theme.maroon} flex items-center justify-center text-white shrink-0 shadow-lg shadow-red-900/20`}
-                >
-                  <Scale size={32} />
-                </div>
-                <div>
-                  <h4
-                    className={`text-2xl font-black ${theme.maroonText} mb-2`}
-                  >
-                    Preventing SC/ST Act Misuse
-                  </h4>
-                  <div className="h-1 w-20 bg-orange-400 rounded-full"></div>
-                </div>
-              </div>
-              <p className="text-gray-600 text-lg leading-relaxed mb-8">
-                RAM advocates for strict amendments to prevent the{' '}
-                <b>misuse of the SC/ST Act</b>. While we stand for protection,
-                we demand <b>preliminary inquiries</b> before registration of
-                FIRs to ensure that the law is not used as a tool for personal
-                vendetta or extortion.
-              </p>
-              <ul className="space-y-4">
-                <li className="flex items-center gap-3 font-bold text-gray-800">
-                  <ShieldAlert className="text-orange-500" size={20} />{' '}
-                  Accountability for false complaints
-                </li>
-                <li className="flex items-center gap-3 font-bold text-gray-800">
-                  <ShieldAlert className="text-orange-500" size={20} />{' '}
-                  Protection of innocent citizens
-                </li>
-              </ul>
-            </div>
-
-            {/* Policy Card: UGC & Education */}
-            <div className="bg-white rounded-[3rem] p-8 md:p-12 shadow-xl shadow-red-900/5 border border-red-100 relative overflow-hidden group">
-              <div className="absolute top-0 left-0 w-2 h-full bg-orange-500"></div>
-              <div className="flex items-start gap-6 mb-8">
-                <div className="w-16 h-16 rounded-2xl bg-orange-500 flex items-center justify-center text-white shrink-0 shadow-lg shadow-orange-900/20">
-                  <BookOpen size={32} />
-                </div>
-                <div>
-                  <h4
-                    className={`text-2xl font-black ${theme.maroonText} mb-2`}
-                  >
-                    UGC & Educational Reform
-                  </h4>
-                  <div className="h-1 w-20 bg-[#631919] rounded-full"></div>
-                </div>
-              </div>
-              <p className="text-gray-600 text-lg leading-relaxed mb-8">
-                The <b>UGC</b> needs a radical overhaul. RAM envisions a
-                merit-based educational framework that bridges the gap between{' '}
-                <b>Degree and Employment</b>. We propose autonomy for performing
-                institutions and a standardized curriculum that honors our
-                national heritage.
-              </p>
-              <ul className="space-y-4">
-                <li className="flex items-center gap-3 font-bold text-gray-800">
-                  <GraduationCap className="text-[#631919]" size={20} />{' '}
-                  Skill-linked higher education
-                </li>
-                <li className="flex items-center gap-3 font-bold text-gray-800">
-                  <GraduationCap className="text-[#631919]" size={20} />{' '}
-                  Transparency in research grants
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* --- FOOTER --- */}
-      <footer className={`${theme.maroon} text-white py-20 px-4`}>
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-12">
-          <div className="max-w-xs space-y-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-white rounded flex items-center justify-center font-bold text-[#631919]">
-                <img src="/logo_ram.png" alt="" />
-              </div>
-              <span className="text-2xl font-black tracking-tighter">
-                राष्ट्रीय अधिकार मोर्चा (RAM)
-              </span>
-            </div>
-            <p className="text-red-100/60 leading-relaxed font-medium">
-              Dedicated to building an ideal society based on the principles of
-              justice, rights, and equality.
+      {/* ABOUT / FOUNDER */}
+      <section
+        id="about"
+        className="ram-section scroll-mt-[76px] bg-white px-5 py-20 md:px-10 lg:py-24"
+      >
+        <div className="mx-auto max-w-[1160px]">
+          <div className="mb-14 text-center">
+            <p className="text-sm font-bold tracking-widest text-[#c18a35]">
+              नेतृत्व एवं परिचय
+            </p>
+            <h2 className="mt-3 text-3xl font-black text-[#172743] sm:text-4xl">
+              श्री अलंकार अग्निहोत्री
+            </h2>
+            <p className="mt-3 text-sm text-slate-500 sm:text-base">
+              संस्थापक, राष्ट्रीय अधिकार मोर्चा (R.A.M.)
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-12">
-            <div className="space-y-4">
-              <h4 className="text-orange-400 font-black uppercase text-xs tracking-widest">
-                Connect
-              </h4>
-              <ul className="space-y-2 opacity-80 text-sm font-bold">
-                <li>Facebook</li>
-                <li>Twitter (X)</li>
-                <li>WhatsApp</li>
-              </ul>
+          <div className="grid items-center gap-10 md:grid-cols-[.85fr_1.15fr] md:gap-16">
+            <div className="mx-auto w-full max-w-[430px]">
+              <div className="rounded-xl bg-[#f0e5cc] p-3 shadow-[12px_12px_0_0_rgba(205,169,99,0.25)]">
+                <img
+                  src="/alankar-profile.webp"
+                  alt="श्री अलंकार अग्निहोत्री"
+                  className="aspect-[4/5] w-full rounded-lg object-cover object-top"
+                />
+              </div>
             </div>
-            <div className="space-y-4">
-              <h4 className="text-orange-400 font-black uppercase text-xs tracking-widest">
-                Links
-              </h4>
-              <ul className="space-y-2 opacity-80 text-sm font-bold">
-                <li>About Mission</li>
-                <li>Leadership</li>
-                <li>Media Kit</li>
-              </ul>
+
+            <div>
+              <div className="mb-5 h-1 w-20 bg-[#d4a13f]" />
+              <h3 className="text-2xl font-extrabold leading-snug text-[#172743] sm:text-3xl">
+                सेवा, संकल्प और सार्वजनिक जीवन की यात्रा
+              </h3>
+              <p className="mt-6 text-base leading-8 text-slate-600">
+                श्री अलंकार अग्निहोत्री, पूर्व सिटी मजिस्ट्रेट, बरेली, राष्ट्रीय अधिकार
+                मोर्चा के संस्थापक हैं। उनकी शैक्षणिक पृष्ठभूमि में आई.आई.टी. बी.एच.यू. से
+                बी.टेक. तथा एल.एल.बी. शामिल हैं।
+              </p>
+              <p className="mt-4 text-base leading-8 text-slate-600">
+                राष्ट्रीय अधिकार मोर्चा के माध्यम से शिक्षा, स्वास्थ्य, रोजगार, न्याय, समान
+                अवसर और नागरिक गरिमा जैसे विषयों पर जनभागीदारी को प्रोत्साहित करने का
+                संकल्प है।
+              </p>
+
+              <div className="mt-7 flex flex-wrap gap-3">
+                {[
+                  'बी.टेक. – आई.आई.टी. बी.एच.यू.',
+                  'एल.एल.बी.',
+                  'पूर्व सिटी मजिस्ट्रेट, बरेली',
+                ].map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-sm bg-[#f8f3e9] px-4 py-2 text-xs font-semibold text-[#94703b] sm:text-sm"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => scrollToSection('vision')}
+                className="mt-7 inline-flex items-center gap-2 font-bold text-[#9b6b20] hover:text-[#79142f]"
+              >
+                पार्टी के उद्देश्य पढ़ें <ArrowUpRight size={17} />
+              </button>
             </div>
           </div>
         </div>
+      </section>
+      {/* --- FOUNDER JOURNEY SECTION --- */}
+      <section className="w-full bg-[#071d3b] py-20 md:py-14  md:px-8">
+        <div className="max-w-[1100px] mx-auto">
+          <div className="overflow-hidden rounded-md shadow-2xl">
+            <img
+              src="/alankar-journey.webp"
+              alt="Journey of Alankar Agnihotri - Founder and President of Rashtriya Adhikar Morcha"
+              className="w-full h-auto object-contain"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
 
-        <div className="max-w-7xl mx-auto mt-20 pt-8 border-t border-white/10 text-center md:text-left">
-          <p className="text-xs font-bold text-red-200/40 uppercase tracking-[0.2em]">
-            © 2026 राष्ट्रीय अधिकार मोर्चा (RAM). All Rights Reserved.
+      {/* VISION */}
+      <section
+        id="vision"
+        className="ram-section scroll-mt-[76px] bg-[#f5f6f8] px-5 py-20 md:px-10 lg:py-24"
+      >
+        <div className="mx-auto max-w-[1160px]">
+          <div className="mb-12 text-center">
+            <p className="text-sm font-bold tracking-widest text-[#c18a35]">
+              हमारा दृष्टिकोण
+            </p>
+            <h2 className="mt-3 text-3xl font-black text-[#172743] sm:text-4xl">
+              पार्टी का गठन क्यों?
+            </h2>
+            <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-slate-500">
+              एक ऐसे सार्वजनिक मंच के निर्माण का प्रयास, जहाँ नागरिक अधिकारों, अवसरों और
+              जवाबदेही से जुड़े मुद्दों को प्रमुखता मिले।
+            </p>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {PILLARS.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <article
+                  key={pillar.number}
+                  className="group flex min-h-[220px] flex-col rounded-md border border-slate-200 border-b-[3px] border-b-[#d4a13f] bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                >
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#f8f0e2] text-[#a7782e]">
+                    <Icon size={22} strokeWidth={1.8} />
+                  </div>
+                  <h3 className="text-xl font-extrabold text-[#172743]">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-7 text-slate-500">
+                    {pillar.description}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* JOIN CTA */}
+      <section
+        id="join"
+        className="ram-section scroll-mt-[76px] bg-gradient-to-r from-[#d78a20] to-[#efbd62] px-5 py-16 text-white md:px-10 lg:py-20"
+      >
+        <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+          <div className="max-w-2xl">
+            <p className="text-sm font-bold tracking-wide text-white/90">
+              आपकी भागीदारी महत्वपूर्ण है
+            </p>
+            <h2 className="mt-3 text-3xl font-black leading-tight sm:text-4xl">
+              आइए, बदलाव की इस यात्रा से जुड़ें।
+            </h2>
+            <p className="mt-4 text-base leading-7 text-white/90">
+              राष्ट्रीय अधिकार मोर्चा से जुड़कर संगठनात्मक और जनहित के कार्यों में अपनी
+              भागीदारी दर्ज करें।
+            </p>
+          </div>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:min-w-[250px]">
+            <button
+              type="button"
+              onClick={handleJoin}
+              className="rounded-md bg-[#102344] px-6 py-4 text-sm font-bold text-white transition hover:bg-[#071630]"
+            >
+              सदस्यता के लिए आवेदन करें{' '}
+              <ArrowUpRight className="ml-1 inline" size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/join-as-member?type=position')}
+              className="rounded-md border border-white/80 px-6 py-4 text-sm font-bold text-white transition hover:bg-white/10"
+            >
+              पद हेतु आवेदन करें <ArrowUpRight className="ml-1 inline" size={16} />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* MEDIA GALLERY */}
+      <section
+        id="gallery"
+        className="ram-section scroll-mt-[76px] bg-white px-5 py-20 md:px-10 lg:py-24"
+      >
+        <div className="mx-auto max-w-[1160px]">
+          <div className="mb-12 text-center">
+            <p className="text-sm font-bold tracking-widest text-[#c18a35]">
+              गतिविधियाँ एवं समाचार
+            </p>
+            <h2 className="mt-3 text-3xl font-black text-[#172743] sm:text-4xl">
+              मीडिया गैलरी
+            </h2>
+            <p className="mt-4 text-base text-slate-500">
+              पार्टी के कार्यक्रमों, बैठकों और जनसंपर्क गतिविधियों की झलक।
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {GALLERY_ITEMS.map((item) => (
+              <article
+                key={item.title}
+                className="overflow-hidden rounded-md bg-white shadow-md transition hover:-translate-y-1 hover:shadow-xl"
+              >
+                <img
+                  src={item.image}
+                  alt={item.alt}
+                  className="h-[230px] w-full object-cover"
+                  loading="lazy"
+                />
+                <h3 className="px-5 py-4 text-base font-bold text-[#172743]">
+                  {item.title}
+                </h3>
+              </article>
+            ))}
+          </div>
+          <p className="mt-7 text-center text-sm text-slate-400">
+            यह प्रारंभिक गैलरी है। वास्तविक कार्यक्रमों की तस्वीरें यहाँ जोड़ी जा सकती हैं।
           </p>
         </div>
+      </section>
+
+      {/* ================= CONTACT & SUPPORT SECTION ================= */}
+
+      {/* CONTACT SECTION */}
+      <section
+        id="contact"
+        className="ram-section scroll-mt-[90px] bg-[#f5f6f8] px-5 py-20 md:px-10 lg:py-24"
+      >
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-12 text-center">
+            <span className="text-sm font-bold tracking-[0.2em] text-[#c18a35]">
+              हमसे संपर्क करें
+            </span>
+
+            <h2 className="mt-3 text-3xl font-black text-[#172743] sm:text-4xl">
+              संपर्क एवं सुझाव
+            </h2>
+
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-500">
+              आपके सुझाव, विचार और सहयोग हमारे लिए महत्वपूर्ण हैं। संगठन, सदस्यता या जनहित
+              से जुड़े विषयों पर हमसे संपर्क करें।
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-white p-7 shadow-xl sm:p-10 lg:p-12">
+            <div className="mb-8">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#c18a35]">
+                Get In Touch
+              </span>
+
+              <h3 className="mt-3 text-2xl font-black text-[#172743] sm:text-3xl">
+                अपना संदेश भेजें
+              </h3>
+
+              <p className="mt-3 text-sm leading-7 text-slate-500">
+                संगठन, सदस्यता या जनहित से जुड़े विषयों पर अपना संदेश हमें भेजें।
+              </p>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                // Connect your contact API here.
+              }}
+              className="space-y-5"
+            >
+              <div>
+                <label className="mb-2 block text-sm font-bold text-slate-700">
+                  आपका नाम *
+                </label>
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  placeholder="अपना पूरा नाम लिखें"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#c18a35] focus:bg-white focus:ring-2 focus:ring-[#c18a35]/10"
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-bold text-slate-700">
+                  मोबाइल नंबर *
+                </label>
+                <input
+                  type="tel"
+                  name="phone"
+                  required
+                  pattern="[0-9]{10}"
+                  maxLength={10}
+                  placeholder="10 अंकों का मोबाइल नंबर"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#c18a35] focus:bg-white focus:ring-2 focus:ring-[#c18a35]/10"
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-bold text-slate-700">
+                  ईमेल (वैकल्पिक)
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="आपका ईमेल पता"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#c18a35] focus:bg-white focus:ring-2 focus:ring-[#c18a35]/10"
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-bold text-slate-700">
+                  संपर्क का विषय *
+                </label>
+                <select
+                  name="subject"
+                  required
+                  defaultValue=""
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-600 outline-none focus:border-[#c18a35] focus:bg-white"
+                >
+                  <option value="" disabled>
+                    विषय चुनें
+                  </option>
+                  <option value="membership">सदस्यता संबंधी जानकारी</option>
+                  <option value="organization">संगठन से जुड़ना</option>
+                  <option value="suggestion">सुझाव एवं विचार</option>
+                  <option value="support">सहयोग संबंधी जानकारी</option>
+                  <option value="other">अन्य विषय</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-bold text-slate-700">
+                  आपका संदेश *
+                </label>
+                <textarea
+                  name="message"
+                  required
+                  rows={5}
+                  placeholder="अपना संदेश यहाँ लिखें..."
+                  className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#c18a35] focus:bg-white focus:ring-2 focus:ring-[#c18a35]/10"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#d99027] px-6 py-4 text-sm font-bold text-white shadow-md transition hover:bg-[#bd7618] hover:shadow-lg"
+              >
+                संदेश भेजें →
+              </button>
+
+              <p className="text-center text-xs leading-5 text-slate-400">
+                आपकी जानकारी का उपयोग केवल आपके अनुरोध के संबंध में संपर्क करने के लिए किया
+                जाएगा।
+              </p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= SUPPORT SECTION ================= */}
+
+      <section
+        id="support"
+        className="ram-section scroll-mt-[90px] relative overflow-hidden bg-[#102442] px-5 py-20 text-white md:px-10 lg:py-24"
+      >
+        {/* Decorative Background */}
+        <div className="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full border border-white/10" />
+        <div className="pointer-events-none absolute -right-10 -top-10 h-60 w-60 rounded-full border border-white/10" />
+        <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#d99027]/10 blur-3xl" />
+
+        <div className="relative z-10 mx-auto max-w-6xl">
+          {/* Heading */}
+          <div className="mb-14 text-center">
+            <span className="text-sm font-bold tracking-[0.2em] text-[#efbd62]">
+              आपका सहयोग, हमारी शक्ति
+            </span>
+
+            <h2 className="mt-4 text-3xl font-black leading-tight text-white sm:text-4xl md:text-5xl">
+              आपका सहयोग,
+              <span className="block text-[#efbd62]">संगठन की शक्ति।</span>
+            </h2>
+
+            <p className="mx-auto mt-5 max-w-2xl text-sm leading-8 text-slate-300 sm:text-base">
+              राष्ट्रीय अधिकार मोर्चा के संगठनात्मक एवं जनहित के प्रयासों में आपकी भागीदारी
+              महत्वपूर्ण है। संगठन से जुड़कर अपने सुझाव और सहयोग साझा करें।
+            </p>
+          </div>
+
+          {/* Support Cards */}
+          <div className="grid gap-6 md:grid-cols-3">
+            <div className="rounded-xl border border-white/10 bg-white/[0.06] p-7 transition hover:-translate-y-1 hover:bg-white/10">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-[#d99027]/15 text-3xl">
+                🤝
+              </div>
+
+              <h3 className="text-xl font-bold text-[#efbd62]">संगठन से जुड़ें</h3>
+
+              <p className="mt-4 text-sm leading-7 text-slate-300">
+                सदस्य बनकर संगठन की गतिविधियों और जनहित के कार्यों में अपनी भागीदारी दर्ज
+                करें।
+              </p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  document.getElementById('join')?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                  });
+                }}
+                className="mt-6 font-bold text-[#efbd62] hover:text-white"
+              >
+                सदस्य बनें →
+              </button>
+            </div>
+
+            <div className="rounded-xl border border-white/10 bg-white/[0.06] p-7 transition hover:-translate-y-1 hover:bg-white/10">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-[#d99027]/15 text-3xl">
+                💡
+              </div>
+
+              <h3 className="text-xl font-bold text-[#efbd62]">
+                अपने सुझाव साझा करें
+              </h3>
+
+              <p className="mt-4 text-sm leading-7 text-slate-300">
+                समाज, शिक्षा, रोजगार और नागरिक अधिकारों से जुड़े अपने विचार हमारे साथ
+                साझा करें।
+              </p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  document.getElementById('contact')?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                  });
+                }}
+                className="mt-6 font-bold text-[#efbd62] hover:text-white"
+              >
+                सुझाव भेजें →
+              </button>
+            </div>
+
+            <div className="rounded-xl border border-white/10 bg-white/[0.06] p-7 transition hover:-translate-y-1 hover:bg-white/10">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-[#d99027]/15 text-3xl">
+                🛡️
+              </div>
+
+              <h3 className="text-xl font-bold text-[#efbd62]">
+                पारदर्शी सहयोग
+              </h3>
+
+              <p className="mt-4 text-sm leading-7 text-slate-300">
+                संगठन को सहयोग देने संबंधी अधिकृत जानकारी और प्रक्रिया के लिए संपर्क करें।
+              </p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  document.getElementById('contact')?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                  });
+                }}
+                className="mt-6 font-bold text-[#efbd62] hover:text-white"
+              >
+                संपर्क करें →
+              </button>
+            </div>
+          </div>
+
+          {/* Bottom CTA */}
+          <div className="mt-12 rounded-2xl border border-[#efbd62]/30 bg-[#efbd62]/10 p-7 text-center sm:p-10">
+            <h3 className="text-2xl font-black text-white sm:text-3xl">
+              आइए, मिलकर आगे बढ़ें।
+            </h3>
+
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-300">
+              आपका विचार और आपकी भागीदारी समाज में सकारात्मक बदलाव की दिशा में
+              महत्वपूर्ण हो सकती है।
+            </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                document.getElementById('join')?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start',
+                });
+              }}
+              className="mt-7 rounded-lg bg-[#d99027] px-8 py-4 text-sm font-bold text-white transition hover:bg-[#bd7618]"
+            >
+              सदस्यता के लिए जुड़ें →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= END CONTACT & SUPPORT ================= */}
+
+      {/* CONTACT / FOOTER */}
+      <footer
+        id="footer"
+        className="ram-section scroll-mt-[76px] bg-[#64132a] px-5 py-14 text-white md:px-10"
+      >
+        <div className="mx-auto grid max-w-[1200px] gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
+          <div>
+            <div className="flex items-center gap-3">
+              <img
+                src="/party-logo.webp"
+                alt="R.A.M. लोगो"
+                className="h-12 w-16 rounded bg-white object-contain p-1"
+              />
+              <h2 className="text-xl font-black">
+                राष्ट्रीय अधिकार मोर्चा (R.A.M.)
+              </h2>
+            </div>
+            <p className="mt-5 max-w-md text-sm leading-7 text-white/75">
+              सम्मान, अधिकार, न्याय और समान अवसर पर आधारित समाज के निर्माण के संकल्प के
+              साथ।
+            </p>
+          </div>
+
+          <div>
+            <h3 className="mb-4 text-sm font-extrabold text-[#efbd62]">
+              महत्वपूर्ण लिंक
+            </h3>
+            <div className="flex flex-col items-start gap-3 text-sm text-white/80">
+              {NAV_ITEMS.slice(0, 5).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => scrollToSection(item.id)}
+                  className="hover:text-[#efbd62]"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h3 className="mb-4 text-sm font-extrabold text-[#efbd62]">संपर्क</h3>
+            <p className="text-sm leading-7 text-white/80">
+              राष्ट्रीय अधिकार मोर्चा
+              <br />
+              संपर्क विवरण यहाँ जोड़ें।
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate('/contact')}
+              className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#efbd62] hover:text-white"
+            >
+              संपर्क करें <ArrowUpRight size={16} />
+            </button>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-12 max-w-[1200px] border-t border-white/15 pt-6 text-center text-xs text-white/55 md:text-left">
+          © {new Date().getFullYear()} राष्ट्रीय अधिकार मोर्चा (R.A.M.). सर्वाधिकार
+          सुरक्षित।
+        </div>
       </footer>
-    </div>
+    </main>
   );
 };
 

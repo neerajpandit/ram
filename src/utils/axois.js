@@ -28,8 +28,8 @@ apiClient.interceptors.request.use(
   async (config) => {
     if (!config.headers['skipAuth']) {
       const token = Cookies.get('accessToken');
-      console.log("ttt",token);
-      
+      console.log('ttt', token);
+
       if (token) {
         config.headers['Authorization'] = `Bearer ${token}`;
       }

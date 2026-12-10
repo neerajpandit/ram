@@ -24,12 +24,12 @@ export const userLogin = (params) => async (dispatch) => {
         skipAuth: true,
       },
     });
-    console.log("response",response);
-    
+    console.log('response', response);
+
     const { data } = response;
     if (response.data.statusCode === 200) {
-      console.log("response",data?.data.role);
-      
+      console.log('response', data?.data.role);
+
       Cookies.set('accessToken', data.data.accessToken, { expires: 1 });
       dispatch(
         updateUserDetails({
@@ -37,7 +37,7 @@ export const userLogin = (params) => async (dispatch) => {
           name: data.data?.fullName,
           userId: data?.data?._id,
           userRole: data?.data.role,
-          profileId:data.data?.profile?._id
+          profileId: data.data?.profile?._id,
         })
       );
     }
@@ -47,14 +47,13 @@ export const userLogin = (params) => async (dispatch) => {
   }
 };
 
-
-export const sendOTP = async ({phoneNumber }) => {
+export const sendOTP = async ({ phoneNumber }) => {
   try {
     const response = await apiClient.post('/student/send-otp', {
       phoneNumber,
     });
-    console.log("resss",response);
-    
+    console.log('resss', response);
+
     if (response.status === 200 && response.data.success) {
       return response.data;
     } else {
@@ -97,7 +96,6 @@ export const verifyOTP = (params) => async (dispatch) => {
     return handleApiError(error);
   }
 };
-
 
 // Change Password API
 export const changePassword = (params) => async (dispatch) => {
@@ -154,6 +152,8 @@ export const fetchCaptcha = async () => {
     );
     return response.data;
   } catch (error) {
+    console.log('error', error);
+
     return handleApiError(error);
   }
 };

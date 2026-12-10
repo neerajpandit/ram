@@ -15,7 +15,6 @@ export const fetchStateList = (payload) => async (dispatch) => {
   }
 };
 
-
 export const fetchDistrictList = (payload) => async (dispatch) => {
   dispatch(startLoading());
   try {

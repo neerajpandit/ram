@@ -5,7 +5,7 @@ import CONSTANTS from '../constants.json';
 import Cookies from 'js-cookie';
 import { useSelector } from 'react-redux';
 import { setUserRole } from '../utils/setUserRole';
-import { persistor } from '../redux/store'
+import { persistor } from '../redux/store';
 
 const HeaderDropdown = ({ setModalOpen }) => {
   const [isOpen, setIsOpen] = useState(false);

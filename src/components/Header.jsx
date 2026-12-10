@@ -21,7 +21,7 @@ const Header = () => {
         }}
       >
         <div>
-          <img src="/ram12.jpg" alt="ram" width="130" />
+          <img src="/ram.jpg" alt="ram" width="130" />
         </div>
         {/* <div className="text-slate-700 font-semibold text-md max-w-[350px] flex justify-center items-center text-center">
           {CONSTANTS.PROJECT_NAME}

@@ -4,7 +4,6 @@ import Cookies from 'js-cookie';
 const PublicOutlet = () => {
   const isAuthenticated = Cookies.get('accessToken');
   const location = useLocation();
-console.log("isAuth",isAuthenticated);
 
   // Allow reset password page even if authenticated
   const isResetPasswordRoute = location.pathname.startsWith('/reset-password');

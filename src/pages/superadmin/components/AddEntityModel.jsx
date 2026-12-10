@@ -219,7 +219,7 @@ const AddEntityModal = ({
             </Form>
           )}
         </Formik>
-      </div> 
+      </div>
     </div>
   );
 };

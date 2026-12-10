@@ -25,7 +25,7 @@ const LoginPage = () => {
 
   // Validation schema with proper username regex validation
   const validationSchema = Yup.object({
-    username : Yup.string().required('Username is required'),
+    username: Yup.string().required('Username is required'),
     password: Yup.string().required('Password is required'),
     captchaInput: Yup.string().required('Captcha is required'),
   });
@@ -72,7 +72,7 @@ const LoginPage = () => {
     <div className="w-full h-screen overflow-y-auto hide-scrollbar flex justify-center items-center relative">
       <div className="absolute inset-0 z-0 overflow-hidden">
         <img
-          src="/logo_rams.png"
+          src="/ram.jpg"
           alt="Background"
           className="w-full h-full object-cover object-center opacity-100"
         />
@@ -91,7 +91,7 @@ const LoginPage = () => {
           }}
         >
           <img
-            src="/paymentC.webp"
+            src="/party.webp"
             alt="Background"
             className="w-full h-full object-cover object-center"
           />
@@ -99,14 +99,14 @@ const LoginPage = () => {
       </div>
       <div className="flex flex-col justify-center items-center z-10 w-full h-full sm:w-1/2 sm:h-auto">
         <div className="relative z-10 flex flex-row justify-center items-center gap-1 p-3 m-1">
-          <div className="">
+          {/* <div className="">
             <img
               src="/logo_ram.png"
               alt=""
               width="108"
               className="rounded-lg"
             />
-          </div>
+          </div> */}
           <div className="text-gray-900 font-bold text-2xl max-w-xl text-center uppercase">
             {CONSTANTS.PROJECT_NAME}
           </div>
