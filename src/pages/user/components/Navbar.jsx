@@ -15,14 +15,22 @@ export const NAV_ITEMS = [
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
 
   // Active section detection
   useEffect(() => {
-    const sections = NAV_ITEMS.map(({ id }) =>
-      document.getElementById(id)
-    ).filter(Boolean);
+    // Do not observe landing page sections on other routes
+    if (location.pathname !== '/landingpage') {
+      return;
+    }
+
+    const sections = NAV_ITEMS.filter(
+      ({ id }) => !['join', 'support'].includes(id)
+    )
+      .map(({ id }) => document.getElementById(id))
+      .filter(Boolean);
 
     if (!sections.length) return;
 
@@ -46,36 +54,47 @@ const Navbar = () => {
     sections.forEach((section) => observer.observe(section));
 
     return () => observer.disconnect();
-  }, []);
+  }, [location.pathname]);
 
-  // Smooth scroll
-  const scrollToSection = (sectionId) => {
-    const section = document.getElementById(sectionId);
-
-    if (!section) return;
-
-    setIsMenuOpen(false);
-    setActiveSection(sectionId);
-
-    section.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
-  };
-
-  const scrollToSection2 = (sectionId) => {
+  // Navigation handler
+  const handleNavigation = (sectionId) => {
     setIsMenuOpen(false);
 
-    if (location.pathname !== '/') {
-      navigate(`/#${sectionId}`);
+    // Support Us page
+    if (sectionId === 'support') {
+      setActiveSection('support');
+      navigate('/support-us');
       return;
     }
 
+    // Join as member page
+    if (sectionId === 'join') {
+      setActiveSection('join');
+      navigate('/join-as-member');
+      return;
+    }
+    // Media Gallery page
+    if (sectionId === 'gallery') {
+      setActiveSection('gallery');
+      navigate('/media-gallery');
+      return;
+    }
+
+    // Navigate to landing page if currently on another page
+    if (location.pathname !== '/landingpage') {
+      navigate(`/landingpage#${sectionId}`);
+      setActiveSection(sectionId);
+      return;
+    }
+
+    // Scroll to landing page section
     const section = document.getElementById(sectionId);
 
     if (!section) return;
 
-    const navbarHeight = 76;
+    setActiveSection(sectionId);
+
+    const navbarHeight = 16;
 
     const sectionPosition =
       section.getBoundingClientRect().top + window.scrollY;
@@ -86,6 +105,7 @@ const Navbar = () => {
     });
   };
 
+  // Login navigation
   const handleLogin = () => {
     setIsMenuOpen(false);
     navigate('/login');
@@ -97,7 +117,7 @@ const Navbar = () => {
         {/* Logo and Brand */}
         <button
           type="button"
-          onClick={() => scrollToSection('home')}
+          onClick={() => handleNavigation('home')}
           className="flex min-w-0 items-center gap-3 text-left"
           aria-label="राष्ट्रीय अधिकार मोर्चा - होम"
         >
@@ -127,7 +147,7 @@ const Navbar = () => {
             <button
               key={item.id}
               type="button"
-              onClick={() => scrollToSection(item.id)}
+              onClick={() => handleNavigation(item.id)}
               className={`whitespace-nowrap text-sm font-semibold transition-colors ${
                 activeSection === item.id
                   ? 'text-[#7b142e]'
@@ -139,6 +159,7 @@ const Navbar = () => {
             </button>
           ))}
 
+          {/* Login Button */}
           <button
             type="button"
             onClick={handleLogin}
@@ -168,17 +189,21 @@ const Navbar = () => {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => scrollToSection(item.id)}
+                onClick={() => handleNavigation(item.id)}
                 className={`rounded-md px-3 py-3 text-left text-sm font-semibold ${
                   activeSection === item.id
                     ? 'bg-[#fbf3e7] text-[#79142f]'
                     : 'text-slate-700 hover:bg-slate-50'
                 }`}
+                aria-current={
+                  activeSection === item.id ? 'location' : undefined
+                }
               >
                 {item.label}
               </button>
             ))}
 
+            {/* Mobile Login Button */}
             <button
               type="button"
               onClick={handleLogin}

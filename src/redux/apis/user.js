@@ -2,6 +2,17 @@ import apiClient from '../../utils/axois';
 import { handleApiError } from '../../utils/apiError';
 import { startLoading, stopLoading } from '../slices/loadingSlice';
 
+export const currentUsers = (payload) => async (dispatch) => {
+  dispatch(startLoading());
+  try {
+    const response = await apiClient.post(`/users/current-user`, payload);
+    dispatch(stopLoading());
+    return response.data;
+  } catch (error) {
+    dispatch(stopLoading());
+    return handleApiError(error);
+  }
+};
 // API to fetch users list
 export const fetchUsers = (payload) => async (dispatch) => {
   dispatch(startLoading());

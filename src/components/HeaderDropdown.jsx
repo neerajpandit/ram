@@ -6,8 +6,20 @@ import Cookies from 'js-cookie';
 import { useSelector } from 'react-redux';
 import { setUserRole } from '../utils/setUserRole';
 import { persistor } from '../redux/store';
-
+import { useDispatch } from 'react-redux';
+import { userLogout } from '../redux/apis/auth';
 const HeaderDropdown = ({ setModalOpen }) => {
+  const dispatch = useDispatch();
+
+  const handleLogout = async () => {
+    const result = await dispatch(userLogout());
+
+    if (result?.success) {
+      persistor.purge();
+      setIsOpen(false);
+      navigate('/login', { replace: true });
+    }
+  };
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
   const { userRole, name } = useSelector(
@@ -75,12 +87,14 @@ const HeaderDropdown = ({ setModalOpen }) => {
             <div
               className="block cursor-pointer w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-blue-600 transition duration-150"
               role="menuitem"
-              onClick={() => {
-                Cookies.remove('accessToken');
-                localStorage.clear();
-                persistor.purge(); // <-- clears redux-persist storage
-                navigate('/');
-              }}
+              onClick={handleLogout}
+              // onClick={() => {
+              //   Cookies.remove('accessToken');
+              //   Cookies.remove('refreshToken');
+              //   localStorage.clear();
+              //   persistor.purge(); // <-- clears redux-persist storage
+              //   navigate('/');
+              // }}
             >
               {CONSTANTS.BUTTON.LOGOUT}
             </div>

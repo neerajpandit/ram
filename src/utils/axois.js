@@ -7,7 +7,13 @@ const SECRET_KEY = import.meta.env.VITE_HMAC_SECRET_KEY;
 
 const apiClient = axios.create({
   baseURL: `${BASE_URL}/api/v1/`,
+  withCredentials: true,
 });
+
+// const refreshClient = axios.create({
+//   baseURL: `${BASE_URL}/api/v1/`,
+//   withCredentials: true,
+// });
 
 // Function to generate a consistent hashable string from FormData
 const formDataToString = (formData) => {
@@ -61,6 +67,64 @@ apiClient.interceptors.request.use(
     return config;
   },
   (error) => Promise.reject(error)
+);
+
+let refreshPromise = null;
+
+apiClient.interceptors.response.use(
+  (response) => response,
+
+  async (error) => {
+    const originalRequest = error.config;
+
+    if (!error.response || !originalRequest) {
+      return Promise.reject(error);
+    }
+
+    if (error.response.status !== 401) {
+      return Promise.reject(error);
+    }
+
+    const requestUrl = originalRequest.url || '';
+
+    // Login and refresh API should not trigger another refresh
+    if (
+      requestUrl.includes('/users/admin/signin') ||
+      requestUrl.includes('/users/refresh-token') ||
+      requestUrl.includes('/users/logout')
+    ) {
+      if (requestUrl.includes('/users/refresh-token')) {
+        window.dispatchEvent(new Event('auth:session-expired'));
+      }
+
+      return Promise.reject(error);
+    }
+
+    if (originalRequest._retry) {
+      window.dispatchEvent(new Event('auth:session-expired'));
+      return Promise.reject(error);
+    }
+
+    originalRequest._retry = true;
+
+    try {
+      if (!refreshPromise) {
+        refreshPromise = refreshClient
+          .post('/users/refresh-token', {})
+          .finally(() => {
+            refreshPromise = null;
+          });
+      }
+
+      await refreshPromise;
+
+      return apiClient(originalRequest);
+    } catch (refreshError) {
+      window.dispatchEvent(new Event('auth:session-expired'));
+
+      return Promise.reject(refreshError);
+    }
+  }
 );
 
 export default apiClient;

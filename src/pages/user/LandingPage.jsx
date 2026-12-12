@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import Navbar, { NAV_ITEMS } from './components/Navbar';
+import Footer from './components/Footer';
 import {
   ArrowUpRight,
   BriefcaseBusiness,
@@ -12,6 +13,24 @@ import {
   Sprout,
 } from 'lucide-react';
 import { fetchStateList } from '../../redux/apis/stateDist';
+
+const HERO_IMAGES = [
+  {
+    id: 1,
+    src: '/DSC00996.JPG',
+    alt: 'Rashtriya Adhikar Morcha',
+  },
+  {
+    id: 2,
+    src: '/DSC00964.JPG',
+    alt: 'Rashtriya Adhikar Morcha activities',
+  },
+  {
+    id: 3,
+    src: '/DSC00917.JPG',
+    alt: 'Rashtriya Adhikar Morcha leadership',
+  },
+];
 
 const PILLARS = [
   {
@@ -85,53 +104,92 @@ const LandingPage = () => {
     dispatch(fetchStateList({ limit: 100 }));
   }, [dispatch]);
 
+  const NAVBAR_HEIGHT = 76;
+
+  // Smoothly scroll to a section while accounting for the fixed navbar.
   const scrollToSection = (sectionId) => {
-    document.getElementById(sectionId)?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
+    const section = document.getElementById(sectionId);
+    if (!section) return;
+
+    const sectionPosition =
+      section.getBoundingClientRect().top + window.scrollY;
+
+    window.scrollTo({
+      top: Math.max(0, sectionPosition - NAVBAR_HEIGHT),
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
     });
   };
-  // Handle section navigation when Landing Page is opened from another route.
-  // Example: /join-as-member -> /#vision
-  useEffect(() => {
-    if (location.pathname !== '/') return;
 
-    const sectionId = location.hash.replace('#', '');
+  // Support direct links such as /landingpage#vision and browser history.
+  useEffect(() => {
+    if (location.pathname !== '/landingpage') return;
+
+    const sectionId = decodeURIComponent(location.hash.slice(1));
 
     if (!sectionId) {
-      window.scrollTo({
-        top: 0,
-        behavior: 'instant',
-      });
+      if (!location.hash) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
       return;
     }
 
-    let timeoutId;
+    const timeoutId = window.setTimeout(() => {
+      scrollToSection(sectionId);
+    }, 150);
 
-    const scrollToTarget = () => {
-      const section = document.getElementById(sectionId);
-
-      if (!section) {
-        console.warn(`Section not found: ${sectionId}`);
-        return;
-      }
-
-      const navbarHeight = 76;
-
-      const sectionPosition =
-        section.getBoundingClientRect().top + window.scrollY;
-
-      window.scrollTo({
-        top: sectionPosition - navbarHeight,
-        behavior: 'smooth',
-      });
-    };
-
-    // Wait until the page has rendered
-    timeoutId = setTimeout(scrollToTarget, 300);
-
-    return () => clearTimeout(timeoutId);
+    return () => window.clearTimeout(timeoutId);
   }, [location.pathname, location.hash, location.key]);
+
+  // Tailwind-only scroll reveal. Each section animates once when it enters view.
+  useEffect(() => {
+    const sections = document.querySelectorAll('.ram-section');
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    if (!sections.length || prefersReducedMotion) return;
+
+    const observer = new IntersectionObserver(
+      (entries, currentObserver) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+
+          entry.target.classList.remove('opacity-0', 'translate-y-8');
+          entry.target.classList.add('opacity-100', 'translate-y-0');
+          currentObserver.unobserve(entry.target);
+        });
+      },
+      {
+        threshold: 0.08,
+        rootMargin: '0px 0px -40px 0px',
+      }
+    );
+
+    sections.forEach((section) => {
+      section.classList.add(
+        'opacity-0',
+        'translate-y-8',
+        'transition-all',
+        'duration-700',
+        'ease-out'
+      );
+      observer.observe(section);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const [currentHero, setCurrentHero] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentHero((previous) => (previous + 1) % HERO_IMAGES.length);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const handleJoin = () => navigate('/join-as-member');
 
@@ -140,79 +198,36 @@ const LandingPage = () => {
       <Navbar />
 
       {/* HOME / HERO */}
-      {/* <section id="home" className="ram-section scroll-mt-[76px] relative flex min-h-[700px] items-center overflow-hidden bg-[#071a38] pt-[76px]">
-        <div className="absolute inset-0">
-          <img
-            src="/alankar-journey.webp"
-            alt=""
-            className="h-[500px] w-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#061630] via-[#071a38]/95 to-[#071a38]/35" />
-          <div className="absolute inset-0 bg-[#071a38]/15" />
-        </div>
 
-        <div className="relative z-10 mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-10 px-6 py-20 md:px-12 lg:grid-cols-[1.05fr_.95fr] lg:px-20 lg:py-24">
-          <div className="max-w-[660px]">
-            <p className="mb-4 text-sm font-bold tracking-wide text-[#e5b45c] sm:text-base">
-              जनता की अपनी पार्टी
-            </p>
-            <h1 className="text-4xl font-black leading-[1.2] text-white sm:text-5xl md:text-6xl xl:text-[68px]">
-              अधिकार हमारा,
-              <span className="mt-2 block text-[#efbd62]">संकल्प हमारा।</span>
-            </h1>
-            <p className="mt-7 max-w-[590px] text-base leading-8 text-slate-200 sm:text-lg">
-              सम्मान, समान अवसर, शिक्षा, स्वास्थ्य, रोजगार और न्याय के संकल्प के साथ
-              एक सशक्त एवं समावेशी भारत की दिशा में प्रयास।
-            </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={handleJoin}
-                className="rounded-md bg-[#d99428] px-7 py-4 text-sm font-bold text-white shadow-lg transition hover:bg-[#bd7818]"
-              >
-                पार्टी से जुड़ें <ArrowUpRight className="ml-1 inline" size={17} />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection('vision')}
-                className="rounded-md border border-[#e3b45d] px-7 py-4 text-sm font-bold text-white transition hover:bg-white/10"
-              >
-                हमारे उद्देश्य जानें
-              </button>
-            </div>
-          </div>
-          <div className="hidden lg:block" aria-hidden="true" />
-        </div>
-
-        <div className="absolute bottom-0 left-0 right-0 z-10 bg-[#79142f]">
-          <div className="mx-auto grid max-w-[1440px] grid-cols-2 px-4 py-5 md:grid-cols-4 md:px-10">
-            {PILLARS.slice(0, 4).map((pillar) => (
+      {/* HOME / HERO */}
+      <section
+        id="home"
+        className="ram-section scroll-mt-[76px] relative flex min-h-[740px] items-center overflow-hidden pt-[76px]"
+      >
+        {/* Automatic Image Slider */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div
+            className="flex h-full w-full transition-transform duration-1000 ease-in-out"
+            style={{
+              transform: `translateX(-${currentHero * 100}%)`,
+            }}
+          >
+            {HERO_IMAGES.map((image) => (
               <div
-                key={pillar.number}
-                className="flex items-center justify-center gap-3 border-white/20 px-2 py-2 text-center md:border-r last:border-r-0"
+                key={image.id}
+                className="relative h-full min-h-[740px] w-full shrink-0"
               >
-                <span className="font-serif text-lg font-bold text-[#efbd62]">{pillar.number}</span>
-                <span className="text-xs font-semibold text-white sm:text-sm">{pillar.title}</span>
+                <img
+                  src={image.src}
+                  alt={image.alt}
+                  className="h-full w-full object-cover object-center"
+                />
               </div>
             ))}
           </div>
-        </div>
-      </section> */}
 
-      <section
-        id="home"
-        className="ram-section scroll-mt-[76px] relative flex min-h-[740px] items-center overflow-hidden bg-[#071a38] pt-[76px]"
-      >
-        {/* Full Background Image */}
-        <div className="absolute inset-0">
-          <img
-            src="/alankar-journey.webp"
-            alt="Journey of Alankar Agnihotri"
-            className="mt-20 h-[950px] w-full object-cover object-center"
-          />
-
-          {/* Dark overlay for text readability */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#061630]/75 via-[#071a38]/45 to-[#071a38]/15" />
+          {/* Dark Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#061630]/65 via-[#071a38]/40 to-[#071a38]/20" />
         </div>
 
         {/* Hero Content */}
@@ -255,6 +270,24 @@ const LandingPage = () => {
           <div className="hidden lg:block" aria-hidden="true" />
         </div>
 
+        {/* Slider Indicators */}
+        <div className="absolute bottom-28 right-6 z-20 flex gap-2 md:right-12">
+          {HERO_IMAGES.map((image, index) => (
+            <button
+              key={image.id}
+              type="button"
+              onClick={() => setCurrentHero(index)}
+              aria-label={`Show banner ${index + 1}`}
+              aria-current={currentHero === index ? 'true' : undefined}
+              className={`h-2.5 rounded-full transition-all duration-300 ${
+                currentHero === index
+                  ? 'w-9 bg-[#efbd62]'
+                  : 'w-2.5 bg-white/60 hover:bg-white'
+              }`}
+            />
+          ))}
+        </div>
+
         {/* Bottom Pillars */}
         <div className="absolute bottom-0 left-0 right-0 z-10 bg-[#79142f]/95">
           <div className="mx-auto grid max-w-[1440px] grid-cols-2 px-4 py-5 md:grid-cols-4 md:px-10">
@@ -266,6 +299,7 @@ const LandingPage = () => {
                 <span className="font-serif text-lg font-bold text-[#efbd62]">
                   {pillar.number}
                 </span>
+
                 <span className="text-xs font-semibold text-white sm:text-sm">
                   {pillar.title}
                 </span>
@@ -760,68 +794,7 @@ const LandingPage = () => {
       {/* ================= END CONTACT & SUPPORT ================= */}
 
       {/* CONTACT / FOOTER */}
-      <footer
-        id="footer"
-        className="ram-section scroll-mt-[76px] bg-[#64132a] px-5 py-14 text-white md:px-10"
-      >
-        <div className="mx-auto grid max-w-[1200px] gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
-          <div>
-            <div className="flex items-center gap-3">
-              <img
-                src="/party-logo.webp"
-                alt="R.A.M. लोगो"
-                className="h-12 w-16 rounded bg-white object-contain p-1"
-              />
-              <h2 className="text-xl font-black">
-                राष्ट्रीय अधिकार मोर्चा (R.A.M.)
-              </h2>
-            </div>
-            <p className="mt-5 max-w-md text-sm leading-7 text-white/75">
-              सम्मान, अधिकार, न्याय और समान अवसर पर आधारित समाज के निर्माण के संकल्प के
-              साथ।
-            </p>
-          </div>
-
-          <div>
-            <h3 className="mb-4 text-sm font-extrabold text-[#efbd62]">
-              महत्वपूर्ण लिंक
-            </h3>
-            <div className="flex flex-col items-start gap-3 text-sm text-white/80">
-              {NAV_ITEMS.slice(0, 5).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => scrollToSection(item.id)}
-                  className="hover:text-[#efbd62]"
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="mb-4 text-sm font-extrabold text-[#efbd62]">संपर्क</h3>
-            <p className="text-sm leading-7 text-white/80">
-              राष्ट्रीय अधिकार मोर्चा
-              <br />
-              संपर्क विवरण यहाँ जोड़ें।
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate('/contact')}
-              className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#efbd62] hover:text-white"
-            >
-              संपर्क करें <ArrowUpRight size={16} />
-            </button>
-          </div>
-        </div>
-
-        <div className="mx-auto mt-12 max-w-[1200px] border-t border-white/15 pt-6 text-center text-xs text-white/55 md:text-left">
-          © {new Date().getFullYear()} राष्ट्रीय अधिकार मोर्चा (R.A.M.). सर्वाधिकार
-          सुरक्षित।
-        </div>
-      </footer>
+      <Footer />
     </main>
   );
 };

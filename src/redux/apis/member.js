@@ -2,15 +2,39 @@ import { handleApiError } from '../../utils/apiError';
 import apiClient from '../../utils/axois';
 import { startLoading, stopLoading } from '../slices/loadingSlice';
 
-export const fetchMemberList = (payload) => async (dispatch) => {
-  dispatch(startLoading());
-  try {
-    const response = await apiClient.get(`member`);
-    console.log('response EntityList', response);
-    dispatch(stopLoading());
-    return response.data;
-  } catch (error) {}
-};
+export const fetchMemberList =
+  (payload = {}) =>
+  async (dispatch) => {
+    dispatch(startLoading());
+
+    try {
+      const params = {};
+
+      // Only send non-empty filters
+      if (payload.state) params.state = payload.state;
+      if (payload.district) params.district = payload.district;
+      if (payload.prakoshth) params.prakoshth = payload.prakoshth;
+
+      // Pagination
+      params.page = payload.page || 1;
+      params.limit = payload.limit || 10;
+
+      const response = await apiClient.get('member', { params });
+
+      console.log('Members API Response:', response.data);
+
+      return response.data;
+    } catch (error) {
+      console.error(
+        'Fetch Members Error:',
+        error.response?.data || error.message
+      );
+
+      throw error;
+    } finally {
+      dispatch(stopLoading());
+    }
+  };
 
 export const fetchMemberDetails = (id) => async (dispatch) => {
   dispatch(startLoading());

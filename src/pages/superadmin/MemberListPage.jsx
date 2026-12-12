@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -6,28 +6,62 @@ import { useTable, useSortBy } from 'react-table';
 
 import CONSTANTS from '../../constants.json';
 import Pagination from '../../components/Pagination';
-import Search from '../../components/Search';
 import Underline from '../../components/Underline';
-import { fetchMemberList } from '../../redux/apis/member'; // updated API
-// import AddMemberModal from './components/AddMemberModal';
-import { Download } from 'lucide-react';
+
+import { fetchMemberList } from '../../redux/apis/member';
+import { fetchStateList, fetchDistrictList } from '../../redux/apis/stateDist';
+
+import { RotateCcw } from 'lucide-react';
+
+const getList = (response, key) => {
+  const data = response?.data?.data ?? response?.data ?? {};
+
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.[key])) return data[key];
+  if (Array.isArray(data?.docs)) return data.docs;
+
+  return [];
+};
 
 const MemberListPage = () => {
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { userRole } = useSelector((state) => state.userDetailsSlice.details);
+  const { userRole } = useSelector(
+    (state) => state.userDetailsSlice.details || {}
+  );
 
   const [memberList, setMemberList] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const [states, setStates] = useState([]);
+  const [districts, setDistricts] = useState([]);
+  const [districtLoading, setDistrictLoading] = useState(false);
+
   const [searchInput, setSearchInput] = useState(
     searchParams.get('mSearch') || ''
   );
+
   const [sortBy, setSortBy] = useState(
     searchParams.get('mSortBy') || 'createdAt'
   );
+
   const [sortOrder, setSortOrder] = useState(
     searchParams.get('mSortOrder') || '-1'
   );
+
+  const [selectedState, setSelectedState] = useState(
+    searchParams.get('mState') || ''
+  );
+
+  const [selectedDistrict, setSelectedDistrict] = useState(
+    searchParams.get('mDistrict') || ''
+  );
+
+  const [selectedPrakoshth, setSelectedPrakoshth] = useState(
+    searchParams.get('mPrakoshth') || ''
+  );
+
   const [recallApi, setRecallApi] = useState(false);
 
   const [pagination, setPagination] = useState({
@@ -37,77 +71,342 @@ const MemberListPage = () => {
     limit: 10,
   });
 
-  const [isMemberModalOpen, setIsMemberModalOpen] = useState(false);
+  // --------------------------------------------------
+  // Fetch States
+  // --------------------------------------------------
 
-  // Fetch Member list
-  const fetchMemberListAPI = (page = 1) => {
-    dispatch(
-      fetchMemberList({
-        search: searchInput,
-        limit: pagination.limit,
-        page,
-        sortBy,
-        sortOrder,
-      })
-    ).then((res) => {
-      if (res.success) {
-        const members = res.data.members || [];
-        setMemberList(members);
+  useEffect(() => {
+    let active = true;
 
-        const totalPages = Math.ceil(res.data.total / pagination.limit) || 1;
-        setPagination({
-          currentPage: res.data.page || page,
-          totalPages,
-          totalCount: res.data.total || members.length,
-          limit: pagination.limit,
-        });
-      } else {
-        toast.error(res.message || 'Failed to fetch members');
+    const loadStates = async () => {
+      try {
+        const response = await dispatch(fetchStateList({ limit: 100 }));
+
+        if (!active) return;
+
+        if (response?.success) {
+          setStates(getList(response, 'states'));
+        } else {
+          toast.error(response?.message || 'Unable to load states');
+        }
+      } catch (error) {
+        if (active) {
+          console.error('State loading error:', error);
+          toast.error('Unable to load states');
+        }
       }
+    };
+
+    loadStates();
+
+    return () => {
+      active = false;
+    };
+  }, [dispatch]);
+
+  // --------------------------------------------------
+  // Fetch Districts Based on Selected State
+  // --------------------------------------------------
+
+  useEffect(() => {
+    let active = true;
+
+    const loadDistricts = async () => {
+      setDistricts([]);
+
+      if (!selectedState) {
+        setDistrictLoading(false);
+        return;
+      }
+
+      try {
+        setDistrictLoading(true);
+
+        const response = await dispatch(fetchDistrictList(selectedState));
+
+        if (!active) return;
+
+        if (response?.success) {
+          setDistricts(getList(response, 'districts'));
+        } else {
+          setDistricts([]);
+          toast.error(response?.message || 'Unable to load districts');
+        }
+      } catch (error) {
+        if (active) {
+          console.error('District loading error:', error);
+          setDistricts([]);
+          toast.error('Unable to load districts');
+        }
+      } finally {
+        if (active) setDistrictLoading(false);
+      }
+    };
+
+    loadDistricts();
+
+    return () => {
+      active = false;
+    };
+  }, [dispatch, selectedState]);
+
+  // --------------------------------------------------
+  // Prakoshth Options
+  // --------------------------------------------------
+
+  const prakoshthOptions = useMemo(() => {
+    const uniquePrakoshths = new Map();
+
+    memberList.forEach((member) => {
+      const prakoshth = member.prakoshth;
+
+      if (prakoshth?._id) {
+        uniquePrakoshths.set(prakoshth._id, prakoshth);
+      }
+    });
+
+    return Array.from(uniquePrakoshths.values()).sort((a, b) =>
+      (a.nameEn || '').localeCompare(b.nameEn || '')
+    );
+  }, [memberList]);
+
+  // --------------------------------------------------
+  // Fetch Member List
+  // --------------------------------------------------
+
+  useEffect(() => {
+    let active = true;
+
+    const loadMembers = async () => {
+      try {
+        setLoading(true);
+
+        const response = await dispatch(
+          fetchMemberList({
+            search: searchInput.trim(),
+            state: selectedState,
+            district: selectedDistrict,
+            prakoshth: selectedPrakoshth,
+            limit: pagination.limit,
+            page: pagination.currentPage,
+            sortBy,
+            sortOrder,
+          })
+        );
+
+        if (!active) return;
+
+        if (response?.success) {
+          const members = response.data?.members || [];
+
+          setMemberList(members);
+
+          const total = response.data?.total || 0;
+
+          setPagination((prev) => ({
+            ...prev,
+            currentPage: response.data?.page || prev.currentPage,
+            totalPages: Math.ceil(total / pagination.limit) || 1,
+            totalCount: total,
+            limit: response.data?.limit || prev.limit,
+          }));
+        } else {
+          setMemberList([]);
+          toast.error(response?.message || 'Failed to fetch members');
+        }
+      } catch (error) {
+        if (active) {
+          console.error('Fetch members error:', error);
+          setMemberList([]);
+          toast.error(error?.message || 'Failed to fetch members');
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    loadMembers();
+
+    return () => {
+      active = false;
+    };
+  }, [
+    dispatch,
+    recallApi,
+    searchInput,
+    selectedState,
+    selectedDistrict,
+    selectedPrakoshth,
+    sortBy,
+    sortOrder,
+    pagination.currentPage,
+    pagination.limit,
+  ]);
+
+  // --------------------------------------------------
+  // URL Parameters
+  // --------------------------------------------------
+
+  const updateUrlParams = (updates) => {
+    const params = new URLSearchParams(searchParams);
+
+    Object.entries(updates).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        params.set(key, String(value));
+      } else {
+        params.delete(key);
+      }
+    });
+
+    setSearchParams(params);
+  };
+
+  // --------------------------------------------------
+  // Search
+  // --------------------------------------------------
+
+  const handleSearch = (value) => {
+    setSearchInput(value);
+
+    setPagination((prev) => ({
+      ...prev,
+      currentPage: 1,
+    }));
+
+    updateUrlParams({
+      mSearch: value,
+      mPage: 1,
     });
   };
 
-  // Handle sorting
-  const handleSorting = (column) => {
-    const newSortOrder = sortOrder === '1' ? '-1' : '1';
-    setSortBy(column);
-    setSortOrder(newSortOrder);
-    searchParams.set('mSortBy', column);
-    searchParams.set('mSortOrder', newSortOrder);
-    setSearchParams(searchParams);
+  // --------------------------------------------------
+  // State Filter
+  // --------------------------------------------------
+
+  const handleStateChange = (stateId) => {
+    setSelectedState(stateId);
+    setSelectedDistrict('');
+
+    setPagination((prev) => ({
+      ...prev,
+      currentPage: 1,
+    }));
+
+    updateUrlParams({
+      mState: stateId,
+      mDistrict: '',
+      mPage: 1,
+    });
   };
 
-  // Handle search
-  const handleSearch = (searchValue) => {
-    setSearchInput(searchValue);
-    setPagination((prev) => ({ ...prev, currentPage: 1 }));
-    searchParams.set('mSearch', searchValue);
-    searchParams.set('mPage', '1');
-    setSearchParams(searchParams);
+  // --------------------------------------------------
+  // District Filter
+  // --------------------------------------------------
+
+  const handleDistrictChange = (districtId) => {
+    setSelectedDistrict(districtId);
+
+    setPagination((prev) => ({
+      ...prev,
+      currentPage: 1,
+    }));
+
+    updateUrlParams({
+      mDistrict: districtId,
+      mPage: 1,
+    });
   };
 
-  // Clear filters
+  // --------------------------------------------------
+  // Prakoshth Filter
+  // --------------------------------------------------
+
+  const handlePrakoshthChange = (prakoshthId) => {
+    setSelectedPrakoshth(prakoshthId);
+
+    setPagination((prev) => ({
+      ...prev,
+      currentPage: 1,
+    }));
+
+    updateUrlParams({
+      mPrakoshth: prakoshthId,
+      mPage: 1,
+    });
+  };
+
+  // --------------------------------------------------
+  // Clear Filters
+  // --------------------------------------------------
+
   const handleClearFilters = () => {
+    setSearchInput('');
+    setSelectedState('');
+    setSelectedDistrict('');
+    setSelectedPrakoshth('');
+
     setSortBy('createdAt');
     setSortOrder('-1');
-    setSearchInput('');
-    searchParams.delete('mSearch');
-    searchParams.set('mPage', 1);
-    searchParams.set('mSortBy', 'createdAt');
-    searchParams.set('mSortOrder', '-1');
-    setSearchParams(searchParams);
+
+    setPagination((prev) => ({
+      ...prev,
+      currentPage: 1,
+    }));
+
+    updateUrlParams({
+      mSearch: '',
+      mState: '',
+      mDistrict: '',
+      mPrakoshth: '',
+      mPage: 1,
+      mSortBy: 'createdAt',
+      mSortOrder: '-1',
+    });
   };
 
-  // Page change
+  // --------------------------------------------------
+  // Sorting
+  // --------------------------------------------------
+
+  const handleSorting = (column) => {
+    const newSortOrder = sortBy === column && sortOrder === '1' ? '-1' : '1';
+
+    setSortBy(column);
+    setSortOrder(newSortOrder);
+
+    setPagination((prev) => ({
+      ...prev,
+      currentPage: 1,
+    }));
+
+    updateUrlParams({
+      mSortBy: column,
+      mSortOrder: newSortOrder,
+      mPage: 1,
+    });
+  };
+
+  // --------------------------------------------------
+  // Pagination
+  // --------------------------------------------------
+
   const handlePageChange = (page) => {
     if (page >= 1 && page <= pagination.totalPages) {
-      setPagination((prev) => ({ ...prev, currentPage: Number(page) }));
-      searchParams.set('mPage', page);
-      setSearchParams(searchParams);
+      setPagination((prev) => ({
+        ...prev,
+        currentPage: Number(page),
+      }));
+
+      updateUrlParams({
+        mPage: page,
+      });
     }
   };
 
-  // Table columns
+  // --------------------------------------------------
+  // Table Columns
+  // --------------------------------------------------
+
   const columns = useMemo(
     () => [
       {
@@ -117,35 +416,98 @@ const MemberListPage = () => {
       {
         Header: 'Name',
         accessor: 'name',
+        Cell: ({ row }) => (
+          <div>
+            <p className="font-semibold text-gray-800">
+              {row.original.name || 'N/A'}
+            </p>
+            <p className="mt-1 text-xs text-gray-400">
+              {row.original.fatherOrHusbandName || ''}
+            </p>
+          </div>
+        ),
+      },
+      {
+        Header: 'State',
+        accessor: 'state',
+        disableSortBy: true,
+        Cell: ({ value }) => (
+          <div>
+            <p className="font-medium text-gray-800">
+              {value?.nameEn || 'N/A'}
+            </p>
+            {value?.nameHi && (
+              <p className="text-xs text-gray-500">{value.nameHi}</p>
+            )}
+          </div>
+        ),
+      },
+      {
+        Header: 'District',
+        accessor: 'district',
+        disableSortBy: true,
+        Cell: ({ value }) => (
+          <div>
+            <p className="font-medium text-gray-800">
+              {value?.nameEn || 'N/A'}
+            </p>
+            {value?.nameHi && (
+              <p className="text-xs text-gray-500">{value.nameHi}</p>
+            )}
+          </div>
+        ),
       },
       {
         Header: 'Cell / प्रकोष्ठ',
         accessor: 'prakoshth',
-        Cell: ({ value }) =>
-          value ? (
-            <div>
-              <div className="font-medium text-gray-800">{value.nameEn}</div>
-              <div className="text-xs text-gray-500">{value.nameHi}</div>
-            </div>
-          ) : (
-            '-'
-          ),
+        disableSortBy: true,
+        Cell: ({ value }) => (
+          <div>
+            <p className="font-medium text-gray-800">
+              {value?.nameEn || 'N/A'}
+            </p>
+            {value?.nameHi && (
+              <p className="text-xs text-gray-500">{value.nameHi}</p>
+            )}
+          </div>
+        ),
       },
       {
         Header: 'Phone',
         accessor: 'phoneNumber',
+        Cell: ({ value }) => value || 'N/A',
       },
       {
         Header: 'Status',
         accessor: 'status',
-        Cell: ({ value }) => (value ? value : 'pending'),
+        Cell: ({ value }) => {
+          const status = value || 'pending';
+
+          const statusClasses = {
+            approved: 'bg-green-100 text-green-700',
+            pending: 'bg-yellow-100 text-yellow-700',
+            rejected: 'bg-red-100 text-red-700',
+          };
+
+          return (
+            <span
+              className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+                statusClasses[status.toLowerCase()] ||
+                'bg-gray-100 text-gray-700'
+              }`}
+            >
+              {status}
+            </span>
+          );
+        },
       },
       {
         Header: 'Actions',
         accessor: '_id',
+        disableSortBy: true,
         Cell: ({ row }) => (
           <Link
-            className="relative group text-blue-500"
+            className="relative group font-medium text-blue-500"
             to={`/member/${row.original._id}`}
           >
             {CONSTANTS.LINK.VIEW_DETAILS}
@@ -157,12 +519,16 @@ const MemberListPage = () => {
     []
   );
 
-  // React Table setup
+  // --------------------------------------------------
+  // React Table
+  // --------------------------------------------------
+
   const tableInstance = useTable(
     {
       columns,
       data: memberList,
       manualSortBy: true,
+      disableSortRemove: true,
     },
     useSortBy
   );
@@ -170,73 +536,182 @@ const MemberListPage = () => {
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     tableInstance;
 
-  // Effects
-  useEffect(() => {
-    fetchMemberListAPI(pagination.currentPage);
-  }, [recallApi, searchInput, sortBy, sortOrder, pagination.currentPage]);
+  // --------------------------------------------------
+  // UI
+  // --------------------------------------------------
 
   return (
-    <div className="p-4">
-      <div className="flex items-center justify-start mb-5 gap-3">
-        <h1 className="text-2xl font-bold text-gray-800">
-          <span className="text-primary">Member</span> Master
-        </h1>
+    <div className="space-y-5 p-4">
+      {/* Page Heading */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-800">
+            <span className="text-primary">Member</span> Master
+          </h1>
+          <p className="mt-1 text-sm text-gray-500">
+            Manage and filter registered members.
+          </p>
+        </div>
+
+        <div className="text-sm text-gray-500">
+          Total Members:{' '}
+          <span className="font-bold text-gray-800">
+            {pagination.totalCount}
+          </span>
+        </div>
       </div>
 
-      <Search
-        searchInput={searchInput}
-        placeHolder="Search Members ..."
-        onSearch={handleSearch}
-      />
+      {/* All Filters - Single Row */}
+      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-semibold text-gray-800">Member Filters</h2>
+            <p className="mt-1 text-xs text-gray-500">
+              Search and filter members.
+            </p>
+          </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-5 mb-5">
-        {userRole === 0 && (
           <button
-            onClick={() => setIsMemberModalOpen(true)}
-            className="bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-md px-5 py-2 text-sm"
+            type="button"
+            onClick={handleClearFilters}
+            className="flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600"
           >
-            + Add Member
+            <RotateCcw size={15} />
+            Clear
           </button>
-        )}
-        {userRole === 0 && (
-          <button
-            onClick={() => setIsMemberModalOpen(true)}
-            className="bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-md px-5 py-2 text-sm flex items-center gap-2"
-          >
-            <Download size={18} />
-            {'Export Excel'}
-          </button>
-        )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {/* Name / Global Search */}
+          <div className="min-w-0">
+            <label className="mb-1.5 block text-xs font-medium text-gray-600">
+              Name / Search
+            </label>
+            <input
+              type="search"
+              value={searchInput}
+              onChange={(e) => handleSearch(e.target.value)}
+              placeholder="Name, phone, application no."
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+            />
+          </div>
+
+          {/* State */}
+          <div className="min-w-0">
+            <label className="mb-1.5 block text-xs font-medium text-gray-600">
+              State
+            </label>
+            <select
+              value={selectedState}
+              onChange={(e) => handleStateChange(e.target.value)}
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+            >
+              <option value="">All States</option>
+              {states.map((state) => (
+                <option key={state._id} value={state._id}>
+                  {state.nameEn}
+                  {state.nameHi ? ` (${state.nameHi})` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* District */}
+          <div className="min-w-0">
+            <label className="mb-1.5 block text-xs font-medium text-gray-600">
+              District
+            </label>
+            <select
+              value={selectedDistrict}
+              onChange={(e) => handleDistrictChange(e.target.value)}
+              disabled={!selectedState || districtLoading}
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100 disabled:cursor-not-allowed disabled:bg-gray-100"
+            >
+              <option value="">
+                {districtLoading ? 'Loading districts...' : 'All Districts'}
+              </option>
+              {districts.map((district) => (
+                <option key={district._id} value={district._id}>
+                  {district.nameEn}
+                  {district.nameHi ? ` (${district.nameHi})` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Prakoshth */}
+          <div className="min-w-0">
+            <label className="mb-1.5 block text-xs font-medium text-gray-600">
+              Prakoshth / Cell
+            </label>
+            <select
+              value={selectedPrakoshth}
+              onChange={(e) => handlePrakoshthChange(e.target.value)}
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+            >
+              <option value="">All Prakoshths</option>
+              {prakoshthOptions.map((prakoshth) => (
+                <option key={prakoshth._id} value={prakoshth._id}>
+                  {prakoshth.nameEn}
+                  {prakoshth.nameHi ? ` (${prakoshth.nameHi})` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-lg shadow-md custom-scrollbar">
+      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm custom-scrollbar">
         <table {...getTableProps()} className="min-w-full table-auto">
           <thead className="bg-gray-100">
             {headerGroups.map((headerGroup) => (
               <tr {...headerGroup.getHeaderGroupProps()}>
-                {headerGroup.headers.map((column) => (
-                  <th
-                    {...column.getHeaderProps(column.getSortByToggleProps())}
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider"
-                  >
-                    {column.render('Header')}
-                    {column.isSorted
-                      ? column.isSortedDesc
-                        ? ' 🔽'
-                        : ' 🔼'
-                      : ''}
-                  </th>
-                ))}
+                {headerGroup.headers.map((column) => {
+                  const headerProps = column.getHeaderProps();
+
+                  return (
+                    <th
+                      {...headerProps}
+                      onClick={() => {
+                        if (!column.disableSortBy) {
+                          handleSorting(column.id);
+                        }
+                      }}
+                      className="whitespace-nowrap px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-700"
+                    >
+                      <span
+                        className={`inline-flex items-center gap-1 ${
+                          column.disableSortBy ? '' : 'cursor-pointer'
+                        }`}
+                      >
+                        {column.render('Header')}
+                        {sortBy === column.id && !column.disableSortBy && (
+                          <span>{sortOrder === '1' ? ' 🔼' : ' 🔽'}</span>
+                        )}
+                      </span>
+                    </th>
+                  );
+                })}
               </tr>
             ))}
           </thead>
+
           <tbody {...getTableBodyProps()} className="divide-y divide-gray-200">
-            {rows.length === 0 ? (
+            {loading ? (
               <tr>
                 <td
                   colSpan={columns.length}
-                  className="text-center py-5 text-xs font-semibold text-gray-500"
+                  className="py-10 text-center text-sm text-gray-500"
+                >
+                  Loading members...
+                </td>
+              </tr>
+            ) : rows.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={columns.length}
+                  className="py-10 text-center text-sm font-medium text-gray-500"
                 >
                   {CONSTANTS.NO_DATA_MESSAGE}
                 </td>
@@ -244,12 +719,16 @@ const MemberListPage = () => {
             ) : (
               rows.map((row) => {
                 prepareRow(row);
+
                 return (
-                  <tr {...row.getRowProps()} className="bg-white">
+                  <tr
+                    {...row.getRowProps()}
+                    className="bg-white transition hover:bg-orange-50/40"
+                  >
                     {row.cells.map((cell) => (
                       <td
                         {...cell.getCellProps()}
-                        className="px-6 py-4 text-sm text-gray-600"
+                        className="whitespace-nowrap px-5 py-4 text-sm text-gray-600"
                       >
                         {cell.render('Cell')}
                       </td>
@@ -262,15 +741,8 @@ const MemberListPage = () => {
         </table>
       </div>
 
+      {/* Pagination */}
       <Pagination pagination={pagination} onPageChange={handlePageChange} />
-
-      {/* {isMemberModalOpen && (
-        <AddMemberModal
-          closeModal={() => setIsMemberModalOpen(false)}
-          setRecallApi={setRecallApi}
-          recallApi={recallApi}
-        />
-      )} */}
     </div>
   );
 };

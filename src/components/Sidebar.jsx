@@ -6,6 +6,7 @@ import {
   FaAnglesRight,
   FaSchool,
   FaMoneyBillWave,
+  FaRegUser,
 } from 'react-icons/fa6';
 
 import { FaChartSimple } from 'react-icons/fa6';
@@ -219,9 +220,46 @@ const Sidebar = ({ toggleSidebar, setToggleSidebar }) => {
             )}
           </NavLink>
         )}
-        {userRole === '2' && (
+        {userRole === 2 && (
           <NavLink
-            to="/category-list"
+            to="/my-profile"
+            className={({ isActive }) => {
+              const activeClass = isActive
+                ? 'bg-primary text-white'
+                : 'hover:bg-gray-100';
+
+              return `block rounded-md py-2 ${activeClass} ${
+                toggleSidebar ? 'px-1' : 'px-4'
+              }`;
+            }}
+          >
+            {({ isActive }) => (
+              <div
+                className={`flex items-center gap-2 ${
+                  toggleSidebar && 'justify-center'
+                }`}
+              >
+                <FaRegUser
+                  className={`text-lg ${
+                    isActive ? 'text-white' : 'text-primary'
+                  }`}
+                />
+                <div
+                  className={`${
+                    toggleSidebar
+                      ? 'hidden transition-all duration-300'
+                      : 'block transition-all duration-300'
+                  }`}
+                >
+                  {CONSTANTS.SIDEBAR.MEMBER_PROFILE}
+                </div>
+              </div>
+            )}
+          </NavLink>
+        )}
+        {userRole === 2 && (
+          <NavLink
+            to="/membership-card"
             className={({ isActive }) => {
               const activeClass = isActive
                 ? 'bg-primary text-white'
@@ -250,7 +288,7 @@ const Sidebar = ({ toggleSidebar, setToggleSidebar }) => {
                       : 'block transition-all duration-300'
                   }`}
                 >
-                  {CONSTANTS.SIDEBAR.CATEGORY_LIST}
+                  {CONSTANTS.SIDEBAR.MEMBERSHIP_CARD}
                 </div>
               </div>
             )}
@@ -293,43 +331,7 @@ const Sidebar = ({ toggleSidebar, setToggleSidebar }) => {
             )}
           </NavLink>
         )}
-        {userRole === '3' && (
-          <NavLink
-            to="/student-profile"
-            className={({ isActive }) => {
-              const activeClass = isActive
-                ? 'bg-primary text-white'
-                : 'hover:bg-gray-100';
 
-              return `block rounded-md py-2 ${activeClass} ${
-                toggleSidebar ? 'px-1' : 'px-4'
-              }`;
-            }}
-          >
-            {({ isActive }) => (
-              <div
-                className={`flex items-center gap-2 ${
-                  toggleSidebar && 'justify-center'
-                }`}
-              >
-                <PiGraduationCap
-                  className={`text-lg ${
-                    isActive ? 'text-white' : 'text-primary'
-                  }`}
-                />
-                <div
-                  className={`${
-                    toggleSidebar
-                      ? 'hidden transition-all duration-300'
-                      : 'block transition-all duration-300'
-                  }`}
-                >
-                  {CONSTANTS.SIDEBAR.STUDENT_LIST}
-                </div>
-              </div>
-            )}
-          </NavLink>
-        )}
         {userRole === '3' && (
           <NavLink
             to="/payment-list"

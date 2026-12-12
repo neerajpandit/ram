@@ -8,7 +8,7 @@ import {
 import encryptData from '../../utils/encrypt';
 
 // Login API
-export const userLogin = (params) => async (dispatch) => {
+export const userLogin1 = (params) => async (dispatch) => {
   dispatch(removeUserDetails());
   try {
     const payload = {
@@ -27,8 +27,9 @@ export const userLogin = (params) => async (dispatch) => {
     console.log('response', response);
 
     const { data } = response;
+    console.log('data', response.data.statusCode);
     if (response.data.statusCode === 200) {
-      console.log('response', data?.data.role);
+      console.log('response', data?.data);
 
       Cookies.set('accessToken', data.data.accessToken, { expires: 1 });
       dispatch(
@@ -42,6 +43,69 @@ export const userLogin = (params) => async (dispatch) => {
       );
     }
     return data;
+  } catch (error) {
+    return handleApiError(error);
+  }
+};
+
+export const userLogin = (params) => async (dispatch) => {
+  dispatch(removeUserDetails());
+
+  try {
+    const payload = {
+      username: encryptData(params.username),
+      password: encryptData(params.password),
+      captchaInput: params.captchaInput,
+      captchaToken: params.captchaToken,
+    };
+
+    const response = await apiClient.post('/users/admin/signin', payload, {
+      headers: {
+        skipAuth: true,
+      },
+      withCredentials: true,
+    });
+
+    const { data } = response;
+
+    if (data.success && data.statusCode === 200) {
+      dispatch(
+        updateUserDetails({
+          username: data.data?.username,
+          name: data.data?.fullName,
+          userId: data.data?._id,
+          userRole: data.data?.role,
+          profileId: data.data?.profile?._id,
+        })
+      );
+    }
+
+    return data;
+  } catch (error) {
+    return handleApiError(error);
+  }
+};
+
+export const userLogout = () => async (dispatch) => {
+  try {
+    const response = await apiClient.post(
+      '/users/logout',
+      {},
+      {
+        withCredentials: true,
+      }
+    );
+
+    if (response.data.success) {
+      dispatch(removeUserDetails());
+
+      localStorage.clear();
+      await persistor.purge();
+
+      return response.data;
+    }
+
+    return response.data;
   } catch (error) {
     return handleApiError(error);
   }

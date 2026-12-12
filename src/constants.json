@@ -4,7 +4,8 @@
     "DASHBOARD": "Dashboard",
     "MEMBER_LIST": "Member List",
     "PRAKOSHTH_LIST": "Prakoshth List",
-    "CATEGORY_LIST": "Category List",
+    "MEMBERSHIP_CARD": "Membership Card",
+    "MEMBER_PROFILE": "My Profile",
     "FEEHEAD_LIST": "Fee Head List",
     "STUDENT_LIST": "Student Profile",
     "STUDENT_PAYMENT_LIST": "Payment List"
