@@ -3,12 +3,18 @@
   "SIDEBAR": {
     "DASHBOARD": "Dashboard",
     "MEMBER_LIST": "Member List",
-    "PRAKOSHTH_LIST": "Prakoshth List",
+    "PRAKOSHTH_LIST": "Prakoshth Master",
     "MEMBERSHIP_CARD": "Membership Card",
     "MEMBER_PROFILE": "My Profile",
     "FEEHEAD_LIST": "Fee Head List",
     "STUDENT_LIST": "Student Profile",
-    "STUDENT_PAYMENT_LIST": "Payment List"
+    "STUDENT_PAYMENT_LIST": "Payment List",
+    "DESIGNATION_MASTER": "Designation Master",
+    "ASSIGN_DESIGNATION": "Assign Designation",
+    "DESIGNATION_MEMBER_LIST": "Designation Member List",
+    "DESIGNATION_MEMBER_DETAILS": "Designation Member Details",
+    "EVENT_MASTER": "Event Master",
+    "APPLY_FOR_POST": "Apply for Post"
   },
   "PAGE": {
     "SIGN_IN": "Sign in",
@@ -67,7 +73,7 @@
     "BULK_GUARANTEES": "ADD BULK GUARANTEES"
   },
   "LABEL": {
-    "USERNAME": "Username",
+    "USERNAME": "Username/Phone Number",
     "PASSWORD": "Password",
     "ADD_LOCATION": "Add Location",
     "CURRENCY_TYPE": "Currency Type",

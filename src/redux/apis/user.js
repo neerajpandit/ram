@@ -68,3 +68,18 @@ export const newUser = (payload) => async (dispatch) => {
     return handleApiError(error);
   }
 };
+
+export const updateCurrentUser = (id, payload) => async (dispatch) => {
+  dispatch(startLoading());
+
+  try {
+    const response = await apiClient.patch(`/member/${id}`, payload);
+    return response.data;
+  } catch (error) {
+    console.error('Update member error:', error);
+    handleApiError(error);
+    throw error;
+  } finally {
+    dispatch(stopLoading());
+  }
+};

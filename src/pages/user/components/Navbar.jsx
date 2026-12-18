@@ -8,6 +8,7 @@ export const NAV_ITEMS = [
   { id: 'vision', label: 'पार्टी क्यों?' },
   { id: 'join', label: 'जुड़ें' },
   { id: 'gallery', label: 'मीडिया गैलरी' },
+  { id: 'events', label: 'कार्यक्रम' },
   { id: 'contact', label: 'संपर्क' },
   { id: 'support', label: 'सहयोग' },
 ];
@@ -77,6 +78,13 @@ const Navbar = () => {
     if (sectionId === 'gallery') {
       setActiveSection('gallery');
       navigate('/media-gallery');
+      return;
+    }
+
+    // Events page
+    if (sectionId === 'events') {
+      setActiveSection('events');
+      navigate('/events');
       return;
     }
 

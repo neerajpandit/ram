@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import Navbar, { NAV_ITEMS } from './components/Navbar';
+import { fetchPublicEventList } from '../../redux/apis/event';
 import Footer from './components/Footer';
+import DonationPopup from './components/DonationPopup';
 import {
   ArrowUpRight,
   BriefcaseBusiness,
@@ -13,6 +15,8 @@ import {
   Sprout,
 } from 'lucide-react';
 import { fetchStateList } from '../../redux/apis/stateDist';
+import EventSection from './components/EventSection';
+import EVENTS from '../../data/events';
 
 const HERO_IMAGES = [
   {
@@ -99,6 +103,53 @@ const LandingPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
+
+  const [events, setEvents] = useState([]);
+  const [eventsLoading, setEventsLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadEvents = async () => {
+      try {
+        setEventsLoading(true);
+
+        const response = await dispatch(
+          fetchPublicEventList({
+            status: 'UPCOMING',
+            page: 1,
+            limit: 3,
+          })
+        );
+
+        if (!isMounted) return;
+
+        if (response?.success) {
+          const data = response.data?.data ?? response.data;
+
+          setEvents(Array.isArray(data) ? data : data?.events || []);
+        } else {
+          setEvents([]);
+        }
+      } catch (error) {
+        console.error('Landing page events error:', error);
+
+        if (isMounted) {
+          setEvents([]);
+        }
+      } finally {
+        if (isMounted) {
+          setEventsLoading(false);
+        }
+      }
+    };
+
+    loadEvents();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [dispatch]);
 
   useEffect(() => {
     dispatch(fetchStateList({ limit: 100 }));
@@ -309,6 +360,17 @@ const LandingPage = () => {
         </div>
       </section>
 
+      <EventSection
+        events={events}
+        title="Upcoming Events"
+        subtitle="कार्यक्रम एवं गतिविधियाँ"
+        description="हमारे आगामी कार्यक्रमों से जुड़ें और पार्टी की गतिविधियों का हिस्सा बनें।"
+        showFilters={false}
+        limit={3}
+        showViewAll={true}
+        onViewAll={() => navigate('/events')}
+        loading={eventsLoading}
+      />
       {/* ABOUT / FOUNDER */}
       <section
         id="about"
@@ -792,7 +854,7 @@ const LandingPage = () => {
       </section>
 
       {/* ================= END CONTACT & SUPPORT ================= */}
-
+      <DonationPopup />
       {/* CONTACT / FOOTER */}
       <Footer />
     </main>

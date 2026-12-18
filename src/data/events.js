@@ -1,0 +1,48 @@
+const EVENTS = [
+  {
+    id: 1,
+    title: 'राष्ट्रीय कार्यकर्ता सम्मेलन',
+    category: 'Conference',
+    date: '2027-01-25',
+    time: '10:00 AM',
+    location: 'Lucknow, Uttar Pradesh',
+    image: '/events/event-1.jpg',
+    description: 'राष्ट्रीय स्तर पर संगठन के कार्यकर्ताओं और पदाधिकारियों का सम्मेलन।',
+    status: 'published',
+  },
+  {
+    id: 2,
+    title: 'प्रदेश स्तरीय संगठन बैठक',
+    category: 'Meeting',
+    date: '2027-02-15',
+    time: '11:00 AM',
+    location: 'Lucknow, Uttar Pradesh',
+    image: '/events/event-2.jpg',
+    description: 'प्रदेश संगठन की आगामी योजनाओं और गतिविधियों पर चर्चा।',
+    status: 'published',
+  },
+  {
+    id: 3,
+    title: 'सामाजिक जागरूकता कार्यक्रम',
+    category: 'Social Work',
+    date: '2026-11-20',
+    time: '09:00 AM',
+    location: 'Jhansi, Uttar Pradesh',
+    image: '/events/event-3.jpg',
+    description: 'सामाजिक जागरूकता और जनसंपर्क से जुड़ा कार्यक्रम।',
+    status: 'published',
+  },
+  {
+    id: 4,
+    title: 'जिला स्तरीय कार्यकर्ता बैठक',
+    category: 'Meeting',
+    date: '2026-10-10',
+    time: '12:00 PM',
+    location: 'Lucknow, Uttar Pradesh',
+    image: '/events/event-4.jpg',
+    description: 'जिला स्तर पर संगठन की गतिविधियों की समीक्षा।',
+    status: 'published',
+  },
+];
+
+export default EVENTS;

@@ -145,6 +145,160 @@ const Sidebar = ({ toggleSidebar, setToggleSidebar }) => {
             )}
           </NavLink>
         )}
+        {/*Designation Master */}
+        {userRole === 0 && (
+          <NavLink
+            to="/designation-list"
+            className={({ isActive }) => {
+              const activeClass = isActive
+                ? 'bg-primary text-white'
+                : 'hover:bg-gray-100';
+
+              return `block rounded-md py-2 ${activeClass} ${
+                toggleSidebar ? 'px-1' : 'px-4'
+              }`;
+            }}
+          >
+            {({ isActive }) => (
+              <div
+                className={`flex items-center gap-2 ${
+                  toggleSidebar && 'justify-center'
+                }`}
+              >
+                <VscGroupByRefType
+                  className={`text-lg ${
+                    isActive ? 'text-white' : 'text-primary'
+                  }`}
+                />
+                <div
+                  className={`${
+                    toggleSidebar
+                      ? 'hidden transition-all duration-300'
+                      : 'block transition-all duration-300'
+                  }`}
+                >
+                  {CONSTANTS.SIDEBAR.DESIGNATION_MASTER}
+                </div>
+              </div>
+            )}
+          </NavLink>
+        )}
+
+        {/*Assign Designation */}
+        {userRole === 0 && (
+          <NavLink
+            to="/assign-designation"
+            className={({ isActive }) => {
+              const activeClass = isActive
+                ? 'bg-primary text-white'
+                : 'hover:bg-gray-100';
+
+              return `block rounded-md py-2 ${activeClass} ${
+                toggleSidebar ? 'px-1' : 'px-4'
+              }`;
+            }}
+          >
+            {({ isActive }) => (
+              <div
+                className={`flex items-center gap-2 ${
+                  toggleSidebar && 'justify-center'
+                }`}
+              >
+                <VscGroupByRefType
+                  className={`text-lg ${
+                    isActive ? 'text-white' : 'text-primary'
+                  }`}
+                />
+                <div
+                  className={`${
+                    toggleSidebar
+                      ? 'hidden transition-all duration-300'
+                      : 'block transition-all duration-300'
+                  }`}
+                >
+                  {CONSTANTS.SIDEBAR.ASSIGN_DESIGNATION}
+                </div>
+              </div>
+            )}
+          </NavLink>
+        )}
+
+        {/*Designation Member List */}
+        {userRole === 0 && (
+          <NavLink
+            to="/designation-member-list"
+            className={({ isActive }) => {
+              const activeClass = isActive
+                ? 'bg-primary text-white'
+                : 'hover:bg-gray-100';
+
+              return `block rounded-md py-2 ${activeClass} ${
+                toggleSidebar ? 'px-1' : 'px-4'
+              }`;
+            }}
+          >
+            {({ isActive }) => (
+              <div
+                className={`flex items-center gap-2 ${
+                  toggleSidebar && 'justify-center'
+                }`}
+              >
+                <VscGroupByRefType
+                  className={`text-lg ${
+                    isActive ? 'text-white' : 'text-primary'
+                  }`}
+                />
+                <div
+                  className={`${
+                    toggleSidebar
+                      ? 'hidden transition-all duration-300'
+                      : 'block transition-all duration-300'
+                  }`}
+                >
+                  {CONSTANTS.SIDEBAR.DESIGNATION_MEMBER_LIST}
+                </div>
+              </div>
+            )}
+          </NavLink>
+        )}
+        {/*Designation Member List */}
+        {userRole === 0 && (
+          <NavLink
+            to="/event-list"
+            className={({ isActive }) => {
+              const activeClass = isActive
+                ? 'bg-primary text-white'
+                : 'hover:bg-gray-100';
+
+              return `block rounded-md py-2 ${activeClass} ${
+                toggleSidebar ? 'px-1' : 'px-4'
+              }`;
+            }}
+          >
+            {({ isActive }) => (
+              <div
+                className={`flex items-center gap-2 ${
+                  toggleSidebar && 'justify-center'
+                }`}
+              >
+                <VscGroupByRefType
+                  className={`text-lg ${
+                    isActive ? 'text-white' : 'text-primary'
+                  }`}
+                />
+                <div
+                  className={`${
+                    toggleSidebar
+                      ? 'hidden transition-all duration-300'
+                      : 'block transition-all duration-300'
+                  }`}
+                >
+                  {CONSTANTS.SIDEBAR.EVENT_MASTER}
+                </div>
+              </div>
+            )}
+          </NavLink>
+        )}
 
         {userRole === '1' && (
           <NavLink
@@ -289,6 +443,43 @@ const Sidebar = ({ toggleSidebar, setToggleSidebar }) => {
                   }`}
                 >
                   {CONSTANTS.SIDEBAR.MEMBERSHIP_CARD}
+                </div>
+              </div>
+            )}
+          </NavLink>
+        )}
+        {userRole === 2 && (
+          <NavLink
+            to="/apply-for-post"
+            className={({ isActive }) => {
+              const activeClass = isActive
+                ? 'bg-primary text-white'
+                : 'hover:bg-gray-100';
+
+              return `block rounded-md py-2 ${activeClass} ${
+                toggleSidebar ? 'px-1' : 'px-4'
+              }`;
+            }}
+          >
+            {({ isActive }) => (
+              <div
+                className={`flex items-center gap-2 ${
+                  toggleSidebar && 'justify-center'
+                }`}
+              >
+                <PiGraduationCap
+                  className={`text-lg ${
+                    isActive ? 'text-white' : 'text-primary'
+                  }`}
+                />
+                <div
+                  className={`${
+                    toggleSidebar
+                      ? 'hidden transition-all duration-300'
+                      : 'block transition-all duration-300'
+                  }`}
+                >
+                  {CONSTANTS.SIDEBAR.APPLY_FOR_POST}
                 </div>
               </div>
             )}

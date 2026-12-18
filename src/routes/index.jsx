@@ -13,8 +13,15 @@ import ProfilePage from '../pages/user/ProfilePage';
 import MembershipCard from '../pages/user/MembershipCard';
 import SupportUs from '../pages/user/SupportUs';
 import MediaGallery from '../pages/user/MediaGallery';
+import EnventPage from '../pages/user/EventPage';
+import EventListPage from '../pages/superadmin/EventListPage';
+import DesignationPage from '../pages/superadmin/DesignationPage';
+import AssignDesignationPage from '../pages/superadmin/AssignDesignationPage';
+import UserDashboardPage from '../pages/user/UserDashboardPage';
 
 import UnderDevelopment from '../pages/underDevelopment/UnderDevelopment';
+import DesignationMemberList from '../pages/superadmin/DesignationMemberList';
+import DesignationMemberDetails from '../pages/superadmin/DesignationMemberDetails';
 
 // Lazy load components
 const PublicOutlet = lazy(() => import('./PublicOutlet'));
@@ -38,6 +45,14 @@ const RouterComponent = () => {
     if (userRole === 0 || userRole === '0') {
       return <UnderDevelopment />;
       // return <SuperAdminDashboard />;
+    }
+    if (userRole === 1 || userRole === '1') {
+      return <UnderDevelopment />;
+      // return <AdminDashboard />;
+    }
+    if (userRole === 4 || userRole === '4') {
+      return <UserDashboardPage />;
+      // return <MemberDashboard />;
     }
 
     return <UnderDevelopment />;
@@ -92,6 +107,11 @@ const RouterComponent = () => {
       {
         path: '/media-gallery',
         element: <MediaGallery />,
+      },
+      //events
+      {
+        path: '/events',
+        element: <EnventPage />,
       },
 
       // Login
@@ -149,6 +169,30 @@ const RouterComponent = () => {
               {
                 path: 'membership-card',
                 element: <MembershipCard />,
+              },
+              {
+                path: 'designation-list',
+                element: <DesignationPage />,
+              },
+              {
+                path: 'assign-designation',
+                element: <AssignDesignationPage />,
+              },
+              {
+                path: 'designation-member-list',
+                element: <DesignationMemberList />,
+              },
+              {
+                path: 'designation-member-list/:id',
+                element: <DesignationMemberDetails />,
+              },
+              {
+                path: '/event-list',
+                element: <EventListPage />,
+              },
+              {
+                path: '/user-dashboard',
+                element: <UserDashboardPage />,
               },
             ],
           },

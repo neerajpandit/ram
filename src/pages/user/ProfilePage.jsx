@@ -18,8 +18,10 @@ import {
   LoaderCircle,
   RefreshCw,
 } from 'lucide-react';
-
+import { Pencil } from 'lucide-react';
+import EditProfileModal from './components/EditProfileModal';
 import { currentUsers } from '../../redux/apis/user';
+import { updateCurrentUser } from '../../redux/apis/user';
 
 const formatDate = (date) => {
   if (!date) return 'N/A';
@@ -74,6 +76,33 @@ const SectionCard = ({ title, icon: Icon, children }) => (
     </div>
   </section>
 );
+// const handleUpdateProfile = async (payload) => {
+//   try {
+//     setSavingProfile(true);
+
+//     const response = await dispatch(updateCurrentUser(payload));
+
+//     if (!response?.success) {
+//       throw new Error(response?.message || "Failed to update profile");
+//     }
+
+//     toast.success(response.message || "Profile updated successfully!");
+
+//     await fetchProfile();
+
+//     setEditModalOpen(false);
+//   } catch (error) {
+//     console.error("Update profile error:", error);
+
+//     toast.error(
+//       error?.message || "Unable to update profile. Please try again."
+//     );
+
+//     throw error;
+//   } finally {
+//     setSavingProfile(false);
+//   }
+// };
 
 const ProfilePage = () => {
   const dispatch = useDispatch();
@@ -81,6 +110,8 @@ const ProfilePage = () => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
 
   const fetchProfile = async () => {
     try {
@@ -102,6 +133,43 @@ const ProfilePage = () => {
       toast.error(err.message || 'Failed to load profile');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleUpdateProfile = async (payload) => {
+    if (!profile?.member?._id) {
+      toast.error('Member information not found.');
+      return;
+    }
+
+    try {
+      setSavingProfile(true);
+
+      const response = await dispatch(
+        updateCurrentUser(profile.member._id, payload)
+      );
+
+      if (!response?.success) {
+        throw new Error(response?.message || 'Failed to update profile');
+      }
+
+      toast.success(response.message || 'Profile updated successfully!');
+
+      await fetchProfile();
+
+      setEditModalOpen(false);
+    } catch (error) {
+      console.error('Update profile error:', error);
+
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          'Unable to update profile.'
+      );
+
+      throw error;
+    } finally {
+      setSavingProfile(false);
     }
   };
 
@@ -156,13 +224,23 @@ const ProfilePage = () => {
           </p>
         </div>
 
-        <button
-          onClick={fetchProfile}
-          className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
-        >
-          <RefreshCw size={15} />
-          Refresh
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setEditModalOpen(true)}
+            className="flex items-center gap-2 rounded-lg bg-[#ff9933] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#e67e00]"
+          >
+            <Pencil size={15} />
+            Edit Profile
+          </button>
+
+          <button
+            onClick={fetchProfile}
+            className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
+          >
+            <RefreshCw size={15} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Profile header */}
@@ -346,6 +424,13 @@ const ProfilePage = () => {
           </div>
         </SectionCard>
       )}
+      <EditProfileModal
+        isOpen={editModalOpen}
+        profile={profile}
+        saving={savingProfile}
+        onClose={() => setEditModalOpen(false)}
+        onSubmit={handleUpdateProfile}
+      />
     </div>
   );
 };

@@ -9,6 +9,10 @@ import {
   Flag,
   CheckCircle2,
   LoaderCircle,
+  ShieldCheck,
+  Users,
+  ArrowRight,
+  Sparkles,
 } from 'lucide-react';
 
 import Navbar from './components/Navbar';
@@ -41,8 +45,6 @@ const initialValues = {
   declarence: '',
   ref_code: '',
   avatar: null,
-
-  // Frontend-only declaration checkbox states
   acceptedDeclaration1: false,
   acceptedDeclaration2: false,
 };
@@ -56,7 +58,6 @@ const JoinMemberForm = () => {
   const [submittedMemberId, setSubmittedMemberId] = useState(null);
   const [downloading, setDownloading] = useState(false);
 
-  // Submit membership application
   const handleSubmit = async (values, { setSubmitting, resetForm }) => {
     try {
       if (!values.prakoshth) {
@@ -101,18 +102,11 @@ const JoinMemberForm = () => {
         }
       });
 
-      // Generate date automatically at submission time
       formData.append('formDate', getTodayDate());
 
-      // Append photograph as a file
       if (values.avatar instanceof File) {
         formData.append('avatar', values.avatar, values.avatar.name);
       }
-
-      // Debug: inspect submitted field names (remove after testing)
-      // for (const [key, value] of formData.entries()) {
-      //   console.log(key, value);
-      // }
 
       const response = await dispatch(addMember(formData));
 
@@ -143,7 +137,6 @@ const JoinMemberForm = () => {
     }
   };
 
-  // Download membership application
   const handleDownload = async () => {
     if (!submittedMemberId) {
       toast.error('Application ID not found.');
@@ -161,7 +154,6 @@ const JoinMemberForm = () => {
     }
   };
 
-  // Share registration page
   const handleShare = async () => {
     if (!navigator.share) {
       toast.error('Sharing is not supported on this browser.');
@@ -181,127 +173,258 @@ const JoinMemberForm = () => {
     }
   };
 
+  const steps = [
+    { number: 1, label: 'Personal Details' },
+    { number: 2, label: 'Address Details' },
+    { number: 3, label: 'Declaration' },
+  ];
+
   return (
-    <div className="relative min-h-screen bg-[#FFFBF5] font-sans">
+    <div className="min-h-screen bg-[#FFFBF5] font-sans">
       <Navbar />
 
-      <div className="flex min-h-screen flex-col pt-20 lg:flex-row">
-        {/* LEFT SIDEBAR */}
-        <div className="relative flex flex-col justify-center overflow-hidden bg-[#631919] p-8 text-white sm:p-12 lg:w-2/5 lg:p-20">
-          <div className="relative z-10 space-y-8">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-widest text-orange-400">
-              <Flag size={14} />
-              New Membership
-            </div>
+      {/* MAIN LAYOUT */}
+      <main className="pt-20 lg:h-[100dvh] lg:overflow-hidden">
+        <div className="flex flex-col lg:h-[calc(100dvh-5rem)] lg:flex-row">
+          {/* LEFT INFORMATION PANEL */}
 
-            <h2 className="text-4xl font-black leading-tight lg:text-6xl">
-              राष्ट्र प्रथम,
-              <span className="mt-2 block text-[#FF7700] md:mt-6">
-                सदस्य सदैव।
-              </span>
-            </h2>
+          <aside className="relative isolate hidden overflow-hidden bg-gradient-to-br from-[#4D1014] via-[#631919] to-[#861F20] text-white lg:sticky lg:top-20 lg:block lg:h-full lg:w-[42%] lg:shrink-0 lg:px-12 lg:py-12 xl:px-16">
+            {/* Background decoration */}
+            <div className="pointer-events-none absolute -left-32 -top-32 -z-10 h-96 w-96 rounded-full border border-white/10" />
+            <div className="pointer-events-none absolute -left-20 -top-20 -z-10 h-72 w-72 rounded-full border border-white/10" />
+            <div className="pointer-events-none absolute -bottom-48 -right-32 -z-10 h-[30rem] w-[30rem] rounded-full bg-[#FF7700]/10 blur-3xl" />
 
-            <p className="max-w-md text-lg leading-relaxed text-red-100/70">
-              Become a verified member of RAM and lead the change in your
-              constituency.
-            </p>
-
-            <div className="space-y-4 pt-4">
-              {['Merit-based Opportunity', 'Legal Rights Protection'].map(
-                (item) => (
-                  <div key={item} className="flex items-center gap-3">
-                    <CheckCircle2 size={18} className="text-[#FF7700]" />
-                    <span className="font-bold">{item}</span>
-                  </div>
-                )
-              )}
-            </div>
-          </div>
-
-          <div className="pointer-events-none absolute -bottom-20 -left-20 select-none text-[20rem] font-black text-white/5">
-            RAM
-          </div>
-        </div>
-
-        {/* RIGHT FORM */}
-        <div className="flex items-center justify-center p-4 sm:p-8 lg:w-3/5 lg:p-12 xl:p-20">
-          <div className="w-full max-w-2xl rounded-[2rem] border border-orange-50 bg-white p-5 shadow-2xl sm:rounded-[3rem] sm:p-10 md:p-12">
-            {/* FORM HEADER */}
-            <div className="mb-8">
-              <h1 className="text-2xl font-black text-[#631919]">
-                Membership Registration
-              </h1>
-
-              <p className="mt-1 text-sm text-gray-400">
-                Complete all three steps to become a RAM member.
-              </p>
-            </div>
-
-            {/* THREE-STEP INDICATOR */}
-            <div className="relative mx-auto mb-10 flex max-w-xs items-center justify-between">
-              <div className="absolute left-0 right-0 top-5 h-0.5 bg-gray-100" />
-
-              <div
-                className="absolute left-0 top-5 h-0.5 bg-[#FF7700] transition-all duration-300"
-                style={{
-                  width: `${((step - 1) / 2) * 100}%`,
-                }}
-              />
-
-              {[1, 2, 3].map((number) => (
-                <div
-                  key={number}
-                  className={`z-10 flex h-10 w-10 items-center justify-center rounded-full border-4 font-black transition-all ${
-                    step >= number
-                      ? 'border-orange-100 bg-[#FF7700] text-white'
-                      : 'border-gray-100 bg-white text-gray-300'
-                  }`}
-                >
-                  {number}
+            <div className="relative mx-auto flex h-full max-w-xl flex-col justify-between gap-10">
+              <div>
+                {/* Label */}
+                <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-200 backdrop-blur-sm">
+                  <Flag size={14} className="text-[#FF7700]" />
+                  RAM Membership
                 </div>
-              ))}
+
+                {/* Heading */}
+                <h1 className="text-4xl font-black leading-[1.15] tracking-tight sm:text-5xl xl:text-6xl">
+                  राष्ट्र प्रथम,
+                  <span className="mt-2 block text-[#FF8A32]">सदस्य सदैव।</span>
+                </h1>
+
+                <p className="mt-6 max-w-md text-base leading-8 text-red-100/80 sm:text-lg">
+                  Become a part of Rashtriya Adhikar Morcha. Join our mission
+                  and contribute towards a stronger, empowered and responsible
+                  society.
+                </p>
+              </div>
+
+              {/* Decorative membership visual */}
+              <div className="relative mx-auto flex w-full max-w-sm items-center justify-center py-2">
+                <div className="absolute h-64 w-64 rounded-full border border-white/10" />
+                <div className="absolute h-48 w-48 rounded-full border border-white/10" />
+
+                <div className="relative flex h-40 w-40 items-center justify-center rounded-full border border-orange-300/30 bg-gradient-to-br from-[#FF9B43] to-[#D84A16] shadow-[0_20px_70px_rgba(255,119,0,0.3)]">
+                  <div className="flex h-32 w-32 flex-col items-center justify-center rounded-full border border-white/30 bg-[#631919]/90">
+                    <span className="text-5xl font-black tracking-tighter text-white">
+                      RAM
+                    </span>
+                    <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.3em] text-orange-200">
+                      Together We Rise
+                    </span>
+                  </div>
+                </div>
+
+                <div className="absolute right-2 top-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md">
+                  <Sparkles className="text-[#FF9B43]" size={23} />
+                </div>
+
+                <div className="absolute bottom-3 left-2 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md">
+                  <Users className="text-orange-200" size={23} />
+                </div>
+              </div>
+
+              {/* Features */}
+              <div className="space-y-4">
+                <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-orange-200/70">
+                  Be a part of the movement
+                </h3>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.07] p-4 backdrop-blur-sm">
+                    <CheckCircle2
+                      size={20}
+                      className="shrink-0 text-[#FF8A32]"
+                    />
+                    <span className="text-sm font-semibold">
+                      Merit-based Opportunity
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.07] p-4 backdrop-blur-sm">
+                    <ShieldCheck
+                      size={20}
+                      className="shrink-0 text-[#FF8A32]"
+                    />
+                    <span className="text-sm font-semibold">
+                      Legal Rights Protection
+                    </span>
+                  </div>
+                </div>
+
+                <p className="pt-3 text-xs text-red-100/50">
+                  Rashtriya Adhikar Morcha · Official Membership Registration
+                </p>
+              </div>
             </div>
+          </aside>
 
-            {/* FORMIK */}
-            <Formik initialValues={initialValues} onSubmit={handleSubmit}>
-              {({ isSubmitting }) => (
-                <Form>
-                  {step === 1 && <MemberStep1 nextStep={() => setStep(2)} />}
+          {/* RIGHT FORM PANEL - ONLY THIS AREA SCROLLS ON DESKTOP */}
+          <section className="min-h-screen flex-1 px-4 py-8 sm:px-8 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:px-10 lg:py-10 xl:px-16">
+            <div className="mx-auto w-full max-w-3xl">
+              {/* Form heading */}
+              <div className="mb-8">
+                <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#D76A23]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF7700]" />
+                  Become a member
+                </div>
 
-                  {step === 2 && (
-                    <MemberStep2
-                      prevStep={() => setStep(1)}
-                      nextStep={() => setStep(3)}
-                    />
-                  )}
+                <h2 className="text-3xl font-black tracking-tight text-[#631919] sm:text-4xl">
+                  Membership Registration
+                </h2>
 
-                  {step === 3 && (
-                    <MemberStep3
-                      prevStep={() => setStep(2)}
-                      isSubmitting={isSubmitting}
-                    />
-                  )}
-                </Form>
-              )}
-            </Formik>
-          </div>
+                <p className="mt-3 max-w-xl text-sm leading-6 text-gray-500 sm:text-base">
+                  Complete the following steps to submit your membership
+                  application with Rashtriya Adhikar Morcha.
+                </p>
+              </div>
+
+              {/* FORM CARD */}
+              <div className="overflow-hidden rounded-3xl border border-orange-100/80 bg-white shadow-[0_15px_60px_rgba(99,25,25,0.07)]">
+                {/* Card top accent */}
+                <div className="h-1.5 bg-gradient-to-r from-[#631919] via-[#FF7700] to-[#F7B34D]" />
+
+                <div className="p-5 sm:p-8 md:p-10">
+                  {/* Step indicator */}
+                  <div className="mb-10">
+                    <div className="mb-5 flex items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
+                          Application progress
+                        </p>
+                        <p className="mt-1 text-sm font-bold text-[#631919]">
+                          Step {step} of 3
+                        </p>
+                      </div>
+
+                      <span className="rounded-full bg-orange-50 px-3 py-1.5 text-xs font-bold text-[#C65C20]">
+                        {Math.round((step / 3) * 100)}% Completed
+                      </span>
+                    </div>
+
+                    <div className="relative flex items-start justify-between">
+                      <div className="absolute left-5 right-5 top-5 h-1 rounded-full bg-gray-100" />
+
+                      <div
+                        className="absolute left-5 top-5 h-1 rounded-full bg-[#FF7700] transition-all duration-500"
+                        style={{
+                          width: `${(step - 1) * 50}%`,
+                          maxWidth: 'calc(100% - 40px)',
+                        }}
+                      />
+
+                      {steps.map((item) => (
+                        <div
+                          key={item.number}
+                          className="relative z-10 flex w-1/3 flex-col items-center"
+                        >
+                          <div
+                            className={`flex h-10 w-10 items-center justify-center rounded-full border-4 text-sm font-black transition-all duration-300 ${
+                              step >= item.number
+                                ? 'border-orange-100 bg-[#FF7700] text-white shadow-md shadow-orange-200'
+                                : 'border-gray-100 bg-white text-gray-400'
+                            }`}
+                          >
+                            {step > item.number ? (
+                              <CheckCircle2 size={18} />
+                            ) : (
+                              item.number
+                            )}
+                          </div>
+
+                          <span
+                            className={`mt-3 text-center text-[10px] font-bold sm:text-xs ${
+                              step >= item.number
+                                ? 'text-[#631919]'
+                                : 'text-gray-400'
+                            }`}
+                          >
+                            {item.label}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Formik */}
+                  <Formik initialValues={initialValues} onSubmit={handleSubmit}>
+                    {({ isSubmitting }) => (
+                      <Form>
+                        {step === 1 && (
+                          <MemberStep1 nextStep={() => setStep(2)} />
+                        )}
+
+                        {step === 2 && (
+                          <MemberStep2
+                            prevStep={() => setStep(1)}
+                            nextStep={() => setStep(3)}
+                          />
+                        )}
+
+                        {step === 3 && (
+                          <MemberStep3
+                            prevStep={() => setStep(2)}
+                            isSubmitting={isSubmitting}
+                          />
+                        )}
+                      </Form>
+                    )}
+                  </Formik>
+                </div>
+              </div>
+
+              {/* Bottom information */}
+              <div className="mt-6 flex flex-col items-center justify-between gap-3 pb-6 text-center sm:flex-row sm:text-left">
+                <div className="flex items-center gap-2 text-xs text-gray-400">
+                  <ShieldCheck size={15} className="text-green-600" />
+                  Your application details are submitted securely.
+                </div>
+
+                <span className="text-xs font-semibold text-[#631919]/60">
+                  © {new Date().getFullYear()} Rashtriya Adhikar Morcha
+                </span>
+              </div>
+            </div>
+          </section>
         </div>
-      </div>
+      </main>
 
       {/* SUCCESS MODAL */}
       {showSuccess && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto p-4">
           <div
-            className="absolute inset-0 bg-[#631919]/60 backdrop-blur-md"
+            className="absolute inset-0 bg-[#3D0B0E]/70 backdrop-blur-md"
             onClick={() => setShowSuccess(false)}
           />
 
-          <div className="relative w-full max-w-md rounded-[2.5rem] border-4 border-[#F49D1A] bg-white p-8 text-center shadow-2xl sm:p-10">
-            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-green-100 text-green-600">
-              <CheckCircle2 size={40} strokeWidth={3} />
+          <div className="relative my-auto w-full max-w-md overflow-hidden rounded-3xl border border-orange-100 bg-white p-7 text-center shadow-2xl sm:p-10">
+            <div className="absolute left-0 top-0 h-1.5 w-full bg-gradient-to-r from-[#631919] via-[#FF7700] to-[#F7B34D]" />
+
+            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-green-50 text-green-600">
+              <CheckCircle2 size={42} strokeWidth={2.5} />
             </div>
 
-            <h3 className="mb-2 text-3xl font-black text-[#631919]">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-green-600">
+              Application received
+            </p>
+
+            <h3 className="mb-3 text-2xl font-black text-[#631919] sm:text-3xl">
               जय हिन्द, {submittedName}!
             </h3>
 
@@ -309,30 +432,31 @@ const JoinMemberForm = () => {
               Submission Successful
             </p>
 
-            <p className="mb-8 text-sm text-gray-500">
-              Your membership application has been submitted successfully.
+            <p className="mb-8 text-sm leading-6 text-gray-500">
+              Your membership application has been submitted successfully. Thank
+              you for joining Rashtriya Adhikar Morcha.
             </p>
 
             <div className="space-y-3">
               <button
                 type="button"
-                className="w-full rounded-2xl bg-[#631919] py-4 font-black text-white hover:bg-[#7a2424]"
+                className="w-full rounded-xl bg-[#631919] py-4 text-sm font-black tracking-wider text-white transition hover:bg-[#7a2424]"
                 onClick={() => setShowSuccess(false)}
               >
                 GO TO HOME
               </button>
 
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={handleDownload}
                   disabled={downloading || !submittedMemberId}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-gray-100 py-3 font-bold text-gray-600 disabled:opacity-50"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 py-3 text-xs font-bold text-gray-600 transition hover:border-[#FF7700] hover:text-[#631919] disabled:opacity-50"
                 >
                   {downloading ? (
-                    <LoaderCircle size={18} className="animate-spin" />
+                    <LoaderCircle size={17} className="animate-spin" />
                   ) : (
-                    <Download size={18} />
+                    <Download size={17} />
                   )}
                   DOWNLOAD
                 </button>
@@ -340,7 +464,7 @@ const JoinMemberForm = () => {
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-gray-100 py-3 font-bold text-gray-600"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 py-3 text-xs font-bold text-gray-600 transition hover:border-[#FF7700] hover:text-[#631919]"
                 >
                   <Share2 size={17} />
                   SHARE
