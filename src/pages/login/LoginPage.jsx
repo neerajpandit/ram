@@ -131,6 +131,7 @@ const LoginPage = () => {
                       className="block text-left text-sm font-medium leading-6 text-gray-900"
                     >
                       {CONSTANTS.LABEL.USERNAME}
+                      {CONSTANTS.LABEL.PHONE_NUMBER}
                     </label>
                     <Field
                       type="text"

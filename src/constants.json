@@ -73,7 +73,8 @@
     "BULK_GUARANTEES": "ADD BULK GUARANTEES"
   },
   "LABEL": {
-    "USERNAME": "Username/Phone Number",
+    "USERNAME": "Username",
+    "PHONE_NUMBER": "Phone Number",
     "PASSWORD": "Password",
     "ADD_LOCATION": "Add Location",
     "CURRENCY_TYPE": "Currency Type",

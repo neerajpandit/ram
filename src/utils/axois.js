@@ -10,10 +10,10 @@ const apiClient = axios.create({
   withCredentials: true,
 });
 
-// const refreshClient = axios.create({
-//   baseURL: `${BASE_URL}/api/v1/`,
-//   withCredentials: true,
-// });
+const refreshClient = axios.create({
+  baseURL: `${BASE_URL}/api/v1/`,
+  withCredentials: true,
+});
 
 // Function to generate a consistent hashable string from FormData
 const formDataToString = (formData) => {
