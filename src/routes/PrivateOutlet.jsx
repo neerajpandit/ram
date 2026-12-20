@@ -18,9 +18,7 @@ import { useSelector } from 'react-redux';
 
 const PrivateOutlet = () => {
   const user = useSelector((state) => state.userDetailsSlice.details);
-  console.log('user', user);
   const isAuthenticated = Boolean(user?.userId);
-  console.log('isAuthenticated', isAuthenticated);
   return isAuthenticated ? <Outlet /> : <Navigate to="/login" replace />;
 };
 

@@ -56,8 +56,6 @@ const AddEntityModal = ({
 
     if (entityId) payload.entityId = entityId;
 
-    console.log('payload', payload);
-
     const action = entityId ? updateEntity : addEntity;
 
     dispatch(action(payload)).then((res) => {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   UserRound,
   MapPin,
@@ -17,11 +17,13 @@ import {
   Clock,
   CheckCircle2,
   AtSign,
+  RefreshCw,
 } from 'lucide-react';
 
-import { dashboardDemoData } from '../../data/dashboardDemoData';
+import { useDispatch } from 'react-redux';
+import { fetchDashboard } from '../../redux/apis/dashboard';
 
-// Safely convert populated MongoDB objects or strings into text.
+// Safely read populated MongoDB objects.
 const getDisplayValue = (value, fallback = 'Not available') => {
   if (value === null || value === undefined || value === '') {
     return fallback;
@@ -32,25 +34,20 @@ const getDisplayValue = (value, fallback = 'Not available') => {
   }
 
   if (typeof value === 'object') {
-    if (value.name) return String(value.name);
-    if (value.title) return String(value.title);
-    if (value.label) return String(value.label);
+    return value.nameEn || value.name || value.title || value.label || fallback;
   }
 
   return fallback;
 };
 
-const getInitials = (name = '') => {
-  return (
-    String(name)
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((word) => word[0]?.toUpperCase())
-      .join('') || 'U'
-  );
-};
+const getInitials = (name = '') =>
+  String(name)
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase())
+    .join('') || 'U';
 
 const formatDate = (date) => {
   if (!date) return 'Not available';
@@ -76,8 +73,18 @@ const getPhoneLink = (phone) => {
   return digits.length === 10 ? `91${digits}` : digits;
 };
 
+const getAvatarUrl = (avatar) => {
+  if (!avatar) return '';
+
+  // Use the avatar directly if the API returns a complete URL.
+  if (/^https?:\/\//i.test(avatar)) return avatar;
+
+  // A filename alone is not enough to determine the upload URL.
+  return '';
+};
+
 const ProfileAvatar = ({ name, image, size = 'large' }) => {
-  const [imageError, setImageError] = React.useState(false);
+  const [imageError, setImageError] = useState(false);
 
   const dimensions =
     size === 'small'
@@ -104,22 +111,20 @@ const ProfileAvatar = ({ name, image, size = 'large' }) => {
   );
 };
 
-const DetailItem = ({ icon: Icon, label, value }) => {
-  return (
-    <div className="flex min-w-0 items-start gap-3 rounded-xl border border-gray-100 bg-white p-4">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff1f1] text-[#951c36]">
-        <Icon size={18} />
-      </div>
-
-      <div className="min-w-0">
-        <p className="text-xs font-medium text-gray-500">{label}</p>
-        <p className="mt-1 break-words text-sm font-semibold text-gray-800">
-          {getDisplayValue(value)}
-        </p>
-      </div>
+const DetailItem = ({ icon: Icon, label, value }) => (
+  <div className="flex min-w-0 items-start gap-3 rounded-xl border border-gray-100 bg-white p-4">
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff1f1] text-[#951c36]">
+      <Icon size={18} />
     </div>
-  );
-};
+
+    <div className="min-w-0">
+      <p className="text-xs font-medium text-gray-500">{label}</p>
+      <p className="mt-1 break-words text-sm font-semibold text-gray-800">
+        {getDisplayValue(value)}
+      </p>
+    </div>
+  </div>
+);
 
 const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
   const hasLeader = Boolean(leader?.name);
@@ -146,17 +151,17 @@ const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
             <div className="flex items-center gap-3">
               <ProfileAvatar
                 name={leader.name}
-                image={leader.avatar}
+                image={getAvatarUrl(leader.avatar)}
                 size="medium"
               />
 
               <div className="min-w-0">
                 <h4 className="break-words font-bold text-gray-900">
-                  {getDisplayValue(leader.name)}
+                  {leader.name}
                 </h4>
 
-                <p className="mt-1 text-xs font-medium text-[#951c36]">
-                  {getDisplayValue(leader.designation)}
+                <p className="mt-1 text-xs font-medium capitalize text-[#951c36]">
+                  {getDisplayValue(leader.designation?.name)}
                 </p>
 
                 <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-[10px] font-semibold text-green-700">
@@ -169,9 +174,7 @@ const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
             <div className="mt-5 space-y-3 border-t border-gray-100 pt-4">
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <MapPin size={15} className="shrink-0 text-gray-400" />
-                <span className="break-words">
-                  {getDisplayValue(leader.district)}
-                </span>
+                <span>{getDisplayValue(leader.level)}</span>
               </div>
 
               {leader.email && (
@@ -179,6 +182,40 @@ const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
                   <Mail size={15} className="shrink-0 text-gray-400" />
                   <span className="break-all">{leader.email}</span>
                 </div>
+              )}
+
+              {leader.appointment?.startDate && (
+                <div className="flex items-start gap-2 text-sm text-gray-600">
+                  <CalendarDays
+                    size={15}
+                    className="mt-0.5 shrink-0 text-gray-400"
+                  />
+                  <span>
+                    <span className="font-medium">Appointment:</span>{' '}
+                    {formatDate(leader.appointment.startDate)}
+                    {leader.appointment.endDate
+                      ? ` – ${formatDate(leader.appointment.endDate)}`
+                      : ''}
+                  </span>
+                </div>
+              )}
+
+              {leader.appointment?.appointmentOrderNumber && (
+                <p className="text-xs text-gray-500">
+                  Order No: {leader.appointment.appointmentOrderNumber}
+                </p>
+              )}
+
+              {leader.appointment?.appointmentOrderUrl && (
+                <a
+                  href={leader.appointment.appointmentOrderUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-[#951c36] hover:underline"
+                >
+                  View Appointment Order
+                  <ArrowUpRight size={14} />
+                </a>
               )}
             </div>
 
@@ -227,19 +264,87 @@ const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
 };
 
 const UserDashboardPage = () => {
-  // Replace demo data with authenticated API data when integrating.
-  const { member, leadership } = dashboardDemoData;
+  const dispatch = useDispatch();
+
+  const [dashboardData, setDashboardData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadDashboard = async () => {
+    setLoading(true);
+    setError('');
+
+    try {
+      const response = await dispatch(fetchDashboard());
+
+      if (!response?.success) {
+        throw new Error(response?.message || 'Unable to fetch dashboard data.');
+      }
+
+      setDashboardData(response.data);
+    } catch (err) {
+      setError(err.message || 'Something went wrong.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadDashboard();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center bg-[#f8f8fa]">
+        <div className="text-center">
+          <RefreshCw
+            className="mx-auto animate-spin text-[#951c36]"
+            size={34}
+          />
+          <p className="mt-3 text-sm font-medium text-gray-600">
+            Loading your dashboard...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !dashboardData?.member) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center bg-[#f8f8fa] px-4">
+        <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-8 text-center shadow-sm">
+          <ShieldCheck className="mx-auto text-[#951c36]" size={38} />
+          <h2 className="mt-4 text-lg font-bold text-gray-900">
+            Unable to Load Dashboard
+          </h2>
+          <p className="mt-2 text-sm text-gray-500">
+            {error || 'Member information is not available.'}
+          </p>
+          <button
+            onClick={loadDashboard}
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#951c36] px-5 py-3 text-sm font-semibold text-white hover:bg-[#761329]"
+          >
+            <RefreshCw size={15} />
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const { member, leadership = {} } = dashboardData;
 
   const district = getDisplayValue(member.district);
   const state = getDisplayValue(member.state);
   const prakoshth = getDisplayValue(member.prakoshth);
-
   const approved = member.status === 'approved';
+
+  const memberAvatar = getAvatarUrl(member.avatar);
 
   return (
     <div className="min-h-screen bg-[#f8f8fa]">
       <div className="mx-auto max-w-7xl space-y-7 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        {/* Welcome header */}
+        {/* Welcome Header */}
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#75152e] via-[#951c36] to-[#b83d36] p-6 text-white shadow-lg sm:p-8">
           <div className="absolute -right-12 -top-16 h-64 w-64 rounded-full border-[35px] border-white/5" />
           <div className="absolute -bottom-24 right-36 h-64 w-64 rounded-full border-[35px] border-white/5" />
@@ -252,7 +357,7 @@ const UserDashboardPage = () => {
               </div>
 
               <h1 className="text-2xl font-bold sm:text-3xl">
-                Welcome, {getDisplayValue(member.name, 'Member')}!
+                Welcome, {member.name || 'Member'}!
               </h1>
 
               <p className="mt-2 max-w-xl text-sm leading-6 text-white/80">
@@ -268,7 +373,7 @@ const UserDashboardPage = () => {
 
                 <span className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-xs">
                   <CreditCard size={14} />
-                  {getDisplayValue(member.membershipId)}
+                  {getDisplayValue(member.applicationNo)}
                 </span>
               </div>
             </div>
@@ -276,13 +381,12 @@ const UserDashboardPage = () => {
             <div className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
               <ProfileAvatar
                 name={member.name}
-                image={member.avatar}
+                image={memberAvatar}
                 size="large"
               />
 
               <div>
-                <p className="font-bold">{getDisplayValue(member.name)}</p>
-
+                <p className="font-bold">{member.name}</p>
                 <p className="mt-1 text-xs text-white/70">{prakoshth}</p>
 
                 <span
@@ -300,7 +404,7 @@ const UserDashboardPage = () => {
           </div>
         </section>
 
-        {/* Personal profile */}
+        {/* Personal Profile */}
         <section>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -323,17 +427,17 @@ const UserDashboardPage = () => {
             <div className="mb-6 flex flex-col gap-4 border-b border-gray-100 pb-6 sm:flex-row sm:items-center">
               <ProfileAvatar
                 name={member.name}
-                image={member.avatar}
+                image={memberAvatar}
                 size="large"
               />
 
               <div className="min-w-0 flex-1">
                 <h3 className="text-xl font-bold text-gray-900">
-                  {getDisplayValue(member.name)}
+                  {member.name}
                 </h3>
 
                 <p className="mt-1 text-sm text-gray-500">
-                  {getDisplayValue(member.membershipId)}
+                  {getDisplayValue(member.applicationNo)}
                 </p>
 
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -372,10 +476,14 @@ const UserDashboardPage = () => {
               <DetailItem
                 icon={MapPin}
                 label="District"
-                value={member.district}
+                value={member.district?.nameEn}
               />
 
-              <DetailItem icon={Building2} label="State" value={member.state} />
+              <DetailItem
+                icon={Building2}
+                label="State"
+                value={member.state?.nameEn}
+              />
 
               <DetailItem
                 icon={CreditCard}
@@ -386,12 +494,12 @@ const UserDashboardPage = () => {
               <DetailItem
                 icon={HeartHandshake}
                 label="Prakoshth"
-                value={member.prakoshth}
+                value={member.prakoshth?.nameEn}
               />
 
               <DetailItem
                 icon={CalendarDays}
-                label="Membership Date"
+                label="Joined Date"
                 value={formatDate(member.joinedDate)}
               />
 
@@ -404,13 +512,13 @@ const UserDashboardPage = () => {
               <DetailItem
                 icon={ShieldCheck}
                 label="Membership Status"
-                value={approved ? 'Approved' : member.status}
+                value={member.status}
               />
 
               <DetailItem
                 icon={Clock}
                 label="Registration Date"
-                value={formatDate(member.joinedDate)}
+                value={formatDate(member.formDate)}
               />
             </div>
 
@@ -423,11 +531,17 @@ const UserDashboardPage = () => {
               <p className="text-sm leading-6 text-gray-600">
                 {getDisplayValue(member.address)}
               </p>
+
+              {member.location && (
+                <p className="mt-1 text-sm text-gray-500">
+                  Location: {member.location}
+                </p>
+              )}
             </div>
           </div>
         </section>
 
-        {/* District leadership */}
+        {/* District Leadership */}
         <section>
           <div className="mb-5">
             <div className="flex items-center gap-2">
@@ -447,7 +561,7 @@ const UserDashboardPage = () => {
               title="District President"
               subtitle="District Organization"
               icon={ShieldCheck}
-              leader={leadership?.districtPresident}
+              leader={leadership.districtPresident}
               accent="bg-[#951c36]"
             />
 
@@ -455,15 +569,15 @@ const UserDashboardPage = () => {
               title="Mahila Morcha"
               subtitle="Women's Wing"
               icon={HeartHandshake}
-              leader={leadership?.mahilaMorcha}
+              leader={leadership.mahilaMorcha}
               accent="bg-pink-500"
             />
 
             <LeadershipCard
               title="Yuva Morcha"
-              subtitle="Youth Wing"
+              subtitle="Youth Organization"
               icon={GraduationCap}
-              leader={leadership?.yuvaMorcha}
+              leader={leadership.yuvaMorcha}
               accent="bg-orange-500"
             />
           </div>
@@ -479,7 +593,6 @@ const UserDashboardPage = () => {
 
               <div>
                 <h3 className="font-bold text-gray-900">Need Help?</h3>
-
                 <p className="mt-1 text-sm leading-6 text-gray-500">
                   For membership-related questions, please contact your district
                   leadership.
@@ -487,13 +600,21 @@ const UserDashboardPage = () => {
               </div>
             </div>
 
-            <a
-              href={`tel:${member.phoneNumber || ''}`}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#951c36] px-5 py-3 text-sm font-semibold text-[#951c36] transition hover:bg-[#951c36] hover:text-white"
-            >
-              Contact Support
-              <ArrowUpRight size={16} />
-            </a>
+            {getPhoneLink(leadership.districtPresident?.phoneNumber) ? (
+              <a
+                href={`tel:+${getPhoneLink(
+                  leadership.districtPresident.phoneNumber
+                )}`}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#951c36] px-5 py-3 text-sm font-semibold text-[#951c36] transition hover:bg-[#951c36] hover:text-white"
+              >
+                Contact District President
+                <ArrowUpRight size={16} />
+              </a>
+            ) : (
+              <span className="text-sm text-gray-500">
+                District contact unavailable
+              </span>
+            )}
           </div>
         </section>
 

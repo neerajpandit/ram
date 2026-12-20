@@ -21,8 +21,6 @@ export const fetchMemberList =
 
       const response = await apiClient.get('member', { params });
 
-      console.log('Members API Response:', response.data);
-
       return response.data;
     } catch (error) {
       console.error(

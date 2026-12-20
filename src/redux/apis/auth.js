@@ -24,13 +24,10 @@ export const userLogin1 = (params) => async (dispatch) => {
         skipAuth: true,
       },
     });
-    console.log('response', response);
 
     const { data } = response;
-    console.log('data', response.data.statusCode);
-    if (response.data.statusCode === 200) {
-      console.log('response', data?.data);
 
+    if (response.data.statusCode === 200) {
       Cookies.set('accessToken', data.data.accessToken, { expires: 1 });
       dispatch(
         updateUserDetails({
@@ -116,7 +113,6 @@ export const sendOTP = async ({ phoneNumber }) => {
     const response = await apiClient.post('/student/send-otp', {
       phoneNumber,
     });
-    console.log('resss', response);
 
     if (response.status === 200 && response.data.success) {
       return response.data;
@@ -216,8 +212,6 @@ export const fetchCaptcha = async () => {
     );
     return response.data;
   } catch (error) {
-    console.log('error', error);
-
     return handleApiError(error);
   }
 };

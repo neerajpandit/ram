@@ -43,9 +43,6 @@ export const fetchDesignationList =
       }
 
       const response = await apiClient.get('/designations', { params });
-
-      console.log('Designations API Response:', response.data);
-
       return response.data;
     } catch (error) {
       console.error(

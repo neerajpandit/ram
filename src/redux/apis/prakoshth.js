@@ -9,9 +9,6 @@ export const fetchPrakoshthList = (payload) => async (dispatch) => {
     const query = new URLSearchParams(payload).toString();
 
     const response = await apiClient.get(`/prakoshth?${query}`);
-
-    console.log('response EntityList', response);
-
     dispatch(stopLoading());
 
     return response.data;

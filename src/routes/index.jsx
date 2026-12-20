@@ -22,6 +22,7 @@ import UserDashboardPage from '../pages/user/UserDashboardPage';
 import UnderDevelopment from '../pages/underDevelopment/UnderDevelopment';
 import DesignationMemberList from '../pages/superadmin/DesignationMemberList';
 import DesignationMemberDetails from '../pages/superadmin/DesignationMemberDetails';
+import SuperAdminDashboard from '../pages/superadmin/DashboardPage';
 
 // Lazy load components
 const PublicOutlet = lazy(() => import('./PublicOutlet'));
@@ -43,14 +44,14 @@ const RouterComponent = () => {
 
   const DashboardRoute = () => {
     if (userRole === 0 || userRole === '0') {
-      return <UnderDevelopment />;
-      // return <SuperAdminDashboard />;
+      // return <UnderDevelopment />;
+      return <SuperAdminDashboard />;
     }
     if (userRole === 1 || userRole === '1') {
       return <UnderDevelopment />;
       // return <AdminDashboard />;
     }
-    if (userRole === 4 || userRole === '4') {
+    if (userRole === 2 || userRole === '2') {
       return <UserDashboardPage />;
       // return <MemberDashboard />;
     }

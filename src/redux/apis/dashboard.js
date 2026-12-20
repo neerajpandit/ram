@@ -3,7 +3,7 @@ import apiClient from '../../utils/axois';
 import { startLoading, stopLoading } from '../slices/loadingSlice';
 
 // API to fetch dashboard data
-export const fetchDashboard = (payload) => async (dispatch) => {
+export const fetchDashboard1 = (payload) => async (dispatch) => {
   dispatch(startLoading());
   try {
     const response = await apiClient.get(`/dashboard/count`);
@@ -12,5 +12,18 @@ export const fetchDashboard = (payload) => async (dispatch) => {
   } catch (error) {
     dispatch(stopLoading());
     return handleApiError(error);
+  }
+};
+
+export const fetchDashboard = () => async (dispatch) => {
+  dispatch(startLoading());
+
+  try {
+    const response = await apiClient.get('/dashboard/member');
+    return response.data;
+  } catch (error) {
+    return handleApiError(error);
+  } finally {
+    dispatch(stopLoading());
   }
 };
