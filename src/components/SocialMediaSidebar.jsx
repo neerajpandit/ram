@@ -54,7 +54,7 @@ export default function SocialMediaSidebar() {
   return (
     <div className="fixed right-0 top-1/2 z-[100] -translate-y-1/2">
       {/* Desktop social dock */}
-      <div className="hidden flex-col items-end gap-2 sm:flex">
+      <div className=" flex-col items-end gap-2 sm:flex">
         {socialLinks.map(({ name, icon: Icon, url, color, shadow }) => (
           <a
             key={name}
@@ -87,7 +87,7 @@ export default function SocialMediaSidebar() {
       </div>
 
       {/* Mobile floating button */}
-      <div className="relative sm:hidden">
+      {/* <div className="relative sm:hidden">
         {open && (
           <div className="absolute bottom-16 right-3 flex flex-col items-center gap-3 animate-in fade-in slide-in-from-bottom-3 duration-300">
             {socialLinks.map(({ name, icon: Icon, url, color }) => (
@@ -126,7 +126,7 @@ export default function SocialMediaSidebar() {
         >
           {open ? <X size={22} /> : <Share2 size={21} />}
         </button>
-      </div>
+      </div> */}
     </div>
   );
 }
