@@ -39,7 +39,7 @@ import PieChart2 from './components/PieChart2';
 /* ---------------- DEMO DATA ---------------- */
 
 const INITIAL_DASHBOARD_DATA = {
-  totalMembers: 5200,
+  totalMembers: 500200,
   prakoshth: 38,
   districts: 42,
   volunteers: 1200,
@@ -324,53 +324,6 @@ const SuperAdminDashboard = () => {
 
   return (
     <div className="min-h-screen bg-[#f7f8fc]">
-      {/* HEADER */}
-      <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur">
-        <div className="flex min-h-[72px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="rounded-lg p-2 text-gray-600 hover:bg-gray-100 lg:hidden"
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
-            </button>
-
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#951c36] text-white">
-              <LayoutDashboard size={21} />
-            </div>
-
-            <div>
-              <h1 className="text-sm font-bold text-gray-900 sm:text-base">
-                Super Admin
-              </h1>
-              <p className="text-[11px] text-gray-500">
-                Organization Management
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-4">
-            <span className="hidden items-center gap-2 rounded-full bg-green-50 px-3 py-2 text-xs font-semibold text-green-700 sm:flex">
-              <span className="h-2 w-2 rounded-full bg-green-500" />
-              System Overview
-            </span>
-
-            <button
-              className="relative rounded-xl border border-gray-200 p-2.5 text-gray-600 hover:bg-gray-50"
-              aria-label="Notifications"
-            >
-              <Bell size={19} />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white" />
-            </button>
-
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#951c36] text-sm font-bold text-white">
-              SA
-            </div>
-          </div>
-        </div>
-      </header>
-
       {/* MOBILE QUICK MENU */}
       {mobileMenuOpen && (
         <div className="border-b border-gray-200 bg-white p-4 lg:hidden">

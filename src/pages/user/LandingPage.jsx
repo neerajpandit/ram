@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import Navbar, { NAV_ITEMS } from './components/Navbar';
 import { fetchPublicEventList } from '../../redux/apis/event';
+import { fetchMemberStatistics } from '../../redux/apis/memberStatistics';
 import Footer from './components/Footer';
 import DonationPopup from './components/DonationPopup';
 import {
@@ -11,8 +12,12 @@ import {
   GraduationCap,
   HeartPulse,
   Scale,
+  Users,
   ShieldCheck,
   Sprout,
+  UserPlus,
+  CalendarDays,
+  TrendingUp,
 } from 'lucide-react';
 import { fetchStateList } from '../../redux/apis/stateDist';
 import EventSection from './components/EventSection';
@@ -156,6 +161,57 @@ const LandingPage = () => {
   }, [dispatch]);
 
   const NAVBAR_HEIGHT = 76;
+
+  // Membership Statistics
+  const [memberStats, setMemberStats] = useState({
+    totalMembers: 0,
+    joinedToday: 0,
+    joinedThisWeek: 0,
+    joinedThisMonth: 0,
+  });
+
+  const [memberStatsLoading, setMemberStatsLoading] = useState(true);
+
+  // Fetch Member Statistics API
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadMemberStatistics = async () => {
+      try {
+        const response = await dispatch(fetchMemberStatistics());
+
+        if (isMounted && response?.success) {
+          const data = response.data || {};
+
+          setMemberStats({
+            totalMembers: data.totalMembers ?? 0,
+            joinedToday: data.joinedToday ?? 0,
+            joinedThisWeek: data.joinedThisWeek ?? 0,
+            joinedThisMonth: data.joinedThisMonth ?? 0,
+          });
+        }
+      } catch (error) {
+        console.error(
+          'Landing page member statistics error:',
+          error.response?.data || error.message
+        );
+      } finally {
+        if (isMounted) {
+          setMemberStatsLoading(false);
+        }
+      }
+    };
+
+    loadMemberStatistics();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [dispatch]);
+
+  // Format numbers in Indian number system
+  const formatCount = (value) =>
+    new Intl.NumberFormat('en-IN').format(Number(value) || 0);
 
   // Smoothly scroll to a section while accounting for the fixed navbar.
   const scrollToSection = (sectionId) => {
@@ -499,39 +555,163 @@ const LandingPage = () => {
       </section>
 
       {/* JOIN CTA */}
+
+      {/* MEMBERSHIP STATISTICS + JOIN CTA */}
       <section
         id="join"
-        className="ram-section scroll-mt-[76px] bg-gradient-to-r from-[#d78a20] to-[#efbd62] px-5 py-16 text-white md:px-10 lg:py-20"
+        className="ram-section relative isolate scroll-mt-[76px] overflow-hidden bg-gradient-to-br from-[#a95e0b] via-[#d78a20] to-[#efbd62] px-5 py-20 text-white md:px-10 lg:py-24"
       >
-        <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-          <div className="max-w-2xl">
-            <p className="text-sm font-bold tracking-wide text-white/90">
+        {/* Background Decorations */}
+        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <div className="absolute -left-32 -top-32 h-80 w-80 rounded-full bg-yellow-200/20 blur-[100px]" />
+          <div className="absolute -bottom-40 -right-20 h-96 w-96 rounded-full bg-orange-950/20 blur-[110px]" />
+          <div className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:24px_24px]" />
+        </div>
+
+        <div className="mx-auto max-w-[1200px]">
+          {/* Heading */}
+          <div className="mx-auto max-w-3xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs font-bold tracking-wider text-white shadow-sm backdrop-blur-md sm:text-sm">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-green-300" />
               आपकी भागीदारी महत्वपूर्ण है
-            </p>
-            <h2 className="mt-3 text-3xl font-black leading-tight sm:text-4xl">
-              आइए, बदलाव की इस यात्रा से जुड़ें।
+            </span>
+
+            <h2 className="mt-6 text-3xl font-black leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+              हमारा बढ़ता परिवार,
+              <span className="mt-2 block text-[#fff0c9]">मजबूत संगठन।</span>
             </h2>
-            <p className="mt-4 text-base leading-7 text-white/90">
+
+            <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-white/85 sm:text-base">
               राष्ट्रीय अधिकार मोर्चा से जुड़कर संगठनात्मक और जनहित के कार्यों में अपनी
               भागीदारी दर्ज करें।
             </p>
           </div>
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:min-w-[250px]">
-            <button
-              type="button"
-              onClick={handleJoin}
-              className="rounded-md bg-[#102344] px-6 py-4 text-sm font-bold text-white transition hover:bg-[#071630]"
-            >
-              सदस्यता के लिए आवेदन करें{' '}
-              <ArrowUpRight className="ml-1 inline" size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/join-as-member?type=position')}
-              className="rounded-md border border-white/80 px-6 py-4 text-sm font-bold text-white transition hover:bg-white/10"
-            >
-              पद हेतु आवेदन करें <ArrowUpRight className="ml-1 inline" size={16} />
-            </button>
+
+          {/* Membership Statistics */}
+          <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {/* Total Members */}
+            <div className="group relative overflow-hidden rounded-2xl border border-white/25 bg-white/15 p-5 text-center shadow-lg shadow-orange-950/10 backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:border-white/50 hover:bg-white/25 hover:shadow-2xl sm:p-7">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-[#fff0c9] transition-all duration-500 group-hover:rotate-6 group-hover:scale-110">
+                <Users size={23} />
+              </div>
+
+              <p className="mt-5 text-3xl font-black tracking-tight sm:text-4xl lg:text-[42px]">
+                {memberStatsLoading
+                  ? '...'
+                  : formatCount(memberStats.totalMembers)}
+              </p>
+
+              <p className="mt-2 text-sm font-bold text-white">कुल सदस्य</p>
+              <p className="mt-1 text-[11px] font-medium tracking-wide text-white/70 sm:text-xs">
+                Total Members
+              </p>
+
+              <div className="absolute bottom-0 left-0 h-[3px] w-0 bg-[#fff0c9] transition-all duration-500 group-hover:w-full" />
+            </div>
+
+            {/* Joined Today */}
+            <div className="group relative overflow-hidden rounded-2xl border border-white/25 bg-white/15 p-5 text-center shadow-lg shadow-orange-950/10 backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:border-white/50 hover:bg-white/25 hover:shadow-2xl sm:p-7">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-[#fff0c9] transition-all duration-500 group-hover:rotate-6 group-hover:scale-110">
+                <UserPlus size={23} />
+              </div>
+
+              <p className="mt-5 text-3xl font-black tracking-tight sm:text-4xl lg:text-[42px]">
+                {memberStatsLoading
+                  ? '...'
+                  : formatCount(memberStats.joinedToday)}
+              </p>
+
+              <p className="mt-2 text-sm font-bold text-white">आज जुड़े</p>
+              <p className="mt-1 text-[11px] font-medium tracking-wide text-white/70 sm:text-xs">
+                Joined Today
+              </p>
+
+              <div className="absolute bottom-0 left-0 h-[3px] w-0 bg-[#fff0c9] transition-all duration-500 group-hover:w-full" />
+            </div>
+
+            {/* Joined This Week */}
+            <div className="group relative overflow-hidden rounded-2xl border border-white/25 bg-white/15 p-5 text-center shadow-lg shadow-orange-950/10 backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:border-white/50 hover:bg-white/25 hover:shadow-2xl sm:p-7">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-[#fff0c9] transition-all duration-500 group-hover:rotate-6 group-hover:scale-110">
+                <CalendarDays size={23} />
+              </div>
+
+              <p className="mt-5 text-3xl font-black tracking-tight sm:text-4xl lg:text-[42px]">
+                {memberStatsLoading
+                  ? '...'
+                  : formatCount(memberStats.joinedThisWeek)}
+              </p>
+
+              <p className="mt-2 text-sm font-bold text-white">इस सप्ताह जुड़े</p>
+              <p className="mt-1 text-[11px] font-medium tracking-wide text-white/70 sm:text-xs">
+                Joined This Week
+              </p>
+
+              <div className="absolute bottom-0 left-0 h-[3px] w-0 bg-[#fff0c9] transition-all duration-500 group-hover:w-full" />
+            </div>
+
+            {/* Joined This Month */}
+            <div className="group relative overflow-hidden rounded-2xl border border-white/25 bg-white/15 p-5 text-center shadow-lg shadow-orange-950/10 backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:border-white/50 hover:bg-white/25 hover:shadow-2xl sm:p-7">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-[#fff0c9] transition-all duration-500 group-hover:rotate-6 group-hover:scale-110">
+                <TrendingUp size={23} />
+              </div>
+
+              <p className="mt-5 text-3xl font-black tracking-tight sm:text-4xl lg:text-[42px]">
+                {memberStatsLoading
+                  ? '...'
+                  : formatCount(memberStats.joinedThisMonth)}
+              </p>
+
+              <p className="mt-2 text-sm font-bold text-white">इस महीने जुड़े</p>
+              <p className="mt-1 text-[11px] font-medium tracking-wide text-white/70 sm:text-xs">
+                Joined This Month
+              </p>
+
+              <div className="absolute bottom-0 left-0 h-[3px] w-0 bg-[#fff0c9] transition-all duration-500 group-hover:w-full" />
+            </div>
+          </div>
+
+          {/* Join CTA */}
+          <div className="mt-12 flex flex-col items-center justify-between gap-7 rounded-2xl border border-white/25 bg-[#713d0b]/20 p-6 shadow-xl backdrop-blur-lg sm:p-8 md:flex-row lg:p-9">
+            <div className="max-w-xl text-center md:text-left">
+              <span className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#fff0c9]">
+                <span className="h-px w-7 bg-[#fff0c9]" />
+                Be a Part of Change
+              </span>
+
+              <h3 className="text-2xl font-black leading-tight sm:text-3xl">
+                आप भी इस परिवर्तन का हिस्सा बनें।
+              </h3>
+
+              <p className="mt-3 text-sm leading-7 text-white/80">
+                संगठन से जुड़ें और जनहित के कार्यों में योगदान दें।
+              </p>
+            </div>
+
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:min-w-[260px]">
+              <button
+                type="button"
+                onClick={handleJoin}
+                className="group flex items-center justify-center gap-2 rounded-xl bg-[#102344] px-6 py-4 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-[#071630] hover:shadow-xl active:translate-y-0"
+              >
+                सदस्यता के लिए आवेदन करें
+                <ArrowUpRight
+                  size={18}
+                  className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+                />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/join-as-member?type=position')}
+                className="group flex items-center justify-center gap-2 rounded-xl border border-white/70 bg-white/5 px-6 py-4 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:border-white hover:bg-white/15 active:translate-y-0"
+              >
+                पद हेतु आवेदन करें
+                <ArrowUpRight
+                  size={18}
+                  className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+                />
+              </button>
+            </div>
           </div>
         </div>
       </section>
