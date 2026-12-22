@@ -163,10 +163,40 @@ export const changePassword = (params) => async (dispatch) => {
     const payload = {
       currentPassword: encryptData(params.currentPassword),
       newPassword: encryptData(params.newPassword),
+      confirmPassword: encryptData(params.confirmPassword),
     };
-    const response = await apiClient.post('/pass/update-password', payload);
+    const response = await apiClient.post('/users/change-password', payload);
     return response.data;
   } catch (error) {
+    return handleApiError(error);
+  }
+};
+export const changePassword1 = (params) => async (dispatch) => {
+  try {
+    const timestamp = Date.now().toString();
+
+    const payload = {
+      oldPassword: encryptData(params.currentPassword),
+      newPassword: encryptData(params.newPassword),
+      confirmPassword: encryptData(params.confirmPassword),
+      timestamp,
+    };
+
+    // Keep the property order consistent with backend JSON.stringify()
+    // const payloadForHash = JSON.stringify({
+    //   oldPassword: payload.oldPassword,
+    //   newPassword: payload.newPassword,
+    //   confirmPassword: payload.confirmPassword,
+    //   timestamp: payload.timestamp,
+    // });
+
+    // payload.hashValues = generateHmac(payloadForHash);
+
+    const response = await apiClient.post('/users/change-password', payload);
+
+    return response.data;
+  } catch (error) {
+    console.log('Error in changePassword API:', error);
     return handleApiError(error);
   }
 };

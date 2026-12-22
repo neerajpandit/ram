@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { Formik, Form } from 'formik';
+import { Formik, Form, Field, ErrorMessage } from 'formik';
+import * as Yup from 'yup';
 import toast from 'react-hot-toast';
 
 import {
@@ -11,16 +12,32 @@ import {
   LoaderCircle,
   ShieldCheck,
   Users,
-  ArrowRight,
   Sparkles,
+  UserRound,
+  MapPin,
+  Layers,
+  Search,
+  ChevronDown,
+  Upload,
+  X,
+  FileText,
+  LockKeyhole,
+  RefreshCw,
 } from 'lucide-react';
 
 import Navbar from './components/Navbar';
-import MemberStep1 from './components/MemberStep1';
-import MemberStep2 from './components/MemberStep2';
-import MemberStep3 from './components/MemberStep3';
+
+import { fetchStateList, fetchDistrictList } from '../../redux/apis/stateDist';
+
+import { fetchPrakoshthList } from '../../redux/apis/prakoshth';
 
 import { addMember, downloadMemberForm } from '../../redux/apis/member';
+
+const DECLARATION_1 =
+  'I have true faith and allegiance to the Constitution of India and being influenced by the objectives of Rashtriya Adhikar Morcha (R.A.M.) and having faith in its constitution, I wish to become a member of the organization. I am above 18 years of age.';
+
+const DECLARATION_2 =
+  'I will deposit the annual membership fee of the organization as per ₹10/- (Rupees Ten only) for three membership years for the period from March 2026 to February 2029.';
 
 const getTodayDate = () => {
   const date = new Date();
@@ -30,10 +47,9 @@ const getTodayDate = () => {
 };
 
 const initialValues = {
-  name: '',
+  fullName: '',
   phoneNumber: '',
   password: '',
-  email: '',
   fatherOrHusbandName: '',
   address: '',
   pinCode: '',
@@ -49,40 +65,260 @@ const initialValues = {
   acceptedDeclaration2: false,
 };
 
+const validationSchema = Yup.object({
+  fullName: Yup.string().trim().required('Full name is required'),
+
+  phoneNumber: Yup.string()
+    .matches(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number')
+    .required('Phone number is required'),
+
+  password: Yup.string()
+    .min(8, 'Password must be at least 8 characters')
+    .required('Password is required'),
+
+  fatherOrHusbandName: Yup.string()
+    .trim()
+    .required('Father or husband name is required'),
+
+  address: Yup.string().trim().required('Address is required'),
+
+  pinCode: Yup.string()
+    .matches(/^[1-9]\d{5}$/, 'Enter a valid 6-digit PIN code')
+    .required('PIN code is required'),
+
+  state: Yup.string().required('Please select a state'),
+
+  district: Yup.string().required('Please select a district'),
+
+  prakoshth: Yup.string().required('Please select a Prakoshth'),
+
+  declarence: Yup.string().required('Please accept both declarations'),
+
+  acceptedDeclaration1: Yup.boolean().oneOf(
+    [true],
+    'Please accept the first declaration'
+  ),
+
+  acceptedDeclaration2: Yup.boolean().oneOf(
+    [true],
+    'Please accept the second declaration'
+  ),
+});
+
+const InputWrapper = ({ label, required = false, children, fullName }) => (
+  <div className="min-w-0 space-y-1.5">
+    <label className="ml-1 block text-xs font-bold text-gray-600">
+      {label}
+      {required && <span className="ml-1 text-red-500">*</span>}
+    </label>
+
+    {children}
+
+    {fullName && (
+      <ErrorMessage
+        name={fullName}
+        component="p"
+        className="ml-1 text-xs font-medium text-red-500"
+      />
+    )}
+  </div>
+);
+
+const SectionHeading = ({ icon: Icon, title, description }) => (
+  <div className="mb-4 flex items-start gap-2.5">
+    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#FF7700]">
+      <Icon size={17} />
+    </div>
+
+    <div>
+      <h3 className="text-base font-bold text-[#631919]">{title}</h3>
+      <p className="mt-0.5 text-[11px] text-gray-500">{description}</p>
+    </div>
+  </div>
+);
+
 const JoinMemberForm = () => {
   const dispatch = useDispatch();
+  const dropdownRef = useRef(null);
 
-  const [step, setStep] = useState(1);
+  const [stateList, setStateList] = useState([]);
+  const [districtList, setDistrictList] = useState([]);
+  const [prakoshthList, setPrakoshthList] = useState([]);
+
+  const [statesLoading, setStatesLoading] = useState(true);
+  const [districtsLoading, setDistrictsLoading] = useState(false);
+  const [prakoshthLoading, setPrakoshthLoading] = useState(true);
+
+  const [prakoshthError, setPrakoshthError] = useState('');
+
+  const [prakoshthSearch, setPrakoshthSearch] = useState('');
+  const [prakoshthOpen, setPrakoshthOpen] = useState(false);
+
+  const [avatarPreview, setAvatarPreview] = useState('');
+
   const [showSuccess, setShowSuccess] = useState(false);
   const [submittedName, setSubmittedName] = useState('');
   const [submittedMemberId, setSubmittedMemberId] = useState(null);
+
   const [downloading, setDownloading] = useState(false);
+
+  // Load states
+  useEffect(() => {
+    let active = true;
+
+    const loadStates = async () => {
+      try {
+        setStatesLoading(true);
+
+        const response = await dispatch(fetchStateList({ limit: 100 }));
+
+        if (!active) return;
+
+        if (response?.success) {
+          setStateList(response.data || []);
+        } else {
+          toast.error(response?.message || 'Failed to load states');
+        }
+      } catch (error) {
+        if (active) {
+          console.error(error);
+          toast.error('Unable to load states');
+        }
+      } finally {
+        if (active) setStatesLoading(false);
+      }
+    };
+
+    loadStates();
+
+    return () => {
+      active = false;
+    };
+  }, [dispatch]);
+
+  // Load Prakoshth list
+  const loadPrakoshths = async () => {
+    try {
+      setPrakoshthLoading(true);
+      setPrakoshthError('');
+
+      const response = await dispatch(
+        fetchPrakoshthList({ page: 1, limit: 100 })
+      );
+
+      if (!response?.success) {
+        throw new Error(response?.message || 'Unable to load Prakoshth list');
+      }
+
+      const list = response?.data?.prakoshths || [];
+
+      setPrakoshthList(list.filter((item) => item.status));
+    } catch (error) {
+      console.error(error);
+      setPrakoshthError(error?.message || 'Failed to load Prakoshth list');
+    } finally {
+      setPrakoshthLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadPrakoshths();
+  }, []);
+
+  // Close Prakoshth dropdown on outside click
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setPrakoshthOpen(false);
+        setPrakoshthSearch('');
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, []);
+
+  const filteredPrakoshths = useMemo(() => {
+    const query = prakoshthSearch.trim().toLowerCase();
+
+    if (!query) return prakoshthList;
+
+    return prakoshthList.filter((item) =>
+      `${item.nameEn || ''} ${item.nameHi || ''}`.toLowerCase().includes(query)
+    );
+  }, [prakoshthList, prakoshthSearch]);
+
+  // State change and district fetching are handled in Formik below.
+  const loadDistricts = async (stateId, setFieldValue) => {
+    setDistrictList([]);
+    setFieldValue('district', '', false);
+
+    if (!stateId) {
+      setDistrictsLoading(false);
+      return;
+    }
+
+    try {
+      setDistrictsLoading(true);
+
+      const response = await dispatch(
+        fetchDistrictList({
+          state: stateId,
+          limit: 100,
+        })
+      );
+
+      if (response?.success) {
+        setDistrictList(response.data || []);
+      } else {
+        toast.error(response?.message || 'Failed to load districts');
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error('Unable to load districts');
+    } finally {
+      setDistrictsLoading(false);
+    }
+  };
+
+  const handleAvatarChange = (event, setFieldValue) => {
+    const file = event.currentTarget.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Please select a JPG, PNG or WEBP image.');
+      event.currentTarget.value = '';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Photograph must be smaller than 5 MB.');
+      event.currentTarget.value = '';
+      return;
+    }
+
+    setFieldValue('avatar', file);
+  };
 
   const handleSubmit = async (values, { setSubmitting, resetForm }) => {
     try {
-      if (!values.prakoshth) {
-        toast.error('Please select a Prakoshth.');
-        setStep(2);
-        return;
-      }
-
-      if (
-        !values.acceptedDeclaration1 ||
-        !values.acceptedDeclaration2 ||
-        !values.declarence?.trim()
-      ) {
+      if (!values.acceptedDeclaration1 || !values.acceptedDeclaration2) {
         toast.error('Please accept both declarations.');
-        setStep(3);
         return;
       }
 
       const formData = new FormData();
 
       const fields = [
-        'name',
+        'fullName',
         'phoneNumber',
         'password',
-        'email',
         'fatherOrHusbandName',
         'address',
         'pinCode',
@@ -111,17 +347,21 @@ const JoinMemberForm = () => {
       const response = await dispatch(addMember(formData));
 
       if (!response?.success) {
-        throw new Error(response?.message || 'Member registration failed.');
+        throw new Error(response?.message || 'Member registration failed');
       }
 
-      setSubmittedName(values.name);
+      setSubmittedName(values.fullName);
+
       setSubmittedMemberId(
         response.data?._id || response.data?.member?._id || null
       );
 
       setShowSuccess(true);
-      setStep(1);
+
       resetForm();
+
+      setAvatarPreview('');
+      setDistrictList([]);
 
       toast.success('Membership application submitted successfully.');
     } catch (error) {
@@ -147,7 +387,7 @@ const JoinMemberForm = () => {
       setDownloading(true);
       await dispatch(downloadMemberForm(submittedMemberId));
     } catch (error) {
-      console.error('Download error:', error);
+      console.error(error);
       toast.error('Unable to download application.');
     } finally {
       setDownloading(false);
@@ -173,235 +413,720 @@ const JoinMemberForm = () => {
     }
   };
 
-  const steps = [
-    { number: 1, label: 'Personal Details' },
-    { number: 2, label: 'Address Details' },
-    { number: 3, label: 'Declaration' },
-  ];
+  const handleDeclaration = (first, second, setFieldValue, setFieldTouched) => {
+    setFieldValue('acceptedDeclaration1', first);
+    setFieldValue('acceptedDeclaration2', second);
+
+    const declarationText =
+      first && second ? `${DECLARATION_1}\n\n${DECLARATION_2}` : '';
+
+    setFieldValue('declarence', declarationText);
+    setFieldTouched('declarence', true, false);
+  };
 
   return (
     <div className="min-h-screen bg-[#FFFBF5] font-sans">
       <Navbar />
 
-      {/* MAIN LAYOUT */}
-      <main className="pt-20 lg:h-[100dvh] lg:overflow-hidden">
-        <div className="flex flex-col lg:h-[calc(100dvh-5rem)] lg:flex-row">
-          {/* LEFT INFORMATION PANEL */}
-
-          <aside className="relative isolate hidden overflow-hidden bg-gradient-to-br from-[#4D1014] via-[#631919] to-[#861F20] text-white lg:sticky lg:top-20 lg:block lg:h-full lg:w-[42%] lg:shrink-0 lg:px-12 lg:py-12 xl:px-16">
-            {/* Background decoration */}
-            <div className="pointer-events-none absolute -left-32 -top-32 -z-10 h-96 w-96 rounded-full border border-white/10" />
-            <div className="pointer-events-none absolute -left-20 -top-20 -z-10 h-72 w-72 rounded-full border border-white/10" />
-            <div className="pointer-events-none absolute -bottom-48 -right-32 -z-10 h-[30rem] w-[30rem] rounded-full bg-[#FF7700]/10 blur-3xl" />
-
-            <div className="relative mx-auto flex h-full max-w-xl flex-col justify-between gap-10">
-              <div>
-                {/* Label */}
-                <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-200 backdrop-blur-sm">
-                  <Flag size={14} className="text-[#FF7700]" />
-                  RAM Membership
-                </div>
-
-                {/* Heading */}
-                <h1 className="text-4xl font-black leading-[1.15] tracking-tight sm:text-5xl xl:text-6xl">
-                  राष्ट्र प्रथम,
-                  <span className="mt-2 block text-[#FF8A32]">सदस्य सदैव।</span>
-                </h1>
-
-                <p className="mt-6 max-w-md text-base leading-8 text-red-100/80 sm:text-lg">
-                  Become a part of Rashtriya Adhikar Morcha. Join our mission
-                  and contribute towards a stronger, empowered and responsible
-                  society.
-                </p>
-              </div>
-
-              {/* Decorative membership visual */}
-              <div className="relative mx-auto flex w-full max-w-sm items-center justify-center py-2">
-                <div className="absolute h-64 w-64 rounded-full border border-white/10" />
-                <div className="absolute h-48 w-48 rounded-full border border-white/10" />
-
-                <div className="relative flex h-40 w-40 items-center justify-center rounded-full border border-orange-300/30 bg-gradient-to-br from-[#FF9B43] to-[#D84A16] shadow-[0_20px_70px_rgba(255,119,0,0.3)]">
-                  <div className="flex h-32 w-32 flex-col items-center justify-center rounded-full border border-white/30 bg-[#631919]/90">
-                    <span className="text-5xl font-black tracking-tighter text-white">
-                      RAM
-                    </span>
-                    <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.3em] text-orange-200">
-                      Together We Rise
-                    </span>
-                  </div>
-                </div>
-
-                <div className="absolute right-2 top-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md">
-                  <Sparkles className="text-[#FF9B43]" size={23} />
-                </div>
-
-                <div className="absolute bottom-3 left-2 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md">
-                  <Users className="text-orange-200" size={23} />
-                </div>
-              </div>
-
-              {/* Features */}
-              <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-orange-200/70">
-                  Be a part of the movement
-                </h3>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.07] p-4 backdrop-blur-sm">
-                    <CheckCircle2
-                      size={20}
-                      className="shrink-0 text-[#FF8A32]"
-                    />
-                    <span className="text-sm font-semibold">
-                      Merit-based Opportunity
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.07] p-4 backdrop-blur-sm">
-                    <ShieldCheck
-                      size={20}
-                      className="shrink-0 text-[#FF8A32]"
-                    />
-                    <span className="text-sm font-semibold">
-                      Legal Rights Protection
-                    </span>
-                  </div>
-                </div>
-
-                <p className="pt-3 text-xs text-red-100/50">
-                  Rashtriya Adhikar Morcha · Official Membership Registration
-                </p>
-              </div>
+      <main className="px-4 pb-8 pt-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          {/* PAGE HEADER */}
+          <div className="mb-5 text-center">
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-orange-100 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#D76A23] shadow-sm">
+              <Flag size={15} />
+              RAM Membership
             </div>
-          </aside>
 
-          {/* RIGHT FORM PANEL - ONLY THIS AREA SCROLLS ON DESKTOP */}
-          <section className="min-h-screen flex-1 px-4 py-8 sm:px-8 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:px-10 lg:py-10 xl:px-16">
-            <div className="mx-auto w-full max-w-3xl">
-              {/* Form heading */}
-              <div className="mb-8">
-                <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#D76A23]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF7700]" />
-                  Become a member
-                </div>
+            <h1 className="text-2xl font-black tracking-tight text-[#631919] sm:text-3xl lg:text-4xl">
+              Membership Registration
+            </h1>
 
-                <h2 className="text-3xl font-black tracking-tight text-[#631919] sm:text-4xl">
-                  Membership Registration
-                </h2>
+            <p className="mx-auto mt-2 max-w-2xl text-xs leading-6 text-gray-500 sm:text-sm">
+              Become a part of Rashtriya Adhikar Morcha. Complete your
+              membership details and submit your application.
+            </p>
+          </div>
 
-                <p className="mt-3 max-w-xl text-sm leading-6 text-gray-500 sm:text-base">
-                  Complete the following steps to submit your membership
-                  application with Rashtriya Adhikar Morcha.
-                </p>
-              </div>
+          {/* FORM CARD */}
+          <div className="overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-[0_15px_60px_rgba(99,25,25,0.07)]">
+            <div className="h-1.5 bg-gradient-to-r from-[#631919] via-[#FF7700] to-[#F7B34D]" />
 
-              {/* FORM CARD */}
-              <div className="overflow-hidden rounded-3xl border border-orange-100/80 bg-white shadow-[0_15px_60px_rgba(99,25,25,0.07)]">
-                {/* Card top accent */}
-                <div className="h-1.5 bg-gradient-to-r from-[#631919] via-[#FF7700] to-[#F7B34D]" />
+            <Formik
+              initialValues={initialValues}
+              validationSchema={validationSchema}
+              onSubmit={handleSubmit}
+            >
+              {({
+                values,
+                errors,
+                touched,
+                isSubmitting,
+                setFieldValue,
+                setFieldTouched,
+                validateForm,
+                setTouched,
+              }) => {
+                const selectedPrakoshth = prakoshthList.find(
+                  (item) => item._id === values.prakoshth
+                );
 
-                <div className="p-5 sm:p-8 md:p-10">
-                  {/* Step indicator */}
-                  <div className="mb-10">
-                    <div className="mb-5 flex items-center justify-between gap-2">
-                      <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
-                          Application progress
-                        </p>
-                        <p className="mt-1 text-sm font-bold text-[#631919]">
-                          Step {step} of 3
-                        </p>
-                      </div>
+                const phoneValid = /^[6-9]\d{9}$/.test(
+                  values.phoneNumber || ''
+                );
 
-                      <span className="rounded-full bg-orange-50 px-3 py-1.5 text-xs font-bold text-[#C65C20]">
-                        {Math.round((step / 3) * 100)}% Completed
-                      </span>
-                    </div>
+                const pinValid = /^[1-9]\d{5}$/.test(values.pinCode || '');
 
-                    <div className="relative flex items-start justify-between">
-                      <div className="absolute left-5 right-5 top-5 h-1 rounded-full bg-gray-100" />
+                const handleStateChange = (event) => {
+                  const stateId = event.target.value;
 
-                      <div
-                        className="absolute left-5 top-5 h-1 rounded-full bg-[#FF7700] transition-all duration-500"
-                        style={{
-                          width: `${(step - 1) * 50}%`,
-                          maxWidth: 'calc(100% - 40px)',
-                        }}
+                  setFieldValue('state', stateId);
+                  setFieldTouched('state', true, false);
+
+                  loadDistricts(stateId, setFieldValue);
+                };
+
+                const updateDeclaration = (first, second) => {
+                  handleDeclaration(
+                    first,
+                    second,
+                    setFieldValue,
+                    setFieldTouched
+                  );
+                };
+
+                return (
+                  <Form className="p-4 sm:p-6 lg:p-8">
+                    {/* PERSONAL INFORMATION */}
+                    <section className="mb-6">
+                      <SectionHeading
+                        icon={UserRound}
+                        title="Personal Information"
+                        description="Provide your basic details for membership registration."
                       />
 
-                      {steps.map((item) => (
-                        <div
-                          key={item.number}
-                          className="relative z-10 flex w-1/3 flex-col items-center"
-                        >
-                          <div
-                            className={`flex h-10 w-10 items-center justify-center rounded-full border-4 text-sm font-black transition-all duration-300 ${
-                              step >= item.number
-                                ? 'border-orange-100 bg-[#FF7700] text-white shadow-md shadow-orange-200'
-                                : 'border-gray-100 bg-white text-gray-400'
-                            }`}
-                          >
-                            {step > item.number ? (
-                              <CheckCircle2 size={18} />
-                            ) : (
-                              item.number
+                      <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+                        <InputWrapper label="Full Name / पूरा नाम" required>
+                          <Field
+                            name="fullName"
+                            type="text"
+                            placeholder="Enter your full name"
+                            autoComplete="fullName"
+                            className="custom-input"
+                          />
+                        </InputWrapper>
+
+                        <InputWrapper label="Phone Number / फोन नंबर" required>
+                          <input
+                            name="phoneNumber"
+                            type="tel"
+                            inputMode="numeric"
+                            maxLength={10}
+                            value={values.phoneNumber}
+                            onChange={(event) => {
+                              const value = event.target.value
+                                .replace(/\D/g, '')
+                                .slice(0, 10);
+
+                              setFieldValue('phoneNumber', value);
+                            }}
+                            onBlur={() => setFieldTouched('phoneNumber', true)}
+                            placeholder="Enter 10-digit mobile number"
+                            className="custom-input"
+                          />
+
+                          {touched.phoneNumber &&
+                            values.phoneNumber &&
+                            !phoneValid && (
+                              <p className="text-xs text-red-500">
+                                Enter a valid 10-digit mobile number.
+                              </p>
                             )}
-                          </div>
+                        </InputWrapper>
 
-                          <span
-                            className={`mt-3 text-center text-[10px] font-bold sm:text-xs ${
-                              step >= item.number
-                                ? 'text-[#631919]'
-                                : 'text-gray-400'
-                            }`}
+                        <InputWrapper
+                          label="Father / Husband Name / पिता या पति का नाम"
+                          required
+                        >
+                          <Field
+                            name="fatherOrHusbandName"
+                            type="text"
+                            placeholder="Enter father or husband name"
+                            className="custom-input"
+                          />
+                        </InputWrapper>
+
+                        <InputWrapper label="Create Password / पासवर्ड" required>
+                          <Field
+                            name="password"
+                            type="password"
+                            autoComplete="new-password"
+                            placeholder="Create account password"
+                            className="custom-input"
+                          />
+                        </InputWrapper>
+
+                        {/* PHOTO UPLOAD */}
+                        <div>
+                          <label className="mb-1.5 ml-1 block text-xs font-bold text-gray-600">
+                            Member Photograph / सदस्य की फोटो
+                          </label>
+
+                          <label
+                            htmlFor="member-avatar-input"
+                            className="flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg border border-dashed border-orange-300 bg-orange-50/40 px-3 py-2 transition hover:bg-orange-50"
                           >
-                            {item.label}
-                          </span>
+                            <Upload
+                              size={18}
+                              className="shrink-0 text-[#FF7700]"
+                            />
+
+                            <span className="min-w-0 truncate text-sm text-gray-600">
+                              {values.avatar?.name || 'Choose photograph'}
+                            </span>
+
+                            <input
+                              id="member-avatar-input"
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              className="hidden"
+                              onChange={(event) => {
+                                handleAvatarChange(event, setFieldValue);
+
+                                const file = event.currentTarget.files?.[0];
+
+                                if (
+                                  file &&
+                                  [
+                                    'image/jpeg',
+                                    'image/png',
+                                    'image/webp',
+                                  ].includes(file.type) &&
+                                  file.size <= 5 * 1024 * 1024
+                                ) {
+                                  const url = URL.createObjectURL(file);
+
+                                  setAvatarPreview((previous) => {
+                                    if (previous) {
+                                      URL.revokeObjectURL(previous);
+                                    }
+
+                                    return url;
+                                  });
+                                }
+                              }}
+                            />
+                          </label>
+
+                          <p className="mt-1 text-[10px] text-gray-400">
+                            JPG, PNG or WEBP · Maximum 5 MB
+                          </p>
+
+                          {avatarPreview && (
+                            <div className="mt-2 flex items-center gap-2 rounded-lg border border-orange-100 bg-orange-50/40 p-2">
+                              <img
+                                src={avatarPreview}
+                                alt="Member photograph preview"
+                                className="h-12 w-12 rounded-lg border object-cover"
+                              />
+
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-sm font-semibold text-gray-700">
+                                  {values.avatar?.name}
+                                </p>
+
+                                <p className="text-xs text-gray-500">
+                                  {(values.avatar.size / 1024).toFixed(1)} KB
+                                </p>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setFieldValue('avatar', null);
+
+                                    URL.revokeObjectURL(avatarPreview);
+
+                                    setAvatarPreview('');
+
+                                    const input = document.getElementById(
+                                      'member-avatar-input'
+                                    );
+
+                                    if (input) input.value = '';
+                                  }}
+                                  className="mt-1 text-xs font-semibold text-red-600"
+                                >
+                                  Remove photograph
+                                </button>
+                              </div>
+                            </div>
+                          )}
                         </div>
-                      ))}
+                      </div>
+                    </section>
+
+                    <div className="mb-6 border-t border-gray-100" />
+
+                    {/* ADDRESS INFORMATION */}
+                    <section className="mb-6">
+                      <SectionHeading
+                        icon={MapPin}
+                        title="Address Information"
+                        description="Enter your current residential address."
+                      />
+
+                      <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+                        <InputWrapper label="State / राज्य" required>
+                          <Field
+                            name="state"
+                            as="select"
+                            value={values.state}
+                            onChange={handleStateChange}
+                            className="custom-input"
+                            disabled={statesLoading}
+                          >
+                            <option value="">
+                              {statesLoading
+                                ? 'Loading states...'
+                                : 'Select State'}
+                            </option>
+
+                            {stateList.map((state) => (
+                              <option key={state._id} value={state._id}>
+                                {state.nameEn} / {state.nameHi}
+                              </option>
+                            ))}
+                          </Field>
+                        </InputWrapper>
+
+                        <InputWrapper label="District / जिला" required>
+                          <Field
+                            name="district"
+                            as="select"
+                            className="custom-input"
+                            value={values.district}
+                            disabled={!values.state || districtsLoading}
+                          >
+                            <option value="">
+                              {!values.state
+                                ? 'Select state first'
+                                : districtsLoading
+                                  ? 'Loading districts...'
+                                  : 'Select District'}
+                            </option>
+
+                            {districtList.map((district) => (
+                              <option key={district._id} value={district._id}>
+                                {district.nameEn} / {district.nameHi}
+                              </option>
+                            ))}
+                          </Field>
+                        </InputWrapper>
+
+                        <InputWrapper label="PIN Code / पिन कोड" required>
+                          <input
+                            name="pinCode"
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            value={values.pinCode}
+                            onChange={(event) => {
+                              const value = event.target.value
+                                .replace(/\D/g, '')
+                                .slice(0, 6);
+
+                              setFieldValue('pinCode', value);
+                            }}
+                            onBlur={() => setFieldTouched('pinCode', true)}
+                            placeholder="Enter 6-digit PIN code"
+                            className="custom-input"
+                          />
+
+                          {touched.pinCode && values.pinCode && !pinValid && (
+                            <p className="text-xs text-red-500">
+                              Enter a valid 6-digit PIN code.
+                            </p>
+                          )}
+                        </InputWrapper>
+                        <InputWrapper label="Reference Code / रेफरेंस कोड (Optional)">
+                          <Field
+                            name="ref_code"
+                            type="text"
+                            placeholder="Enter reference code"
+                            className="custom-input"
+                          />
+                        </InputWrapper>
+
+                        <div className="md:col-span-2">
+                          <InputWrapper
+                            label="Full Address / पूरा आवासीय पता"
+                            required
+                          >
+                            <Field
+                              name="address"
+                              as="textarea"
+                              rows={3}
+                              placeholder="House number, street, area, landmark..."
+                              className="custom-input min-h-[72px] resize-y"
+                            />
+                          </InputWrapper>
+                        </div>
+                      </div>
+                    </section>
+
+                    <div className="mb-6 border-t border-gray-100" />
+
+                    {/* PRAKOSHTH */}
+                    <section className="mb-6">
+                      <div ref={dropdownRef} className="relative">
+                        <label className="mb-2 block text-xs font-bold text-gray-600">
+                          Select Prakoshth / प्रकोष्ठ
+                          <span className="ml-1 text-red-500">*</span>
+                        </label>
+
+                        {prakoshthLoading ? (
+                          <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-xs text-gray-400">
+                            <LoaderCircle
+                              size={18}
+                              className="animate-spin text-orange-500"
+                            />
+                            Loading Prakoshth...
+                          </div>
+                        ) : prakoshthError ? (
+                          <div className="rounded-xl border border-red-100 bg-red-50 p-4">
+                            <p className="mb-3 text-sm text-red-500">
+                              {prakoshthError}
+                            </p>
+
+                            <button
+                              type="button"
+                              onClick={loadPrakoshths}
+                              className="inline-flex items-center gap-2 text-sm font-bold text-orange-600"
+                            >
+                              <RefreshCw size={15} />
+                              Try Again
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPrakoshthOpen((previous) => !previous)
+                              }
+                              className={`flex w-full items-center justify-between gap-3 rounded-lg border-2 bg-white px-3 py-2.5 text-left transition ${
+                                prakoshthOpen
+                                  ? 'border-orange-400 ring-2 ring-orange-100'
+                                  : 'border-gray-200 hover:border-orange-300'
+                              }`}
+                            >
+                              <div className="flex min-w-0 items-center gap-3">
+                                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-orange-50 text-orange-500">
+                                  <Layers size={20} />
+                                </div>
+
+                                <div className="min-w-0">
+                                  <p className="truncate text-sm font-bold text-gray-800">
+                                    {selectedPrakoshth
+                                      ? `${selectedPrakoshth.nameEn || ''}${
+                                          selectedPrakoshth.nameHi
+                                            ? ` / ${selectedPrakoshth.nameHi}`
+                                            : ''
+                                        }`
+                                      : 'Select your Prakoshth'}
+                                  </p>
+
+                                  <p className="text-xs text-gray-400">
+                                    {prakoshthList.length} active categories
+                                    available
+                                  </p>
+                                </div>
+                              </div>
+
+                              <ChevronDown
+                                size={20}
+                                className={`shrink-0 text-gray-400 transition ${
+                                  prakoshthOpen ? 'rotate-180' : ''
+                                }`}
+                              />
+                            </button>
+
+                            {prakoshthOpen && (
+                              <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
+                                <div className="border-b border-gray-100 p-3">
+                                  <div className="relative">
+                                    <Search
+                                      size={18}
+                                      className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                                    />
+
+                                    <input
+                                      type="text"
+                                      autoFocus
+                                      value={prakoshthSearch}
+                                      onChange={(event) =>
+                                        setPrakoshthSearch(event.target.value)
+                                      }
+                                      placeholder="Search Prakoshth..."
+                                      className="w-full rounded-lg bg-gray-50 py-3 pl-10 pr-10 text-sm outline-none focus:ring-2 focus:ring-orange-200"
+                                    />
+
+                                    {prakoshthSearch && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setPrakoshthSearch('')}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+                                      >
+                                        <X size={16} />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="max-h-52 overflow-y-auto p-1.5">
+                                  {filteredPrakoshths.length === 0 ? (
+                                    <p className="py-8 text-center text-sm text-gray-500">
+                                      No Prakoshth found
+                                    </p>
+                                  ) : (
+                                    filteredPrakoshths.map((item) => {
+                                      const selected =
+                                        values.prakoshth === item._id;
+
+                                      return (
+                                        <button
+                                          key={item._id}
+                                          type="button"
+                                          onClick={() => {
+                                            setFieldValue(
+                                              'prakoshth',
+                                              item._id
+                                            );
+
+                                            setFieldTouched(
+                                              'prakoshth',
+                                              true,
+                                              false
+                                            );
+
+                                            setPrakoshthOpen(false);
+                                            setPrakoshthSearch('');
+                                          }}
+                                          className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left transition ${
+                                            selected
+                                              ? 'bg-orange-50 text-[#631919]'
+                                              : 'hover:bg-gray-50'
+                                          }`}
+                                        >
+                                          <div>
+                                            <p className="text-sm font-bold">
+                                              {item.nameEn}
+                                            </p>
+
+                                            {item.nameHi && (
+                                              <p className="text-xs text-gray-500">
+                                                {item.nameHi}
+                                              </p>
+                                            )}
+                                          </div>
+
+                                          {selected && (
+                                            <CheckCircle2
+                                              size={19}
+                                              className="text-green-600"
+                                            />
+                                          )}
+                                        </button>
+                                      );
+                                    })
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </>
+                        )}
+
+                        <ErrorMessage
+                          name="prakoshth"
+                          component="p"
+                          className="mt-2 text-xs text-red-500"
+                        />
+                      </div>
+
+                      {selectedPrakoshth && (
+                        <div className="mt-3 flex items-center gap-2 rounded-lg border border-green-100 bg-green-50 p-3">
+                          <CheckCircle2
+                            size={20}
+                            className="shrink-0 text-green-600"
+                          />
+
+                          <div>
+                            <p className="text-xs font-semibold text-green-700">
+                              Selected Prakoshth
+                            </p>
+
+                            <p className="text-sm font-bold text-gray-800">
+                              {selectedPrakoshth.nameEn}
+                              {selectedPrakoshth.nameHi
+                                ? ` / ${selectedPrakoshth.nameHi}`
+                                : ''}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </section>
+
+                    <div className="mb-6 border-t border-gray-100" />
+
+                    {/* DECLARATION */}
+                    <section className="mb-6">
+                      <SectionHeading
+                        icon={FileText}
+                        title="Member Declaration"
+                        description="Please carefully read and accept both declarations."
+                      />
+
+                      <div className="space-y-3">
+                        <label
+                          className={`flex cursor-pointer gap-3 rounded-xl border p-3 transition ${
+                            values.acceptedDeclaration1
+                              ? 'border-green-300 bg-green-50'
+                              : 'border-orange-100 bg-orange-50/40 hover:border-orange-300'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={values.acceptedDeclaration1}
+                            onChange={(event) =>
+                              updateDeclaration(
+                                event.target.checked,
+                                values.acceptedDeclaration2
+                              )
+                            }
+                            className="mt-1 h-5 w-5 shrink-0 accent-[#631919]"
+                          />
+
+                          <span className="text-xs leading-5 text-gray-700">
+                            {DECLARATION_1}
+                          </span>
+                        </label>
+
+                        <label
+                          className={`flex cursor-pointer gap-3 rounded-xl border p-3 transition ${
+                            values.acceptedDeclaration2
+                              ? 'border-green-300 bg-green-50'
+                              : 'border-orange-100 bg-orange-50/40 hover:border-orange-300'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={values.acceptedDeclaration2}
+                            onChange={(event) =>
+                              updateDeclaration(
+                                values.acceptedDeclaration1,
+                                event.target.checked
+                              )
+                            }
+                            className="mt-1 h-5 w-5 shrink-0 accent-[#631919]"
+                          />
+
+                          <span className="text-xs leading-5 text-gray-700">
+                            {DECLARATION_2}
+                          </span>
+                        </label>
+                      </div>
+
+                      <ErrorMessage
+                        name="declarence"
+                        component="p"
+                        className="mt-2 text-xs text-red-500"
+                      />
+
+                      <div className="mt-3 flex items-center gap-2 rounded-lg bg-gray-50 p-3">
+                        <ShieldCheck
+                          size={20}
+                          className={
+                            values.acceptedDeclaration1 &&
+                            values.acceptedDeclaration2
+                              ? 'text-green-600'
+                              : 'text-orange-500'
+                          }
+                        />
+
+                        <p className="text-sm font-medium text-gray-600">
+                          {values.acceptedDeclaration1 &&
+                          values.acceptedDeclaration2
+                            ? 'Both declarations accepted.'
+                            : 'Please accept both declarations to continue.'}
+                        </p>
+                      </div>
+                    </section>
+
+                    {/* SUBMIT AREA */}
+                    <div className="border-t border-gray-100 pt-4">
+                      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-xs text-gray-400">
+                          <span className="text-red-500">*</span> Required
+                          fields
+                        </p>
+
+                        <div className="flex items-center gap-2 text-xs text-gray-500">
+                          <LockKeyhole size={14} className="text-green-600" />
+                          Your information is submitted securely.
+                        </div>
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        onClick={async (event) => {
+                          const validationErrors = await validateForm();
+
+                          if (Object.keys(validationErrors).length > 0) {
+                            event.preventDefault();
+
+                            const allTouched = Object.keys(
+                              initialValues
+                            ).reduce((result, key) => {
+                              result[key] = true;
+                              return result;
+                            }, {});
+
+                            setTouched(allTouched);
+
+                            toast.error(
+                              'Please complete all required fields correctly.'
+                            );
+                          }
+                        }}
+                        className="flex w-full items-center justify-center gap-3 rounded-lg bg-[#631919] px-5 py-3 text-sm font-black text-white shadow-lg shadow-red-900/10 transition hover:bg-[#4d1313] disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <LoaderCircle size={19} className="animate-spin" />
+                            Submitting Application...
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle2 size={19} />
+                            Submit Membership Application
+                          </>
+                        )}
+                      </button>
+
+                      <p className="mt-3 text-center text-[11px] text-gray-400">
+                        By submitting this form, you confirm that the
+                        information provided is accurate.
+                      </p>
                     </div>
-                  </div>
+                  </Form>
+                );
+              }}
+            </Formik>
+          </div>
 
-                  {/* Formik */}
-                  <Formik initialValues={initialValues} onSubmit={handleSubmit}>
-                    {({ isSubmitting }) => (
-                      <Form>
-                        {step === 1 && (
-                          <MemberStep1 nextStep={() => setStep(2)} />
-                        )}
-
-                        {step === 2 && (
-                          <MemberStep2
-                            prevStep={() => setStep(1)}
-                            nextStep={() => setStep(3)}
-                          />
-                        )}
-
-                        {step === 3 && (
-                          <MemberStep3
-                            prevStep={() => setStep(2)}
-                            isSubmitting={isSubmitting}
-                          />
-                        )}
-                      </Form>
-                    )}
-                  </Formik>
-                </div>
-              </div>
-
-              {/* Bottom information */}
-              <div className="mt-6 flex flex-col items-center justify-between gap-3 pb-6 text-center sm:flex-row sm:text-left">
-                <div className="flex items-center gap-2 text-xs text-gray-400">
-                  <ShieldCheck size={15} className="text-green-600" />
-                  Your application details are submitted securely.
-                </div>
-
-                <span className="text-xs font-semibold text-[#631919]/60">
-                  © {new Date().getFullYear()} Rashtriya Adhikar Morcha
-                </span>
-              </div>
-            </div>
-          </section>
+          <div className="mt-4 text-center text-xs text-gray-400">
+            © {new Date().getFullYear()} Rashtriya Adhikar Morcha
+          </div>
         </div>
       </main>
 

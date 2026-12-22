@@ -20,7 +20,7 @@ const ChangePassword = ({ closeModal }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const validationSchema = Yup.object({
+  const validationSchema1 = Yup.object({
     currentPassword: Yup.string().required('Current password is required'),
     newPassword: Yup.string()
       .min(8, 'Password must be at least 8 characters')
@@ -31,6 +31,26 @@ const ChangePassword = ({ closeModal }) => {
       .required('New password is required'),
     confirmPassword: Yup.string()
       .oneOf([Yup.ref('newPassword'), null], 'Passwords must match')
+      .required('Confirm password is required'),
+  });
+
+  const validationSchema = Yup.object({
+    currentPassword: Yup.string().required('Current password is required'),
+
+    newPassword: Yup.string()
+      .min(8, 'Password must be at least 8 characters')
+      .matches(
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/,
+        'Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character'
+      )
+      .required('New password is required')
+      .notOneOf(
+        [Yup.ref('currentPassword')],
+        'New password must be different from current password'
+      ),
+
+    confirmPassword: Yup.string()
+      .oneOf([Yup.ref('newPassword')], 'Passwords must match')
       .required('Confirm password is required'),
   });
 

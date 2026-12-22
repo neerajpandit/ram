@@ -193,7 +193,8 @@
     "VIEW_BRANCHES": "View Branches",
     "VIEW_DETAILS": "View Details",
     "CLEAR_FILTERS": "Clear Filters",
-    "FORGOT_PASSWORD": "Forgot Password?"
+    "FORGOT_PASSWORD": "Forgot Password?",
+    "JOIN_US": "Join Us"
   },
   "DEPARTMENT_USERS": "Department users list:",
   "ZONES_LIST": "Zones/Blocks list:",

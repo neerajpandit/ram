@@ -83,3 +83,20 @@ export const updateCurrentUser = (id, payload) => async (dispatch) => {
     dispatch(stopLoading());
   }
 };
+
+export const updateUserByAdmin = (userId, payload) => async (dispatch) => {
+  dispatch(startLoading());
+
+  try {
+    const response = await apiClient.put(
+      `/users/update-user/${userId}`,
+      payload
+    );
+
+    dispatch(stopLoading());
+    return response.data;
+  } catch (error) {
+    dispatch(stopLoading());
+    return handleApiError(error);
+  }
+};

@@ -225,13 +225,13 @@ const LoginPage = () => {
                     {isSubmitting ? 'Loggin In...' : CONSTANTS.BUTTON.LOGIN}
                   </button>
                   <div className="pt-3">
-                    <span
+                    <Link
+                      to="/join-as-member"
                       className="text-blue-700 relative cursor-pointer group text-xs font-semibold uppercase"
-                      onClick={() => setIsForgotModalOpen(true)}
                     >
-                      {CONSTANTS.LINK.FORGOT_PASSWORD}
+                      {CONSTANTS.LINK.JOIN_US}
                       <Underline />
-                    </span>
+                    </Link>
                   </div>
                   <div className="pt-3">
                     <span

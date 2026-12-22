@@ -414,12 +414,12 @@ const MemberListPage = () => {
         accessor: 'applicationNo',
       },
       {
-        Header: 'Name',
-        accessor: 'name',
+        Header: 'Full Name',
+        accessor: 'fullName',
         Cell: ({ row }) => (
           <div>
             <p className="font-semibold text-gray-800">
-              {row.original.name || 'N/A'}
+              {row.original.fullName || 'N/A'}
             </p>
             <p className="mt-1 text-xs text-gray-400">
               {row.original.fatherOrHusbandName || ''}
@@ -478,10 +478,10 @@ const MemberListPage = () => {
         Cell: ({ value }) => value || 'N/A',
       },
       {
-        Header: 'Status',
-        accessor: 'status',
+        Header: 'Membership Status',
+        accessor: 'membershipStatus',
         Cell: ({ value }) => {
-          const status = value || 'pending';
+          const status = value || 'PENDING';
 
           const statusClasses = {
             approved: 'bg-green-100 text-green-700',
