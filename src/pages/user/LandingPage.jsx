@@ -22,22 +22,27 @@ import {
 import { fetchStateList } from '../../redux/apis/stateDist';
 import EventSection from './components/EventSection';
 import EVENTS from '../../data/events';
+import { addGetInTouch } from '../../redux/apis/user';
+import { Send, CheckCircle2, AlertCircle, LoaderCircle } from 'lucide-react';
 
 const HERO_IMAGES = [
   {
     id: 1,
     src: '/DSC00996.JPG',
     alt: 'Rashtriya Adhikar Morcha',
+    position: 'center 35%',
   },
   {
     id: 2,
     src: '/DSC00964.JPG',
     alt: 'Rashtriya Adhikar Morcha activities',
+    position: 'center 40%',
   },
   {
     id: 3,
     src: '/DSC00917.JPG',
     alt: 'Rashtriya Adhikar Morcha leadership',
+    position: 'center 30%',
   },
 ];
 
@@ -300,85 +305,285 @@ const LandingPage = () => {
 
   const handleJoin = () => navigate('/join-as-member');
 
+  const [contactForm, setContactForm] = useState({
+    fullName: '',
+    phoneNumber: '',
+    email: '',
+    subject: '',
+    message: '',
+  });
+
+  const [contactLoading, setContactLoading] = useState(false);
+
+  const [contactStatus, setContactStatus] = useState({
+    type: '',
+    message: '',
+  });
+
+  const handleContactChange = (e) => {
+    const { name, value } = e.target;
+
+    setContactForm((prev) => ({
+      ...prev,
+      [name]:
+        name === 'phoneNumber' ? value.replace(/\D/g, '').slice(0, 10) : value,
+    }));
+
+    setContactStatus({ type: '', message: '' });
+  };
+
+  const handleContactSubmit = async (e) => {
+    e.preventDefault();
+
+    if (contactLoading) return;
+
+    const fullName = contactForm.fullName.trim();
+    const phoneNumber = contactForm.phoneNumber.trim();
+    const email = contactForm.email.trim();
+    const message = contactForm.message.trim();
+
+    if (!fullName || !contactForm.subject || !message) {
+      setContactStatus({
+        type: 'error',
+        message: 'कृपया सभी आवश्यक जानकारी भरें।',
+      });
+      return;
+    }
+
+    if (!/^[6-9]\d{9}$/.test(phoneNumber)) {
+      setContactStatus({
+        type: 'error',
+        message: 'कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।',
+      });
+      return;
+    }
+
+    if (message.length < 10) {
+      setContactStatus({
+        type: 'error',
+        message: 'आपका संदेश कम से कम 10 अक्षरों का होना चाहिए।',
+      });
+      return;
+    }
+
+    try {
+      setContactLoading(true);
+      setContactStatus({ type: '', message: '' });
+
+      const response = await dispatch(
+        addGetInTouch({
+          fullName,
+          phoneNumber,
+          email: email || null,
+          subject: contactForm.subject,
+          message,
+        })
+      );
+
+      if (!response?.success) {
+        throw new Error(response?.message || 'संदेश भेजने में समस्या हुई।');
+      }
+
+      setContactStatus({
+        type: 'success',
+        message:
+          'आपका संदेश सफलतापूर्वक भेज दिया गया है। हमारी टीम जल्द आपसे संपर्क करेगी।',
+      });
+
+      setContactForm({
+        fullName: '',
+        phoneNumber: '',
+        email: '',
+        subject: '',
+        message: '',
+      });
+    } catch (error) {
+      console.error('Get In Touch API Error:', error);
+      setContactStatus({
+        type: 'error',
+        message: error.message || 'कुछ गलत हुआ। कृपया दोबारा प्रयास करें।',
+      });
+    } finally {
+      setContactLoading(false);
+    }
+  };
+
   return (
     <main className="ram-site min-h-screen bg-white text-slate-800">
       <Navbar />
 
       {/* HOME / HERO */}
 
-      {/* HOME / HERO */}
       <section
         id="home"
-        className="ram-section scroll-mt-[76px] relative flex min-h-[740px] items-center overflow-hidden pt-[76px]"
+        className="
+          ram-section relative isolate flex
+          min-h-[680px] sm:min-h-[720px] lg:min-h-[740px]
+          scroll-mt-[76px] items-center
+          overflow-hidden bg-[#071a38]
+          pt-[76px] pb-[112px]
+        "
       >
-        {/* Automatic Image Slider */}
-        <div className="absolute inset-0 overflow-hidden">
+        {/* Background Image Slider */}
+        <div className="absolute inset-0 z-0 overflow-hidden">
           <div
-            className="flex h-full w-full transition-transform duration-1000 ease-in-out"
+            className="
+              absolute inset-0 flex h-full w-full
+              transition-transform duration-1000 ease-in-out
+              motion-reduce:transition-none
+            "
             style={{
-              transform: `translateX(-${currentHero * 100}%)`,
+              transform: `translate3d(-${currentHero * 100}%, 0, 0)`,
             }}
           >
-            {HERO_IMAGES.map((image) => (
-              <div
-                key={image.id}
-                className="relative h-full min-h-[740px] w-full shrink-0"
-              >
+            {HERO_IMAGES.map((image, index) => (
+              <div key={image.id} className="relative h-full w-full shrink-0">
                 <img
                   src={image.src}
                   alt={image.alt}
-                  className="h-full w-full object-cover object-center"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
+                  className="absolute inset-0 h-full w-full object-cover"
+                  style={{
+                    objectPosition: image.position || 'center center',
+                  }}
                 />
               </div>
             ))}
           </div>
 
-          {/* Dark Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#061630]/65 via-[#071a38]/40 to-[#071a38]/20" />
+          {/* Responsive Dark Overlay */}
+          <div
+            className="
+              absolute inset-0
+              bg-gradient-to-b
+              from-[#061630]/65
+              via-[#071a38]/55
+              to-[#071a38]/80
+              md:bg-gradient-to-r
+              md:from-[#061630]/85
+              md:via-[#071a38]/55
+              md:to-[#071a38]/20
+            "
+          />
+
+          {/* Additional readability overlay */}
+          <div className="absolute inset-0 bg-black/10" />
         </div>
 
         {/* Hero Content */}
-        <div className="relative z-10 mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-10 px-6 py-24 md:px-12 lg:grid-cols-[1.05fr_.95fr] lg:px-20">
-          <div className="max-w-[660px]">
-            <p className="mb-4 text-sm font-bold tracking-wide text-[#e5b45c] sm:text-base">
+        <div
+          className="
+            relative z-10 mx-auto grid w-full
+            max-w-[1440px] grid-cols-1
+            items-center gap-8
+            px-5 pr-16 sm:px-8 sm:pr-20
+            md:px-12 md:pr-20
+            lg:grid-cols-[1.05fr_.95fr] lg:px-20
+          "
+        >
+          <div className="w-full max-w-[680px]">
+            {/* Eyebrow */}
+            <p
+              className="
+                mb-4 text-sm font-bold tracking-wider
+                text-[#efbd62]
+                sm:text-base md:mb-5
+              "
+            >
               जनता की अपनी पार्टी
             </p>
 
-            <h1 className="text-4xl font-black leading-[1.2] text-white sm:text-5xl md:text-6xl xl:text-[68px]">
+            {/* Main Heading */}
+            <h1
+              className="
+                text-[clamp(2.2rem,7.5vw,4.25rem)]
+                font-black leading-[1.18]
+                tracking-tight text-white
+                drop-shadow-lg
+              "
+            >
               अधिकार हमारा,
               <span className="mt-2 block text-[#efbd62]">संकल्प हमारा।</span>
             </h1>
 
-            <p className="mt-7 max-w-[590px] text-base leading-8 text-slate-100 sm:text-lg">
+            {/* Description */}
+            <p
+              className="
+                mt-5 max-w-[590px]
+                text-[15px] leading-[1.9]
+                text-white/95
+                sm:mt-7 sm:text-lg sm:leading-9
+              "
+            >
               सम्मान, समान अवसर, शिक्षा, स्वास्थ्य, रोजगार और न्याय के संकल्प के साथ एक
               सशक्त एवं समावेशी भारत की दिशा में प्रयास।
             </p>
 
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            {/* CTA Buttons */}
+            <div
+              className="
+                mt-7 flex w-full flex-col gap-3
+                sm:mt-9 sm:w-auto sm:flex-row
+              "
+            >
               <button
                 type="button"
                 onClick={handleJoin}
-                className="rounded-md bg-[#d99428] px-7 py-4 text-sm font-bold text-white shadow-lg transition hover:bg-[#bd7818]"
+                className="
+                  inline-flex min-h-[54px] w-full
+                  items-center justify-center gap-2
+                  rounded-lg bg-[#d99428]
+                  px-7 py-4 text-sm font-bold text-white
+                  shadow-lg shadow-black/20
+                  transition-all duration-300
+                  hover:-translate-y-0.5 hover:bg-[#bd7818]
+                  focus-visible:outline-none
+                  focus-visible:ring-2 focus-visible:ring-white
+                  focus-visible:ring-offset-2
+                  focus-visible:ring-offset-[#79142f]
+                  sm:w-auto sm:min-w-[190px]
+                "
               >
                 पार्टी से जुड़ें
-                <ArrowUpRight className="ml-1 inline" size={17} />
+                <ArrowUpRight size={18} />
               </button>
 
               <button
                 type="button"
                 onClick={() => scrollToSection('vision')}
-                className="rounded-md border border-[#e3b45d] px-7 py-4 text-sm font-bold text-white transition hover:bg-white/10"
+                className="
+                  inline-flex min-h-[54px] w-full
+                  items-center justify-center
+                  rounded-lg border border-white/70
+                  bg-white/5 px-7 py-4
+                  text-sm font-bold text-white
+                  backdrop-blur-sm
+                  transition-all duration-300
+                  hover:bg-white/15
+                  focus-visible:outline-none
+                  focus-visible:ring-2 focus-visible:ring-white
+                  sm:w-auto sm:min-w-[190px]
+                "
               >
                 हमारे उद्देश्य जानें
               </button>
             </div>
           </div>
 
+          {/* Desktop visual space */}
           <div className="hidden lg:block" aria-hidden="true" />
         </div>
 
         {/* Slider Indicators */}
-        <div className="absolute bottom-28 right-6 z-20 flex gap-2 md:right-12">
+        <div
+          className="
+            absolute bottom-[124px] right-5 z-20
+            flex items-center gap-2
+            sm:right-10 md:bottom-[130px] md:right-12
+          "
+          aria-label="Hero image navigation"
+        >
           {HERO_IMAGES.map((image, index) => (
             <button
               key={image.id}
@@ -386,28 +591,68 @@ const LandingPage = () => {
               onClick={() => setCurrentHero(index)}
               aria-label={`Show banner ${index + 1}`}
               aria-current={currentHero === index ? 'true' : undefined}
-              className={`h-2.5 rounded-full transition-all duration-300 ${
-                currentHero === index
-                  ? 'w-9 bg-[#efbd62]'
-                  : 'w-2.5 bg-white/60 hover:bg-white'
-              }`}
+              className={`
+                h-2.5 rounded-full
+                transition-all duration-300
+                focus-visible:outline-none
+                focus-visible:ring-2 focus-visible:ring-white
+                ${
+                  currentHero === index
+                    ? 'w-9 bg-[#efbd62]'
+                    : 'w-2.5 bg-white/65 hover:bg-white'
+                }
+              `}
             />
           ))}
         </div>
 
         {/* Bottom Pillars */}
-        <div className="absolute bottom-0 left-0 right-0 z-10 bg-[#79142f]/95">
-          <div className="mx-auto grid max-w-[1440px] grid-cols-2 px-4 py-5 md:grid-cols-4 md:px-10">
-            {PILLARS.slice(0, 4).map((pillar) => (
+        <div
+          className="
+            absolute bottom-0 left-0 right-0 z-20
+            border-t border-white/10
+            bg-[#79142f]/95 backdrop-blur-md
+          "
+        >
+          <div
+            className="
+              mx-auto grid max-w-[1440px]
+              grid-cols-2 px-3 py-3
+              sm:px-6 sm:py-4
+              md:grid-cols-4 md:px-10
+            "
+          >
+            {PILLARS.slice(0, 4).map((pillar, index) => (
               <div
                 key={pillar.number}
-                className="flex items-center justify-center gap-3 border-white/20 px-2 py-2 text-center md:border-r last:border-r-0"
+                className={`
+                  flex min-h-[43px] items-center
+                  justify-center gap-2 px-1 py-2
+                  text-center
+                  ${
+                    index % 2 === 0
+                      ? 'border-r border-white/20 md:border-r'
+                      : 'md:border-r md:border-white/20'
+                  }
+                  ${index === 3 ? 'md:border-r-0' : ''}
+                `}
               >
-                <span className="font-serif text-lg font-bold text-[#efbd62]">
+                <span
+                  className="
+                    shrink-0 font-serif text-base
+                    font-bold text-[#efbd62]
+                    sm:text-lg
+                  "
+                >
                   {pillar.number}
                 </span>
 
-                <span className="text-xs font-semibold text-white sm:text-sm">
+                <span
+                  className="
+                    text-[11px] font-semibold leading-tight
+                    text-white sm:text-sm
+                  "
+                >
                   {pillar.title}
                 </span>
               </div>
@@ -763,10 +1008,10 @@ const LandingPage = () => {
       {/* CONTACT SECTION */}
       <section
         id="contact"
-        className="ram-section scroll-mt-[90px] bg-[#f5f6f8] px-5 py-20 md:px-10 lg:py-24"
+        className="ram-section scroll-mt-[90px] bg-[#f5f6f8] px-4 py-14 sm:px-6 sm:py-20 md:px-10 lg:py-24"
       >
         <div className="mx-auto max-w-4xl">
-          <div className="mb-12 text-center">
+          <div className="mb-10 text-center sm:mb-12">
             <span className="text-sm font-bold tracking-[0.2em] text-[#c18a35]">
               हमसे संपर्क करें
             </span>
@@ -775,13 +1020,13 @@ const LandingPage = () => {
               संपर्क एवं सुझाव
             </h2>
 
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-500">
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-500 sm:text-base">
               आपके सुझाव, विचार और सहयोग हमारे लिए महत्वपूर्ण हैं। संगठन, सदस्यता या जनहित
               से जुड़े विषयों पर हमसे संपर्क करें।
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white p-7 shadow-xl sm:p-10 lg:p-12">
+          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-xl shadow-slate-200/50 sm:p-8 lg:p-12">
             <div className="mb-8">
               <span className="text-xs font-bold uppercase tracking-widest text-[#c18a35]">
                 Get In Touch
@@ -796,35 +1041,45 @@ const LandingPage = () => {
               </p>
             </div>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                // Connect your contact API here.
-              }}
-              className="space-y-5"
-            >
+            <form onSubmit={handleContactSubmit} className="space-y-5">
               <div>
-                <label className="mb-2 block text-sm font-bold text-slate-700">
+                <label
+                  htmlFor="contactFullName"
+                  className="mb-2 block text-sm font-bold text-slate-700"
+                >
                   आपका नाम *
                 </label>
                 <input
+                  id="contactFullName"
                   type="text"
-                  name="name"
+                  name="fullName"
+                  value={contactForm.fullName}
+                  onChange={handleContactChange}
                   required
+                  maxLength={150}
+                  autoComplete="name"
                   placeholder="अपना पूरा नाम लिखें"
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#c18a35] focus:bg-white focus:ring-2 focus:ring-[#c18a35]/10"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-bold text-slate-700">
+                <label
+                  htmlFor="contactPhone"
+                  className="mb-2 block text-sm font-bold text-slate-700"
+                >
                   मोबाइल नंबर *
                 </label>
                 <input
+                  id="contactPhone"
                   type="tel"
-                  name="phone"
+                  name="phoneNumber"
+                  value={contactForm.phoneNumber}
+                  onChange={handleContactChange}
+                  inputMode="numeric"
+                  autoComplete="tel-national"
                   required
-                  pattern="[0-9]{10}"
+                  pattern="[6-9][0-9]{9}"
                   maxLength={10}
                   placeholder="10 अंकों का मोबाइल नंबर"
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#c18a35] focus:bg-white focus:ring-2 focus:ring-[#c18a35]/10"
@@ -832,26 +1087,38 @@ const LandingPage = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-bold text-slate-700">
+                <label
+                  htmlFor="contactEmail"
+                  className="mb-2 block text-sm font-bold text-slate-700"
+                >
                   ईमेल (वैकल्पिक)
                 </label>
                 <input
+                  id="contactEmail"
                   type="email"
                   name="email"
+                  value={contactForm.email}
+                  onChange={handleContactChange}
+                  autoComplete="email"
                   placeholder="आपका ईमेल पता"
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#c18a35] focus:bg-white focus:ring-2 focus:ring-[#c18a35]/10"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-bold text-slate-700">
+                <label
+                  htmlFor="contactSubject"
+                  className="mb-2 block text-sm font-bold text-slate-700"
+                >
                   संपर्क का विषय *
                 </label>
                 <select
+                  id="contactSubject"
                   name="subject"
+                  value={contactForm.subject}
+                  onChange={handleContactChange}
                   required
-                  defaultValue=""
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-600 outline-none focus:border-[#c18a35] focus:bg-white"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-600 outline-none transition focus:border-[#c18a35] focus:bg-white"
                 >
                   <option value="" disabled>
                     विषय चुनें
@@ -865,23 +1132,64 @@ const LandingPage = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-bold text-slate-700">
+                <label
+                  htmlFor="contactMessage"
+                  className="mb-2 block text-sm font-bold text-slate-700"
+                >
                   आपका संदेश *
                 </label>
                 <textarea
+                  id="contactMessage"
                   name="message"
+                  value={contactForm.message}
+                  onChange={handleContactChange}
                   required
+                  minLength={10}
+                  maxLength={3000}
                   rows={5}
                   placeholder="अपना संदेश यहाँ लिखें..."
                   className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#c18a35] focus:bg-white focus:ring-2 focus:ring-[#c18a35]/10"
                 />
+                <p className="mt-1 text-right text-xs text-slate-400">
+                  {contactForm.message.length}/3000
+                </p>
               </div>
+
+              {contactStatus.message && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={`flex items-start gap-3 rounded-lg border p-4 text-sm leading-6 ${
+                    contactStatus.type === 'success'
+                      ? 'border-green-200 bg-green-50 text-green-700'
+                      : 'border-red-200 bg-red-50 text-red-700'
+                  }`}
+                >
+                  {contactStatus.type === 'success' ? (
+                    <CheckCircle2 size={20} className="mt-0.5 shrink-0" />
+                  ) : (
+                    <AlertCircle size={20} className="mt-0.5 shrink-0" />
+                  )}
+                  <p>{contactStatus.message}</p>
+                </div>
+              )}
 
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#d99027] px-6 py-4 text-sm font-bold text-white shadow-md transition hover:bg-[#bd7618] hover:shadow-lg"
+                disabled={contactLoading}
+                className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-lg bg-[#d99027] px-6 py-4 text-sm font-bold text-white shadow-md transition hover:bg-[#bd7618] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
               >
-                संदेश भेजें →
+                {contactLoading ? (
+                  <>
+                    <LoaderCircle size={18} className="animate-spin" />
+                    संदेश भेजा जा रहा है...
+                  </>
+                ) : (
+                  <>
+                    <Send size={17} />
+                    संदेश भेजें
+                  </>
+                )}
               </button>
 
               <p className="text-center text-xs leading-5 text-slate-400">

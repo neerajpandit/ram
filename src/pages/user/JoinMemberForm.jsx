@@ -512,6 +512,12 @@ const JoinMemberForm = () => {
                             placeholder="Enter your full name"
                             autoComplete="fullName"
                             className="custom-input"
+                            onChange={(event) => {
+                              const value = event.target.value
+                                .replace(/[^a-zA-Z\s]/g, '') // Sirf A-Z, a-z aur spaces allow karega
+                                .replace(/^\s+/, ''); // Shuruat mein extra space nahi aane dega
+                              setFieldValue('fullName', value);
+                            }}
                           />
                         </InputWrapper>
 
@@ -525,6 +531,7 @@ const JoinMemberForm = () => {
                             onChange={(event) => {
                               const value = event.target.value
                                 .replace(/\D/g, '')
+                                .replace(/^[0-5]+/, '')
                                 .slice(0, 10);
 
                               setFieldValue('phoneNumber', value);
@@ -552,6 +559,12 @@ const JoinMemberForm = () => {
                             type="text"
                             placeholder="Enter father or husband name"
                             className="custom-input"
+                            onChange={(event) => {
+                              const value = event.target.value
+                                .replace(/[^a-zA-Z\s]/g, '') // Sirf A-Z, a-z aur spaces allow karega
+                                .replace(/^\s+/, ''); // Shuruat mein extra space nahi aane dega
+                              setFieldValue('fatherOrHusbandName', value);
+                            }}
                           />
                         </InputWrapper>
 
@@ -753,6 +766,13 @@ const JoinMemberForm = () => {
                             type="text"
                             placeholder="Enter reference code"
                             className="custom-input"
+                            onChange={(event) => {
+                              const value = event.target.value.replace(
+                                /[^a-zA-Z0-9-]/g,
+                                ''
+                              ); // Sirf a-z, A-Z, 0-9 aur - allow karega
+                              setFieldValue('ref_code', value);
+                            }}
                           />
                         </InputWrapper>
 
@@ -767,6 +787,12 @@ const JoinMemberForm = () => {
                               rows={3}
                               placeholder="House number, street, area, landmark..."
                               className="custom-input min-h-[72px] resize-y"
+                              onChange={(event) => {
+                                const value = event.target.value
+                                  .replace(/[^a-zA-Z0-9\s,./#-]/g, '') // Standard address characters allow karega
+                                  .replace(/^\s+/, ''); // Shuruat mein space block karega
+                                setFieldValue('address', value);
+                              }}
                             />
                           </InputWrapper>
                         </div>

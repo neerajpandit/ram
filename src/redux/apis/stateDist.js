@@ -18,7 +18,10 @@ export const fetchStateList = (payload) => async (dispatch) => {
 export const fetchDistrictList = (payload) => async (dispatch) => {
   dispatch(startLoading());
   try {
-    const response = await apiClient.get(`/multi/get-dist`, payload);
+    // const response = await apiClient.get(`/multi/get-dist`, payload);
+    const response = await apiClient.get('/multi/get-dist', {
+      params: payload,
+    });
     dispatch(stopLoading());
     return response.data;
   } catch (error) {

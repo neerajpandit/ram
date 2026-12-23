@@ -13,14 +13,14 @@ const socialLinks = [
   {
     name: 'Facebook',
     icon: Facebook,
-    url: 'https://www.facebook.com/',
+    url: 'https://www.facebook.com/Rampartyofficial',
     color: 'hover:bg-[#1877F2]',
     shadow: 'hover:shadow-[#1877F2]/40',
   },
   {
     name: 'Instagram',
     icon: Instagram,
-    url: 'https://www.instagram.com/',
+    url: 'https://www.instagram.com/rashtriyaadhikarmorcha_ram/',
     color:
       'hover:bg-gradient-to-tr hover:from-[#FCAF45] hover:via-[#DD2A7B] hover:to-[#8134AF]',
     shadow: 'hover:shadow-pink-500/40',
@@ -28,24 +28,24 @@ const socialLinks = [
   {
     name: 'YouTube',
     icon: Youtube,
-    url: 'https://www.youtube.com/',
+    url: 'https://www.youtube.com/@RashtriyaAdhikarMorcha_ram',
     color: 'hover:bg-[#FF0000]',
     shadow: 'hover:shadow-red-500/40',
   },
   {
     name: 'Twitter / X',
     icon: Twitter,
-    url: 'https://x.com/',
+    url: 'https://x.com/alankar82',
     color: 'hover:bg-black',
     shadow: 'hover:shadow-gray-500/40',
   },
-  {
-    name: 'WhatsApp',
-    icon: MessageCircle,
-    url: 'https://wa.me/',
-    color: 'hover:bg-[#25D366]',
-    shadow: 'hover:shadow-green-500/40',
-  },
+  // {
+  //   name: 'WhatsApp',
+  //   icon: MessageCircle,
+  //   url: 'https://wa.me/+91',
+  //   color: 'hover:bg-[#25D366]',
+  //   shadow: 'hover:shadow-green-500/40',
+  // },
 ];
 
 export default function SocialMediaSidebar() {

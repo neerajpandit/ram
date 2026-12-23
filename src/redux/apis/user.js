@@ -100,3 +100,18 @@ export const updateUserByAdmin = (userId, payload) => async (dispatch) => {
     return handleApiError(error);
   }
 };
+
+// Add Contact Enquiry
+export const addGetInTouch = (formData) => async (dispatch) => {
+  dispatch(startLoading());
+
+  try {
+    const result = await apiClient.post('/get-touch', formData);
+
+    return result.data;
+  } catch (error) {
+    return handleApiError(error);
+  } finally {
+    dispatch(stopLoading());
+  }
+};

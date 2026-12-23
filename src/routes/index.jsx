@@ -23,6 +23,7 @@ import UnderDevelopment from '../pages/underDevelopment/UnderDevelopment';
 import DesignationMemberList from '../pages/superadmin/DesignationMemberList';
 import DesignationMemberDetails from '../pages/superadmin/DesignationMemberDetails';
 import SuperAdminDashboard from '../pages/superadmin/DashboardPage';
+import ApplyForPost from '../pages/user/ApplyForPost';
 
 // Lazy load components
 const PublicOutlet = lazy(() => import('./PublicOutlet'));
@@ -194,6 +195,10 @@ const RouterComponent = () => {
               {
                 path: '/user-dashboard',
                 element: <UserDashboardPage />,
+              },
+              {
+                path: '/apply-for-post',
+                element: <ApplyForPost />,
               },
             ],
           },

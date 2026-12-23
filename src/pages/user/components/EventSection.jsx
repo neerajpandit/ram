@@ -170,27 +170,27 @@ export default function EventSection({
     : filteredEvents;
 
   return (
-    <section className="relative overflow-hidden bg-slate-50 px-4 py-14 md:px-8 md:py-16">
+    <section className="relative overflow-hidden bg-slate-50 px-4 py-10 sm:py-14 md:px-8 md:py-16">
       {/* Subtle background decoration */}
       <div className="pointer-events-none absolute -left-24 top-20 h-64 w-64 rounded-full bg-[#79142f]/[0.035] blur-3xl" />
       <div className="pointer-events-none absolute -right-24 bottom-10 h-64 w-64 rounded-full bg-[#d99428]/[0.06] blur-3xl" />
 
-      <div className="relative mx-auto max-w-7xl">
+      <div className="relative mx-auto max-w-7xl max-sm:pr-12">
         {/* Heading */}
-        <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+        <div className="mb-7 flex flex-col justify-between gap-4 sm:mb-8 sm:gap-5 md:flex-row md:items-end">
           <div>
-            <p className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[2px] text-[#b77924]">
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[1.5px] text-[#b77924] sm:text-sm sm:tracking-[2px]">
               <span className="h-1 w-7 rounded-full bg-[#b77924]" />
               {subtitle}
             </p>
 
-            <h2 className="mt-2 text-3xl font-black text-slate-900 md:text-4xl">
+            <h2 className="mt-2 text-[30px] font-black leading-tight text-slate-900 sm:text-3xl md:text-4xl">
               {title}
             </h2>
 
             <div className="mt-3 h-1 w-20 rounded-full bg-gradient-to-r from-[#79142f] to-[#d99428]" />
 
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500">
+            <p className="mt-3 max-w-2xl text-[14px] leading-7 text-slate-500 sm:text-sm sm:leading-6">
               {description}
             </p>
           </div>
@@ -199,7 +199,7 @@ export default function EventSection({
             <button
               type="button"
               onClick={onViewAll}
-              className="group flex w-fit items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold text-[#79142f] transition-all duration-300 hover:bg-[#79142f] hover:text-white hover:shadow-lg hover:shadow-[#79142f]/20"
+              className="group flex w-fit items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-[#79142f] transition-all duration-300 hover:bg-[#79142f] hover:text-white hover:shadow-lg hover:shadow-[#79142f]/20"
             >
               View All Events
               <ArrowUpRight
@@ -255,7 +255,7 @@ export default function EventSection({
           </div>
         ) : displayedEvents.length > 0 ? (
           /* Event Cards */
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {displayedEvents.map((event, index) => {
               const status = getEventStatus(event);
 
@@ -275,7 +275,7 @@ export default function EventSection({
                 <article
                   key={event._id}
                   className="
-                    group relative overflow-hidden rounded-2xl
+                    group relative min-w-0 overflow-hidden rounded-2xl
                     border border-slate-200 bg-white
                     transition-all duration-500 ease-out
                     hover:-translate-y-2
@@ -318,19 +318,19 @@ export default function EventSection({
                   )}
 
                   {/* Card Content */}
-                  <div className="relative p-5">
+                  <div className="relative p-4 sm:p-5">
                     {/* Date and Status */}
-                    <div className="mb-4 flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-2 text-sm font-semibold text-[#79142f]">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
+                      <span className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-[#79142f] sm:text-sm">
                         <CalendarDays
                           size={17}
-                          className="transition-transform duration-300 group-hover:rotate-12"
+                          className="shrink-0 transition-transform duration-300 group-hover:rotate-12"
                         />
-                        {formatDate(event.eventDate)}
+                        <span>{formatDate(event.eventDate)}</span>
                       </span>
 
                       <span
-                        className={`rounded-full px-3 py-1 text-[10px] font-bold ${status.className}`}
+                        className={`shrink-0 rounded-full px-3 py-1 text-[9px] font-bold sm:text-[10px] ${status.className}`}
                       >
                         {status.label}
                       </span>
@@ -344,24 +344,26 @@ export default function EventSection({
                     )}
 
                     {/* Title */}
-                    <h3 className="mt-2 text-lg font-bold leading-7 text-slate-900 transition-colors duration-300 group-hover:text-[#79142f]">
+                    <h3 className="mt-2 break-words text-base font-bold leading-7 text-slate-900 transition-colors duration-300 group-hover:text-[#79142f] sm:text-lg">
                       {titleText}
                     </h3>
 
                     {/* Description */}
-                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500">
+                    <p className="mt-2 line-clamp-2 break-words text-[13px] leading-6 text-slate-500 sm:text-sm">
                       {descriptionText}
                     </p>
 
                     {/* Event Details */}
-                    <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">
+                    <div className="mt-4 space-y-3 border-t border-slate-100 pt-4 sm:mt-5">
                       {event.location?.venue && (
-                        <div className="flex items-center gap-2 text-xs text-slate-500">
+                        <div className="flex min-w-0 items-start gap-2 text-xs leading-5 text-slate-500">
                           <MapPin
                             size={15}
                             className="shrink-0 text-[#b77924] transition-transform duration-300 group-hover:scale-125"
                           />
-                          {event.location.venue}
+                          <span className="min-w-0 break-words">
+                            {event.location.venue}
+                          </span>
                         </div>
                       )}
 
@@ -383,7 +385,9 @@ export default function EventSection({
                             size={15}
                             className="shrink-0 text-[#b77924]"
                           />
-                          {locationText}
+                          <span className="min-w-0 break-words">
+                            {locationText}
+                          </span>
                         </div>
                       )}
                     </div>

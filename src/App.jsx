@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import router from './routes';
 import Loader from './components/Loader';
 import SocialMediaSidebar from './components/SocialMediaSidebar';
+import FloatingContact from './components/FloatingContact';
 import { Toaster } from 'react-hot-toast';
 import './fontawesome';
 
@@ -15,6 +16,7 @@ function App() {
       </Suspense>
 
       <SocialMediaSidebar />
+      <FloatingContact />
     </>
   );
 }
