@@ -774,7 +774,7 @@ const MemberDetailsPage = () => {
         : {};
 
     setAccountForm({
-      fullName: auth.fullName || member?.name || '',
+      fullName: auth.fullName || member?.fullName || '',
       username: auth.username || '',
       email: auth.email || member?.email || '',
       phoneNumber: auth.phoneNumber || member?.phoneNumber || '',
@@ -1264,7 +1264,6 @@ const MemberDetailsPage = () => {
                     value={accountForm.fullName}
                     onChange={handleAccountFormChange}
                     disabled={accountUpdating}
-                    required
                     className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100 disabled:bg-gray-50"
                     placeholder="Enter full name"
                   />
