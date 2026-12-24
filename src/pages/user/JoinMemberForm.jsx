@@ -573,9 +573,21 @@ const JoinMemberForm = () => {
                             name="password"
                             type="password"
                             autoComplete="new-password"
-                            placeholder="Create account password"
+                            placeholder="Create min 8 length password"
                             className="custom-input"
                           />
+                          <small
+                            style={{
+                              display: 'block',
+                              marginTop: '4px',
+                              color: '#666',
+                              fontSize: '12px',
+                            }}
+                          >
+                            Must be at least 8 characters with 1 letter, 1
+                            number, and 1 special character (@, #, $, !). / कम से
+                            कम 8 अक्षर, 1 संख्या और 1 विशेष चिह्न (@, #, $) आवश्यक है।
+                          </small>
                         </InputWrapper>
 
                         {/* PHOTO UPLOAD */}
