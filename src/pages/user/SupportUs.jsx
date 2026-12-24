@@ -65,11 +65,11 @@ export default function SupportUs() {
       //   amount: selectedAmount,
       // });
 
-      console.log({
-        name: name.trim(),
-        phone,
-        amount: selectedAmount,
-      });
+      // console.log({
+      //   name: name.trim(),
+      //   phone,
+      //   amount: selectedAmount,
+      // });
     } catch (error) {
       console.error('Donation error:', error);
       alert('Unable to initiate donation. Please try again.');

@@ -1198,7 +1198,7 @@ const JoinMemberForm = () => {
               </button>
 
               <div className="flex gap-3">
-                <button
+                {/* <button
                   type="button"
                   onClick={handleDownload}
                   disabled={downloading || !submittedMemberId}
@@ -1210,7 +1210,7 @@ const JoinMemberForm = () => {
                     <Download size={17} />
                   )}
                   DOWNLOAD
-                </button>
+                </button> */}
 
                 <button
                   type="button"
