@@ -1054,9 +1054,16 @@ const LandingPage = () => {
                   type="text"
                   name="fullName"
                   value={contactForm.fullName}
+                  onBeforeInput={(e) => {
+                    if (e.data && !/^[a-zA-Z ]+$/.test(e.data)) {
+                      e.preventDefault();
+                    }
+                  }}
                   onChange={handleContactChange}
                   required
                   maxLength={150}
+                  pattern="[A-Za-z ]+"
+                  title="Only letters and spaces are allowed"
                   autoComplete="name"
                   placeholder="अपना पूरा नाम लिखें"
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#c18a35] focus:bg-white focus:ring-2 focus:ring-[#c18a35]/10"
@@ -1098,7 +1105,17 @@ const LandingPage = () => {
                   type="email"
                   name="email"
                   value={contactForm.email}
+                  onBeforeInput={(e) => {
+                    // Notice '-' is at the very end so it is NOT treated as a range
+                    if (e.data && !/^[a-zA-Z0-9._%+@-]+$/.test(e.data)) {
+                      e.preventDefault();
+                    }
+                  }}
                   onChange={handleContactChange}
+                  required
+                  maxLength={254}
+                  pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                  title="Please enter a valid email address (e.g., name@example.com)"
                   autoComplete="email"
                   placeholder="आपका ईमेल पता"
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#c18a35] focus:bg-white focus:ring-2 focus:ring-[#c18a35]/10"
@@ -1142,6 +1159,12 @@ const LandingPage = () => {
                   id="contactMessage"
                   name="message"
                   value={contactForm.message}
+                  onBeforeInput={(e) => {
+                    // Block < and > to prevent HTML/script tags
+                    if (e.data && /[<>]/.test(e.data)) {
+                      e.preventDefault();
+                    }
+                  }}
                   onChange={handleContactChange}
                   required
                   minLength={10}
