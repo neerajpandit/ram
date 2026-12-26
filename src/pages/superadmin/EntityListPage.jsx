@@ -4,15 +4,18 @@ import { useSearchParams, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useTable, useSortBy } from 'react-table';
 
-import CONSTANTS from '../../constants.json';
+import { useConstants } from '../../i18n/useConstants';
 import Pagination from '../../components/Pagination';
 import Search from '../../components/Search';
 import Underline from '../../components/Underline';
 import { fetchEntityList } from '../../redux/apis/properties';
 import { fetchObjects } from '../../redux/apis/object';
 import AddEntityModal from './components/AddEntityModel';
+import { useTranslation } from '../../i18n/useTranslation';
 
 const EntityListPage = () => {
+  const { t } = useTranslation();
+  const CONSTANTS = useConstants();
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -174,7 +177,8 @@ const EntityListPage = () => {
       {
         Header: 'Status',
         accessor: 'is_active',
-        Cell: ({ value }) => (value ? 'Active' : 'Deactive'),
+        Cell: ({ value }) =>
+          value ? t('admin.common.active') : t('admin.common.deactive'),
       },
       {
         Header: '',

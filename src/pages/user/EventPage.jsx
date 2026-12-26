@@ -6,8 +6,10 @@ import Footer from './components/Footer';
 import EventSection from './components/EventSection';
 
 import { fetchPublicEventList } from '../../redux/apis/event';
+import { useTranslation } from '../../i18n/useTranslation';
 
 export default function EventPage() {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const [events, setEvents] = useState([]);
@@ -38,7 +40,7 @@ export default function EventPage() {
           setEvents(Array.isArray(data) ? data : data?.events || []);
         } else {
           setEvents([]);
-          setError(response?.message || 'Unable to load events.');
+          setError(response?.message || t('events.loadError'));
         }
       } catch (err) {
         if (!isMounted) return;
@@ -49,7 +51,7 @@ export default function EventPage() {
         setError(
           err?.response?.data?.message ||
             err?.message ||
-            'Unable to load events. Please try again.'
+            t('events.loadErrorRetry')
         );
       } finally {
         if (isMounted) {
@@ -82,16 +84,15 @@ export default function EventPage() {
             </span>
 
             <h1 className="mt-5 text-4xl font-black md:text-6xl">
-              Events & Programs
+              {t('events.title')}
             </h1>
 
             <h2 className="mt-4 text-xl font-bold text-[#efbd62] md:text-2xl">
-              कार्यक्रम एवं गतिविधियां
+              {t('events.subtitleHi')}
             </h2>
 
             <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-white/80 md:text-base">
-              Explore our upcoming programs, public meetings, conferences and
-              previous events organized by Rashtriya Adhikar Morcha.
+              {t('events.description')}
             </p>
           </div>
         </section>
@@ -101,9 +102,9 @@ export default function EventPage() {
           events={events}
           loading={loading}
           error={error}
-          title="Explore All Events"
-          subtitle="Our Events"
-          description="Stay connected with our upcoming programs and explore our previous activities."
+          title={t('eventPage.listTitle')}
+          subtitle={t('eventPage.listSubtitle')}
+          description={t('eventPage.listDescription')}
           showFilters={true}
           limit={null}
         />

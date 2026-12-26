@@ -18,6 +18,11 @@ import {
 import { fetchPositionAssignmentList } from '../../redux/apis/positionAssignment';
 
 import { fetchStateList, fetchDistrictList } from '../../redux/apis/stateDist';
+import { useTranslation } from '../../i18n/useTranslation';
+import {
+  getDesignationLabel,
+  getEntityDisplayName,
+} from '../../utils/entityDisplay';
 
 const LEVELS = [
   { value: 'NATIONAL', label: 'National' },
@@ -34,12 +39,7 @@ const STATUSES = ['ACTIVE', 'COMPLETED', 'REMOVED', 'REPLACED', 'CANCELLED'];
 const inputClass =
   'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-primary focus:ring-2 focus:ring-orange-100';
 
-const getName = (value) => {
-  if (!value) return '-';
-  if (typeof value === 'string') return value;
-
-  return value.name || value.nameEn || value.nameHi || value.fullName || '-';
-};
+const getName = (value, options) => getEntityDisplayName(value, options);
 
 const formatDate = (date) => {
   if (!date) return '-';
@@ -88,6 +88,8 @@ const extractList = (response) => {
 };
 
 const DesignationMemberList = () => {
+  const { t, language } = useTranslation();
+  const preferHindi = language === 'hi';
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -439,7 +441,9 @@ const DesignationMemberList = () => {
             className={inputClass}
           >
             <option value="">
-              {statesLoading ? 'Loading states...' : 'All states'}
+              {statesLoading
+                ? t('admin.common.loadingStates')
+                : t('admin.memberList.allStates')}
             </option>
 
             {states.map((state) => (
@@ -460,7 +464,7 @@ const DesignationMemberList = () => {
               {!filters.state
                 ? 'Select state first'
                 : districtsLoading
-                  ? 'Loading districts...'
+                  ? t('admin.common.loadingDistricts')
                   : 'All districts'}
             </option>
 
@@ -516,18 +520,12 @@ const DesignationMemberList = () => {
             </thead>
 
             <tbody className="divide-y divide-gray-100">
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center text-gray-500">
-                    Loading designation records...
-                  </td>
-                </tr>
-              ) : records.length > 0 ? (
+              {records.length > 0 ? (
                 records.map((record) => (
                   <tr key={record._id} className="transition hover:bg-gray-50">
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-800">
-                        {getName(record.member)}
+                        {record.member?.fullName || getName(record.member)}
                       </p>
 
                       <p className="mt-1 text-xs text-gray-500">
@@ -541,7 +539,9 @@ const DesignationMemberList = () => {
 
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-800">
-                        {getName(record.designation)}
+                        {getDesignationLabel(record.designation, {
+                          preferHindi,
+                        })}
                       </p>
 
                       <p className="mt-1 text-xs text-gray-500">
@@ -593,7 +593,7 @@ const DesignationMemberList = () => {
                     </td>
                   </tr>
                 ))
-              ) : (
+              ) : !loading ? (
                 <tr>
                   <td colSpan={8} className="py-14 text-center">
                     <div className="flex flex-col items-center">
@@ -619,7 +619,7 @@ const DesignationMemberList = () => {
                     </div>
                   </td>
                 </tr>
-              )}
+              ) : null}
             </tbody>
           </table>
         </div>

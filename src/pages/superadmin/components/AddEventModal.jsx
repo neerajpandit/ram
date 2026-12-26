@@ -475,6 +475,7 @@
 
 import { useEffect, useState } from 'react';
 import { X, CalendarDays } from 'lucide-react';
+import { useTranslation } from '../../../i18n/useTranslation';
 
 const initialForm = {
   title: {
@@ -1023,7 +1024,7 @@ const AddEventModal = ({ isOpen, onClose, onSubmit, event = null }) => {
               {submitting
                 ? isEditMode
                   ? 'Updating...'
-                  : 'Saving...'
+                  : t('common.saving')
                 : isEditMode
                   ? 'Update Event'
                   : 'Create Event'}

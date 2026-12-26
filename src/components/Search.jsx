@@ -1,7 +1,10 @@
 import React from 'react';
 import { Formik, Form, Field } from 'formik';
+import { useTranslation } from '../i18n/useTranslation';
 
 const Search = ({ searchInput, onSearch, placeHolder }) => {
+  const { t } = useTranslation();
+
   return (
     <Formik
       initialValues={{ search: searchInput }}
@@ -9,7 +12,7 @@ const Search = ({ searchInput, onSearch, placeHolder }) => {
       validate={(values) => {
         const errors = {};
         if (!values.search) {
-          errors.search = 'Required';
+          errors.search = t('common.required');
         }
         return errors;
       }}
@@ -23,7 +26,7 @@ const Search = ({ searchInput, onSearch, placeHolder }) => {
           <Field
             type="text"
             name="search"
-            placeholder={`${placeHolder}`}
+            placeholder={placeHolder || t('search.placeholder')}
             className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-secondary"
             onInput={(e) => {
               e.target.value = e.target.value.replace(/\s+/g, ' ');
@@ -38,7 +41,7 @@ const Search = ({ searchInput, onSearch, placeHolder }) => {
                 : 'bg-blue-500 hover:bg-blue-600'
             }`}
           >
-            {isSubmitting ? 'Searching...' : 'Search'}
+            {isSubmitting ? t('common.searching') : t('common.search')}
           </button>
         </Form>
       )}

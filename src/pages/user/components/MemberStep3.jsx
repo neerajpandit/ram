@@ -1,15 +1,14 @@
 import { useFormikContext } from 'formik';
 import { ArrowLeft, CheckCircle2, LoaderCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
-
-const DECLARATION_1 =
-  'I have true faith and allegiance to the Constitution of India and being influenced by the objectives of Rashtriya Adhikar Morcha (R.A.M.) and having faith in its constitution, I wish to become a member of the organization. I am above 18 years of age.';
-
-const DECLARATION_2 =
-  'I will deposit the annual membership fee of the organization as per ₹10/- (Rupees Ten only) for three membership years for the period from March 2026 to February 2029.';
+import { useTranslation } from '../../../i18n/useTranslation';
 
 const MemberStep3 = ({ prevStep, isSubmitting }) => {
+  const { t } = useTranslation();
   const { values, setFieldValue, setFieldTouched } = useFormikContext();
+
+  const declaration1 = t('join.declaration1');
+  const declaration2 = t('join.declaration2');
 
   const accepted1 = Boolean(values.acceptedDeclaration1);
   const accepted2 = Boolean(values.acceptedDeclaration2);
@@ -21,7 +20,7 @@ const MemberStep3 = ({ prevStep, isSubmitting }) => {
     setFieldValue('acceptedDeclaration2', second);
 
     const declarationText =
-      first && second ? `${DECLARATION_1}\n\n${DECLARATION_2}` : '';
+      first && second ? `${declaration1}\n\n${declaration2}` : '';
 
     setFieldValue('declarence', declarationText);
     setFieldTouched('declarence', true, false);
@@ -30,13 +29,12 @@ const MemberStep3 = ({ prevStep, isSubmitting }) => {
   const handleSubmitClick = (event) => {
     if (!bothAccepted) {
       event.preventDefault();
-      toast.error('Please accept both declarations.');
+      toast.error(t('join.acceptBoth'));
     }
   };
 
   return (
     <div className="animate-in fade-in slide-in-from-right duration-300">
-      {/* Heading */}
       <div className="mb-7">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50">
@@ -45,11 +43,11 @@ const MemberStep3 = ({ prevStep, isSubmitting }) => {
 
           <div>
             <h3 className="text-xl font-bold text-[#631919]">
-              Member Declaration
+              {t('memberStep3.title')}
             </h3>
 
             <p className="text-xs text-gray-500">
-              Please read and accept both declarations.
+              {t('memberStep3.description')}
             </p>
           </div>
         </div>
@@ -60,7 +58,6 @@ const MemberStep3 = ({ prevStep, isSubmitting }) => {
       </div>
 
       <div className="space-y-5">
-        {/* Declaration 1 */}
         <label
           className={`flex cursor-pointer gap-3 rounded-2xl border p-4 transition ${
             accepted1
@@ -79,11 +76,10 @@ const MemberStep3 = ({ prevStep, isSubmitting }) => {
           />
 
           <span className="text-sm leading-7 text-gray-700">
-            {DECLARATION_1}
+            {declaration1}
           </span>
         </label>
 
-        {/* Declaration 2 */}
         <label
           className={`flex cursor-pointer gap-3 rounded-2xl border p-4 transition ${
             accepted2
@@ -102,15 +98,14 @@ const MemberStep3 = ({ prevStep, isSubmitting }) => {
           />
 
           <span className="text-sm leading-7 text-gray-700">
-            {DECLARATION_2}
+            {declaration2}
           </span>
         </label>
       </div>
 
-      {/* Status */}
       <div className="mt-5 rounded-xl bg-gray-50 p-4">
         <p className="text-sm font-semibold text-gray-700">
-          Declaration status
+          {t('memberStep3.declarationStatus')}
         </p>
 
         <p
@@ -119,12 +114,11 @@ const MemberStep3 = ({ prevStep, isSubmitting }) => {
           }`}
         >
           {bothAccepted
-            ? 'Both declarations accepted.'
-            : 'Please accept both declarations.'}
+            ? t('memberStep3.bothAccepted')
+            : t('memberStep3.acceptBothPrompt')}
         </p>
       </div>
 
-      {/* Navigation */}
       <div className="mt-8 flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row">
         <button
           type="button"
@@ -133,7 +127,7 @@ const MemberStep3 = ({ prevStep, isSubmitting }) => {
           className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 px-5 py-4 text-sm font-bold text-gray-600 hover:bg-gray-50 disabled:opacity-50"
         >
           <ArrowLeft size={18} />
-          Back
+          {t('memberStep2.back')}
         </button>
 
         <button
@@ -149,10 +143,10 @@ const MemberStep3 = ({ prevStep, isSubmitting }) => {
           {isSubmitting ? (
             <>
               <LoaderCircle size={18} className="animate-spin" />
-              Submitting...
+              {t('memberStep3.submitting')}
             </>
           ) : (
-            'Submit Membership Application'
+            t('memberStep3.submitMembership')
           )}
         </button>
       </div>

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   UserRound,
   MapPin,
@@ -22,9 +23,11 @@ import {
 
 import { useDispatch } from 'react-redux';
 import { fetchDashboard } from '../../redux/apis/dashboard';
+import { useTranslation } from '../../i18n/useTranslation';
+import apiClient from '../../utils/axois';
 
 // Safely read populated MongoDB objects.
-const getDisplayValue = (value, fallback = 'Not available') => {
+const getDisplayValue = (value, fallback) => {
   if (value === null || value === undefined || value === '') {
     return fallback;
   }
@@ -49,13 +52,13 @@ const getInitials = (name = '') =>
     .map((word) => word[0]?.toUpperCase())
     .join('') || 'U';
 
-const formatDate = (date) => {
-  if (!date) return 'Not available';
+const formatDate = (date, na) => {
+  if (!date) return na;
 
   const parsedDate = new Date(date);
 
   if (Number.isNaN(parsedDate.getTime())) {
-    return 'Not available';
+    return na;
   }
 
   return parsedDate.toLocaleDateString('en-IN', {
@@ -73,17 +76,83 @@ const getPhoneLink = (phone) => {
   return digits.length === 10 ? `91${digits}` : digits;
 };
 
-const getAvatarUrl = (avatar) => {
-  if (!avatar) return '';
+const useAuthenticatedAvatar = (filename, cacheVersion) => {
+  const [url, setUrl] = useState('');
 
-  // Use the avatar directly if the API returns a complete URL.
-  if (/^https?:\/\//i.test(avatar)) return avatar;
+  useEffect(() => {
+    let objectUrl = null;
+    let cancelled = false;
 
-  // A filename alone is not enough to determine the upload URL.
-  return '';
+    const load = async () => {
+      setUrl('');
+
+      if (!filename) {
+        return;
+      }
+
+      if (/^https?:\/\//i.test(filename)) {
+        setUrl(filename);
+        return;
+      }
+
+      try {
+        const baseUrl = import.meta.env.VITE_BASE_URL?.replace(/\/+$/, '');
+
+        if (!baseUrl) {
+          return;
+        }
+
+        const cacheKey = encodeURIComponent(
+          cacheVersion || filename || Date.now()
+        );
+        const imageUrl = `${baseUrl}/files/${encodeURIComponent(filename)}?v=${cacheKey}`;
+        const response = await apiClient.get(imageUrl, {
+          responseType: 'blob',
+        });
+
+        if (cancelled) {
+          return;
+        }
+
+        objectUrl = URL.createObjectURL(response.data);
+        setUrl(objectUrl);
+      } catch {
+        if (!cancelled) {
+          setUrl('');
+        }
+      }
+    };
+
+    load();
+
+    return () => {
+      cancelled = true;
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [filename, cacheVersion]);
+
+  return url;
+};
+
+const formatMembershipStatusLabel = (status, t, fallback) => {
+  if (!status) {
+    return fallback;
+  }
+
+  const normalized = String(status).toUpperCase();
+
+  if (normalized === 'APPROVED') return t('status.approved');
+  if (normalized === 'PENDING') return t('status.membershipPending');
+  if (normalized === 'REJECTED') return t('status.membershipRejected');
+
+  return status;
 };
 
 const ProfileAvatar = ({ name, image, size = 'large' }) => {
+  const { t } = useTranslation();
   const [imageError, setImageError] = useState(false);
 
   const dimensions =
@@ -100,7 +169,7 @@ const ProfileAvatar = ({ name, image, size = 'large' }) => {
       {image && !imageError ? (
         <img
           src={image}
-          alt={name || 'Profile'}
+          alt={name || t('userDashboard.profileAlt')}
           className="h-full w-full object-cover"
           onError={() => setImageError(true)}
         />
@@ -111,24 +180,35 @@ const ProfileAvatar = ({ name, image, size = 'large' }) => {
   );
 };
 
-const DetailItem = ({ icon: Icon, label, value }) => (
-  <div className="flex min-w-0 items-start gap-3 rounded-xl border border-gray-100 bg-white p-4">
-    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff1f1] text-[#951c36]">
-      <Icon size={18} />
-    </div>
+const DetailItem = ({ icon: Icon, label, value, fallback }) => {
+  const { t } = useTranslation();
+  const resolvedFallback = fallback ?? t('userDashboard.notAvailable');
 
-    <div className="min-w-0">
-      <p className="text-xs font-medium text-gray-500">{label}</p>
-      <p className="mt-1 break-words text-sm font-semibold text-gray-800">
-        {getDisplayValue(value)}
-      </p>
+  return (
+    <div className="flex min-w-0 items-start gap-3 rounded-xl border border-gray-100 bg-white p-4">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff1f1] text-[#951c36]">
+        <Icon size={18} />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-medium text-gray-500">{label}</p>
+        <p className="mt-1 break-words text-sm font-semibold text-gray-800">
+          {getDisplayValue(value, resolvedFallback)}
+        </p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
+  const { t } = useTranslation();
+  const na = t('userDashboard.notAvailable');
   const hasLeader = Boolean(leader?.name);
   const phone = getPhoneLink(leader?.phoneNumber);
+  const leaderAvatarUrl = useAuthenticatedAvatar(
+    leader?.avatar,
+    leader?._id || leader?.avatar
+  );
 
   return (
     <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
@@ -151,7 +231,7 @@ const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
             <div className="flex items-center gap-3">
               <ProfileAvatar
                 name={leader.name}
-                image={getAvatarUrl(leader.avatar)}
+                image={leaderAvatarUrl}
                 size="medium"
               />
 
@@ -166,7 +246,7 @@ const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
 
                 <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-[10px] font-semibold text-green-700">
                   <CheckCircle2 size={12} />
-                  {getDisplayValue(leader.status, 'Active')}
+                  {getDisplayValue(leader.status, t('status.membershipActive'))}
                 </span>
               </div>
             </div>
@@ -191,10 +271,12 @@ const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
                     className="mt-0.5 shrink-0 text-gray-400"
                   />
                   <span>
-                    <span className="font-medium">Appointment:</span>{' '}
-                    {formatDate(leader.appointment.startDate)}
+                    <span className="font-medium">
+                      {t('userDashboard.appointment')}
+                    </span>{' '}
+                    {formatDate(leader.appointment.startDate, na)}
                     {leader.appointment.endDate
-                      ? ` – ${formatDate(leader.appointment.endDate)}`
+                      ? ` – ${formatDate(leader.appointment.endDate, na)}`
                       : ''}
                   </span>
                 </div>
@@ -202,7 +284,8 @@ const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
 
               {leader.appointment?.appointmentOrderNumber && (
                 <p className="text-xs text-gray-500">
-                  Order No: {leader.appointment.appointmentOrderNumber}
+                  {t('userDashboard.orderNo')}{' '}
+                  {leader.appointment.appointmentOrderNumber}
                 </p>
               )}
 
@@ -213,7 +296,7 @@ const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-sm font-semibold text-[#951c36] hover:underline"
                 >
-                  View Appointment Order
+                  {t('userDashboard.viewAppointmentOrder')}
                   <ArrowUpRight size={14} />
                 </a>
               )}
@@ -227,7 +310,7 @@ const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
                     className="flex items-center justify-center gap-2 rounded-xl bg-[#951c36] px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-[#761329]"
                   >
                     <Phone size={15} />
-                    Call
+                    {t('userDashboard.call')}
                   </a>
 
                   <a
@@ -237,12 +320,12 @@ const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
                     className="flex items-center justify-center gap-2 rounded-xl bg-green-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700"
                   >
                     <MessageCircle size={15} />
-                    WhatsApp
+                    {t('userDashboard.whatsapp')}
                   </a>
                 </>
               ) : (
                 <p className="col-span-2 rounded-xl bg-gray-50 px-3 py-3 text-center text-xs text-gray-500">
-                  Contact information unavailable
+                  {t('userDashboard.contactUnavailable')}
                 </p>
               )}
             </div>
@@ -251,10 +334,10 @@ const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
           <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-8 text-center">
             <UserRound className="mx-auto mb-2 text-gray-400" size={30} />
             <p className="text-sm font-semibold text-gray-700">
-              Position Not Yet Assigned
+              {t('userDashboard.positionNotAssigned')}
             </p>
             <p className="mt-1 text-xs text-gray-500">
-              Please contact your district office.
+              {t('userDashboard.contactDistrict')}
             </p>
           </div>
         )}
@@ -264,49 +347,68 @@ const LeadershipCard = ({ title, subtitle, icon: Icon, leader, accent }) => {
 };
 
 const UserDashboardPage = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
+  const notAvailable = t('userDashboard.notAvailable');
 
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadDashboard = async () => {
-    setLoading(true);
-    setError('');
-
-    try {
-      const response = await dispatch(fetchDashboard());
-
-      if (!response?.success) {
-        throw new Error(response?.message || 'Unable to fetch dashboard data.');
+  const loadDashboard = useCallback(
+    async ({ background = false } = {}) => {
+      if (!background) {
+        setLoading(true);
+        setError('');
       }
 
-      setDashboardData(response.data);
-    } catch (err) {
-      setError(err.message || 'Something went wrong.');
-    } finally {
-      setLoading(false);
-    }
-  };
+      try {
+        const response = await dispatch(fetchDashboard({ background }));
+
+        if (!response?.success) {
+          throw new Error(response?.message || t('userDashboard.fetchError'));
+        }
+
+        setDashboardData(response.data);
+      } catch (err) {
+        if (!background) {
+          setError(err.message || t('userDashboard.genericError'));
+        }
+      } finally {
+        if (!background) {
+          setLoading(false);
+        }
+      }
+    },
+    [dispatch, t]
+  );
 
   useEffect(() => {
     loadDashboard();
-  }, []);
+  }, [loadDashboard]);
 
+  useEffect(() => {
+    const handleRefresh = () => {
+      if (document.visibilityState === 'visible') {
+        loadDashboard({ background: true });
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleRefresh);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleRefresh);
+    };
+  }, [loadDashboard]);
+
+  const memberAvatarUrl = useAuthenticatedAvatar(
+    dashboardData?.member?.avatar,
+    dashboardData?.member?.updatedAt || dashboardData?.member?.avatar
+  );
+
+  // Initial fetch: global Loader (HomePage / Redux) handles UI; avoid duplicate spinners.
   if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-[#f8f8fa]">
-        <div className="text-center">
-          <RefreshCw
-            className="mx-auto animate-spin text-[#951c36]"
-            size={34}
-          />
-          <p className="mt-3 text-sm font-medium text-gray-600">
-            Loading your dashboard...
-          </p>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   if (error || !dashboardData?.member) {
@@ -315,17 +417,17 @@ const UserDashboardPage = () => {
         <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-8 text-center shadow-sm">
           <ShieldCheck className="mx-auto text-[#951c36]" size={38} />
           <h2 className="mt-4 text-lg font-bold text-gray-900">
-            Unable to Load Dashboard
+            {t('userDashboard.loadFailed')}
           </h2>
           <p className="mt-2 text-sm text-gray-500">
-            {error || 'Member information is not available.'}
+            {error || t('userDashboard.memberUnavailable')}
           </p>
           <button
             onClick={loadDashboard}
             className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#951c36] px-5 py-3 text-sm font-semibold text-white hover:bg-[#761329]"
           >
             <RefreshCw size={15} />
-            Try Again
+            {t('userDashboard.tryAgain')}
           </button>
         </div>
       </div>
@@ -334,30 +436,31 @@ const UserDashboardPage = () => {
 
   const { member, leadership = {} } = dashboardData;
 
-  const district = getDisplayValue(member.district);
-  const state = getDisplayValue(member.state);
-  const prakoshth = getDisplayValue(member.prakoshth);
-  const approved = member.status === 'approved';
-
-  const memberAvatar = getAvatarUrl(member.avatar);
+  const displayName =
+    member.fullName || member.name || t('userDashboard.memberFallback');
+  const district = getDisplayValue(member.district, notAvailable);
+  const state = getDisplayValue(member.state, notAvailable);
+  const prakoshth = getDisplayValue(member.prakoshth, notAvailable);
+  const membershipStatus = member.membershipStatus || member.status;
+  const approved = String(membershipStatus || '').toUpperCase() === 'APPROVED';
 
   return (
-    <div className="min-h-screen bg-[#f8f8fa]">
+    <div className="min-h-screen overflow-x-hidden bg-[#f8f8fa]">
       <div className="mx-auto max-w-7xl space-y-7 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         {/* Welcome Header */}
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#75152e] via-[#951c36] to-[#b83d36] p-6 text-white shadow-lg sm:p-8">
           <div className="absolute -right-12 -top-16 h-64 w-64 rounded-full border-[35px] border-white/5" />
           <div className="absolute -bottom-24 right-36 h-64 w-64 rounded-full border-[35px] border-white/5" />
 
-          <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
-            <div>
+          <div className="relative z-10 flex min-w-0 flex-col justify-between gap-6 md:flex-row md:items-center">
+            <div className="min-w-0">
               <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-medium">
                 <ShieldCheck size={14} />
-                Member Dashboard
+                {t('userDashboard.badge')}
               </div>
 
-              <h1 className="text-2xl font-bold sm:text-3xl">
-                Welcome, {member.name || 'Member'}!
+              <h1 className="break-words text-2xl font-bold sm:text-3xl">
+                {t('userDashboard.welcome', { name: displayName })}
               </h1>
 
               <p className="mt-2 max-w-xl text-sm leading-6 text-white/80">
@@ -371,22 +474,24 @@ const UserDashboardPage = () => {
                   {district}, {state}
                 </span>
 
-                <span className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-xs">
-                  <CreditCard size={14} />
-                  {getDisplayValue(member.applicationNo)}
+                <span className="inline-flex max-w-full items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-xs">
+                  <CreditCard size={14} className="shrink-0" />
+                  <span className="truncate">
+                    {getDisplayValue(member.applicationNo, notAvailable)}
+                  </span>
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+            <div className="flex w-full min-w-0 items-center gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm sm:w-auto">
               <ProfileAvatar
-                name={member.name}
-                image={memberAvatar}
+                name={displayName}
+                image={memberAvatarUrl}
                 size="large"
               />
 
-              <div>
-                <p className="font-bold">{member.name}</p>
+              <div className="min-w-0">
+                <p className="break-words font-bold">{displayName}</p>
                 <p className="mt-1 text-xs text-white/70">{prakoshth}</p>
 
                 <span
@@ -397,7 +502,9 @@ const UserDashboardPage = () => {
                   }`}
                 >
                   <BadgeCheck size={12} />
-                  {approved ? 'Verified Member' : 'Pending Verification'}
+                  {approved
+                    ? t('status.approved')
+                    : t('status.membershipPending')}
                 </span>
               </div>
             </div>
@@ -407,10 +514,12 @@ const UserDashboardPage = () => {
         {/* Personal Profile */}
         <section>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <UserRound className="text-[#951c36]" size={22} />
-                <h2 className="text-xl font-bold text-gray-900">My Profile</h2>
+                <h2 className="text-xl font-bold text-gray-900">
+                  {t('userDashboard.personalProfile')}
+                </h2>
               </div>
 
               <p className="mt-1 text-sm text-gray-500">
@@ -418,26 +527,30 @@ const UserDashboardPage = () => {
               </p>
             </div>
 
-            <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
-              Personal Information
-            </span>
+            <Link
+              to="/my-profile"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#951c36] bg-white px-3 py-1.5 text-xs font-semibold text-[#951c36] transition hover:bg-[#fff1f1]"
+            >
+              {t('userDashboard.myProfile')}
+              <ArrowUpRight size={14} />
+            </Link>
           </div>
 
           <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
             <div className="mb-6 flex flex-col gap-4 border-b border-gray-100 pb-6 sm:flex-row sm:items-center">
               <ProfileAvatar
-                name={member.name}
-                image={memberAvatar}
+                name={displayName}
+                image={memberAvatarUrl}
                 size="large"
               />
 
               <div className="min-w-0 flex-1">
-                <h3 className="text-xl font-bold text-gray-900">
-                  {member.name}
+                <h3 className="break-words text-xl font-bold text-gray-900">
+                  {displayName}
                 </h3>
 
                 <p className="mt-1 text-sm text-gray-500">
-                  {getDisplayValue(member.applicationNo)}
+                  {getDisplayValue(member.applicationNo, notAvailable)}
                 </p>
 
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -476,14 +589,10 @@ const UserDashboardPage = () => {
               <DetailItem
                 icon={MapPin}
                 label="District"
-                value={member.district?.nameEn}
+                value={member.district}
               />
 
-              <DetailItem
-                icon={Building2}
-                label="State"
-                value={member.state?.nameEn}
-              />
+              <DetailItem icon={Building2} label="State" value={member.state} />
 
               <DetailItem
                 icon={CreditCard}
@@ -494,13 +603,13 @@ const UserDashboardPage = () => {
               <DetailItem
                 icon={HeartHandshake}
                 label="Prakoshth"
-                value={member.prakoshth?.nameEn}
+                value={member.prakoshth}
               />
 
               <DetailItem
                 icon={CalendarDays}
                 label="Joined Date"
-                value={formatDate(member.joinedDate)}
+                value={formatDate(member.joinedDate, notAvailable)}
               />
 
               <DetailItem
@@ -511,15 +620,27 @@ const UserDashboardPage = () => {
 
               <DetailItem
                 icon={ShieldCheck}
-                label="Membership Status"
-                value={member.status}
+                label={t('userDashboard.membershipStatus')}
+                value={formatMembershipStatusLabel(
+                  membershipStatus,
+                  t,
+                  notAvailable
+                )}
               />
 
               <DetailItem
                 icon={Clock}
                 label="Registration Date"
-                value={formatDate(member.formDate)}
+                value={formatDate(member.formDate, notAvailable)}
               />
+
+              {member.approvedAt ? (
+                <DetailItem
+                  icon={BadgeCheck}
+                  label="Approval Date"
+                  value={formatDate(member.approvedAt, notAvailable)}
+                />
+              ) : null}
             </div>
 
             <div className="mt-3 rounded-xl border border-gray-100 bg-gray-50 p-4">
@@ -528,8 +649,8 @@ const UserDashboardPage = () => {
                 Registered Address
               </div>
 
-              <p className="text-sm leading-6 text-gray-600">
-                {getDisplayValue(member.address)}
+              <p className="break-words text-sm leading-6 text-gray-600">
+                {getDisplayValue(member.address, notAvailable)}
               </p>
 
               {member.location && (

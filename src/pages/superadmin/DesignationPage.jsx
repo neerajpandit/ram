@@ -22,6 +22,7 @@ import {
 
 import AddDesignationModal from './components/AddDesignationModal';
 import EditDesignationModal from './components/EditDesignationModal';
+import { useTranslation } from '../../i18n/useTranslation';
 
 const LEVELS = [
   { value: 'NATIONAL', label: 'National' },
@@ -37,6 +38,7 @@ const getResponseData = (response) =>
   response?.data?.data ?? response?.data ?? {};
 
 const DesignationListPage = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -350,7 +352,7 @@ const DesignationListPage = () => {
         return false;
       }
 
-      toast.success('Designation created successfully');
+      toast.success(t('toast.designationCreated'));
       setShowAddModal(false);
 
       setPagination((prev) => ({
@@ -378,7 +380,7 @@ const DesignationListPage = () => {
         return false;
       }
 
-      toast.success('Designation updated successfully');
+      toast.success(t('toast.designationUpdated'));
 
       setShowEditModal(false);
       setSelectedDesignation(null);
@@ -411,7 +413,7 @@ const DesignationListPage = () => {
         isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
       }`}
     >
-      {isActive ? 'Active' : 'Inactive'}
+      {isActive ? t('admin.common.active') : t('admin.common.inactive')}
     </span>
   );
 
@@ -584,15 +586,24 @@ const DesignationListPage = () => {
               </th>
 
               <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-700">
-                <SortableHeader label="Designation" column="name" />
+                <SortableHeader
+                  label={t('admin.designation.columns.name')}
+                  column="name"
+                />
               </th>
 
               <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-700">
-                <SortableHeader label="Code" column="code" />
+                <SortableHeader
+                  label={t('admin.designation.columns.code')}
+                  column="code"
+                />
               </th>
 
               <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-700">
-                <SortableHeader label="Level" column="level" />
+                <SortableHeader
+                  label={t('admin.designation.columns.level')}
+                  column="level"
+                />
               </th>
 
               <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-700">
@@ -614,24 +625,17 @@ const DesignationListPage = () => {
           </thead>
 
           <tbody className="divide-y divide-gray-200">
-            {loading ? (
-              <tr>
-                <td
-                  colSpan={8}
-                  className="py-10 text-center text-sm text-gray-500"
-                >
-                  Loading designations...
-                </td>
-              </tr>
-            ) : designations.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={8}
-                  className="py-10 text-center text-sm font-medium text-gray-500"
-                >
-                  No designations found.
-                </td>
-              </tr>
+            {designations.length === 0 ? (
+              !loading ? (
+                <tr>
+                  <td
+                    colSpan={8}
+                    className="py-10 text-center text-sm font-medium text-gray-500"
+                  >
+                    No designations found.
+                  </td>
+                </tr>
+              ) : null
             ) : (
               designations.map((designation, index) => (
                 <tr

@@ -14,6 +14,7 @@ import {
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import { useTranslation } from '../../i18n/useTranslation';
 
 const AMOUNTS = [100, 500, 1000, 2000, 5000, 10000];
 
@@ -108,7 +109,7 @@ export default function SupportUs() {
             </p>
 
             <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
-              Support Us
+              {t('supportUs.title')}
             </h1>
 
             <h2 className="mt-3 text-lg font-semibold text-[#79142f] sm:text-xl">
@@ -135,7 +136,7 @@ export default function SupportUs() {
 
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">
-                    Donate Online
+                    {t('supportUs.donateOnline')}
                   </h3>
                   <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
                     Secure payment via Razorpay
@@ -159,7 +160,7 @@ export default function SupportUs() {
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Enter your full name"
+                      placeholder={t('supportUs.placeholders.fullName')}
                       autoComplete="name"
                       maxLength={150}
                       required
@@ -185,7 +186,7 @@ export default function SupportUs() {
                       onChange={(e) =>
                         setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))
                       }
-                      placeholder="Enter 10-digit mobile number"
+                      placeholder={t('supportUs.placeholders.mobile')}
                       autoComplete="tel-national"
                       required
                       className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-100"
@@ -243,8 +244,8 @@ export default function SupportUs() {
                         step="1"
                         value={customAmount}
                         onChange={(e) => setCustomAmount(e.target.value)}
-                        placeholder="Enter custom amount"
-                        aria-label="Custom donation amount in rupees"
+                        placeholder={t('supportUs.placeholders.customAmount')}
+                        aria-label={t('supportUs.customAmount')}
                         className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-100"
                       />
                     </div>
@@ -337,7 +338,7 @@ export default function SupportUs() {
                   <button
                     type="button"
                     onClick={() => copyText(UPI_ID)}
-                    aria-label="Copy UPI ID"
+                    aria-label={t('supportUs.copyUpi')}
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-orange-600 transition hover:bg-orange-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
                   >
                     {copied ? (

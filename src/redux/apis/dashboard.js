@@ -15,11 +15,11 @@ export const fetchDashboard1 = (payload) => async (dispatch) => {
   }
 };
 
-export const fetchDashboard = () => async (dispatch) => {
+export const fetchSuperAdminDashboardOverview = () => async (dispatch) => {
   dispatch(startLoading());
 
   try {
-    const response = await apiClient.get('/dashboard/member');
+    const response = await apiClient.get('/dashboard/super-admin/overview');
     return response.data;
   } catch (error) {
     return handleApiError(error);
@@ -27,3 +27,22 @@ export const fetchDashboard = () => async (dispatch) => {
     dispatch(stopLoading());
   }
 };
+
+export const fetchDashboard =
+  ({ background = false } = {}) =>
+  async (dispatch) => {
+    if (!background) {
+      dispatch(startLoading());
+    }
+
+    try {
+      const response = await apiClient.get('/dashboard/member');
+      return response.data;
+    } catch (error) {
+      return handleApiError(error);
+    } finally {
+      if (!background) {
+        dispatch(stopLoading());
+      }
+    }
+  };

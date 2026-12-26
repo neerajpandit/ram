@@ -1,6 +1,6 @@
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Cookies from 'js-cookie';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
@@ -10,9 +10,12 @@ import { useNavigate } from 'react-router-dom';
 import { RxCross1 } from 'react-icons/rx';
 import { changePassword } from '../redux/apis/auth';
 import { removeUserDetails } from '../redux/slices/userDetailsSlice';
-import CONSTANTS from '../constants.json';
+import { useConstants } from '../i18n/useConstants';
+import { useTranslation } from '../i18n/useTranslation';
 
 const ChangePassword = ({ closeModal }) => {
+  const CONSTANTS = useConstants();
+  const { t } = useTranslation();
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -20,39 +23,29 @@ const ChangePassword = ({ closeModal }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const validationSchema1 = Yup.object({
-    currentPassword: Yup.string().required('Current password is required'),
-    newPassword: Yup.string()
-      .min(8, 'Password must be at least 8 characters')
-      .matches(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/,
-        'Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character'
-      )
-      .required('New password is required'),
-    confirmPassword: Yup.string()
-      .oneOf([Yup.ref('newPassword'), null], 'Passwords must match')
-      .required('Confirm password is required'),
-  });
-
-  const validationSchema = Yup.object({
-    currentPassword: Yup.string().required('Current password is required'),
-
-    newPassword: Yup.string()
-      .min(8, 'Password must be at least 8 characters')
-      .matches(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/,
-        'Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character'
-      )
-      .required('New password is required')
-      .notOneOf(
-        [Yup.ref('currentPassword')],
-        'New password must be different from current password'
-      ),
-
-    confirmPassword: Yup.string()
-      .oneOf([Yup.ref('newPassword')], 'Passwords must match')
-      .required('Confirm password is required'),
-  });
+  const validationSchema = useMemo(
+    () =>
+      Yup.object({
+        currentPassword: Yup.string().required(
+          t('validation.currentPasswordRequired')
+        ),
+        newPassword: Yup.string()
+          .min(8, t('validation.passwordMin8'))
+          .matches(
+            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/,
+            t('validation.passwordComplexity')
+          )
+          .required(t('validation.newPasswordRequired'))
+          .notOneOf(
+            [Yup.ref('currentPassword')],
+            t('validation.newPasswordDifferent')
+          ),
+        confirmPassword: Yup.string()
+          .oneOf([Yup.ref('newPassword')], t('validation.passwordsMustMatch'))
+          .required(t('validation.confirmPasswordRequired')),
+      }),
+    [t]
+  );
 
   const initialValues = {
     currentPassword: '',
@@ -63,9 +56,7 @@ const ChangePassword = ({ closeModal }) => {
   const handleSubmit = (values, { setSubmitting }) => {
     dispatch(changePassword(values)).then((res) => {
       if (res.success) {
-        toast.success(
-          'Password updated successfully. You will be logged out in few seconds.'
-        );
+        toast.success(t('changePassword.success'));
         closeModal();
         setTimeout(() => {
           Cookies.remove('accessToken');
@@ -104,7 +95,6 @@ const ChangePassword = ({ closeModal }) => {
         >
           {({ isSubmitting, touched }) => (
             <Form>
-              {/* Current Password */}
               <div className="mb-3">
                 <div className="relative">
                   <label
@@ -117,7 +107,7 @@ const ChangePassword = ({ closeModal }) => {
                     type={showCurrentPassword ? 'text' : 'password'}
                     name="currentPassword"
                     className="custom-input"
-                    placeholder="Enter current password"
+                    placeholder={t('changePassword.currentPlaceholder')}
                   />
                   <span
                     className="absolute inset-y-0 right-3 top-6 flex items-center cursor-pointer"
@@ -136,7 +126,6 @@ const ChangePassword = ({ closeModal }) => {
                 />
               </div>
 
-              {/* New Password */}
               <div className="mb-3">
                 <div className="relative">
                   <label
@@ -149,7 +138,7 @@ const ChangePassword = ({ closeModal }) => {
                     type={showNewPassword ? 'text' : 'password'}
                     name="newPassword"
                     className="custom-input"
-                    placeholder="Enter new password"
+                    placeholder={t('changePassword.newPlaceholder')}
                     onFocus={() => {
                       touched.newPassword = true;
                     }}
@@ -171,14 +160,13 @@ const ChangePassword = ({ closeModal }) => {
                 />
               </div>
 
-              {/* Confirm Password */}
               <div className="mb-3">
                 <div className="relative">
                   <Field
                     type={showConfirmPassword ? 'text' : 'password'}
                     name="confirmPassword"
                     className="custom-input"
-                    placeholder="Confirm new password"
+                    placeholder={t('changePassword.confirmPlaceholder')}
                     onFocus={() => {
                       touched.confirmPassword = true;
                     }}
@@ -217,7 +205,7 @@ const ChangePassword = ({ closeModal }) => {
                     disabled={isSubmitting}
                   >
                     {isSubmitting
-                      ? 'Changing...'
+                      ? t('common.changing')
                       : CONSTANTS.BUTTON.CHANGE_PASSWORD}
                   </button>
                 </div>

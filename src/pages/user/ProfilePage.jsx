@@ -15,13 +15,14 @@ import {
   Landmark,
   User,
   FileText,
-  LoaderCircle,
   RefreshCw,
 } from 'lucide-react';
 import { Pencil } from 'lucide-react';
 import EditProfileModal from './components/EditProfileModal';
 import { currentUsers } from '../../redux/apis/user';
 import { updateCurrentUser } from '../../redux/apis/user';
+import { useTranslation } from '../../i18n/useTranslation';
+import apiClient from '../../utils/axois';
 
 const formatDate = (date) => {
   if (!date) return 'N/A';
@@ -45,7 +46,7 @@ const getInitials = (name) => {
     .toUpperCase();
 };
 
-const InfoItem = ({ icon: Icon, label, value }) => (
+const InfoItem = ({ icon: Icon, label, value, emptyLabel }) => (
   <div className="flex items-start gap-3 py-3">
     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600">
       <Icon size={18} />
@@ -56,7 +57,7 @@ const InfoItem = ({ icon: Icon, label, value }) => (
         {label}
       </p>
       <p className="mt-1 break-words text-sm font-semibold text-gray-800">
-        {value || 'Not provided'}
+        {value || emptyLabel}
       </p>
     </div>
   </div>
@@ -105,6 +106,7 @@ const SectionCard = ({ title, icon: Icon, children }) => (
 // };
 
 const ProfilePage = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const [profile, setProfile] = useState(null);
@@ -112,6 +114,7 @@ const ProfilePage = () => {
   const [error, setError] = useState('');
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [headerAvatarUrl, setHeaderAvatarUrl] = useState('');
 
   const fetchProfile = async () => {
     try {
@@ -121,7 +124,7 @@ const ProfilePage = () => {
       const res = await dispatch(currentUsers());
 
       if (!res?.success) {
-        throw new Error(res?.message || 'Unable to fetch profile');
+        throw new Error(res?.message || t('profile.fetchFailed'));
       }
 
       setProfile({
@@ -136,9 +139,9 @@ const ProfilePage = () => {
     }
   };
 
-  const handleUpdateProfile = async (payload) => {
+  const handleUpdateProfile = async (payload, avatarFile) => {
     if (!profile?.member?._id) {
-      toast.error('Member information not found.');
+      toast.error(t('profile.memberNotFound'));
       return;
     }
 
@@ -146,7 +149,7 @@ const ProfilePage = () => {
       setSavingProfile(true);
 
       const response = await dispatch(
-        updateCurrentUser(profile.member._id, payload)
+        updateCurrentUser(profile.member._id, payload, avatarFile)
       );
 
       if (!response?.success) {
@@ -177,15 +180,56 @@ const ProfilePage = () => {
     fetchProfile();
   }, []);
 
+  useEffect(() => {
+    let objectUrl = null;
+    let cancelled = false;
+
+    const loadAvatar = async () => {
+      setHeaderAvatarUrl('');
+
+      if (!profile?.member?.avatar) {
+        return;
+      }
+
+      try {
+        const baseUrl = import.meta.env.VITE_BASE_URL?.replace(/\/+$/, '');
+
+        if (!baseUrl) {
+          return;
+        }
+
+        const imageUrl = `${baseUrl}/files/${encodeURIComponent(profile.member.avatar)}`;
+        const response = await apiClient.get(imageUrl, {
+          responseType: 'blob',
+        });
+
+        if (cancelled) {
+          return;
+        }
+
+        objectUrl = URL.createObjectURL(response.data);
+        setHeaderAvatarUrl(objectUrl);
+      } catch (error) {
+        if (!cancelled) {
+          console.error('Profile avatar load failed:', error);
+        }
+      }
+    };
+
+    loadAvatar();
+
+    return () => {
+      cancelled = true;
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [profile?.member?.avatar]);
+
+  // Initial fetch: global Loader (HomePage / Redux) handles UI; avoid duplicate spinners.
   if (loading) {
-    return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-        <LoaderCircle className="animate-spin text-blue-600" size={36} />
-        <p className="text-sm font-medium text-gray-500">
-          Loading your profile...
-        </p>
-      </div>
-    );
+    return null;
   }
 
   if (error || !profile?.user) {
@@ -207,9 +251,9 @@ const ProfilePage = () => {
   }
 
   const { user, member } = profile;
-  const name = member?.name || user.fullName || 'User';
-  const status = member?.status || user.status;
-  const isApproved = status === 'approved';
+  const name = member?.fullName || user.fullName || 'User';
+  const status = member?.membershipStatus || user.status;
+  const isApproved = status === 'APPROVED';
 
   return (
     <div className="min-h-screen space-y-6 bg-gray-50 p-4 sm:p-6">
@@ -217,7 +261,7 @@ const ProfilePage = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">
-            My <span className="text-[#ff9933]">Profile</span>
+            {t('profile.title')}
           </h1>
           <p className="mt-1 text-sm text-gray-500">
             View your personal and membership information.
@@ -238,7 +282,7 @@ const ProfilePage = () => {
             className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"
           >
             <RefreshCw size={15} />
-            Refresh
+            {t('common.refresh')}
           </button>
         </div>
       </div>
@@ -250,8 +294,16 @@ const ProfilePage = () => {
         <div className="absolute -bottom-24 right-40 h-52 w-52 rounded-full bg-white/5" />
 
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-          <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border-4 border-white/30 bg-white/20 text-3xl font-bold shadow-lg">
-            {getInitials(name)}
+          <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-white/30 bg-white/20 text-3xl font-bold shadow-lg">
+            {headerAvatarUrl ? (
+              <img
+                src={headerAvatarUrl}
+                alt={name}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              getInitials(name)
+            )}
           </div>
 
           <div className="min-w-0 flex-1">
@@ -270,18 +322,20 @@ const ProfilePage = () => {
             </div>
 
             <p className="mt-2 text-sm text-blue-100">
-              {member?.prakoshth?.nameEn || 'Party Member'}
+              {member?.prakoshth?.nameEn || t('profile.partyMember')}
             </p>
 
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-blue-100">
               <span className="flex items-center gap-2">
                 <Hash size={15} />
-                {member?.applicationNo || 'Application number unavailable'}
+                {member?.applicationNo || t('profile.applicationNoUnavailable')}
               </span>
 
               <span className="flex items-center gap-2">
                 <MapPin size={15} />
-                {member?.location || member?.address || 'Location unavailable'}
+                {member?.location ||
+                  member?.address ||
+                  t('profile.locationUnavailable')}
               </span>
             </div>
           </div>
@@ -296,7 +350,9 @@ const ProfilePage = () => {
               <CreditCard size={21} />
             </div>
             <div>
-              <p className="text-xs text-gray-500">Application Number</p>
+              <p className="text-xs text-gray-500">
+                {t('profile.fields.applicationNo')}
+              </p>
               <p className="mt-1 text-sm font-bold text-gray-800">
                 {member?.applicationNo || 'N/A'}
               </p>
@@ -310,7 +366,9 @@ const ProfilePage = () => {
               <ShieldCheck size={21} />
             </div>
             <div>
-              <p className="text-xs text-gray-500">Membership Status</p>
+              <p className="text-xs text-gray-500">
+                {t('profile.fields.membershipStatus')}
+              </p>
               <p className="mt-1 text-sm font-bold capitalize text-gray-800">
                 {status || 'Pending'}
               </p>
@@ -324,7 +382,9 @@ const ProfilePage = () => {
               <CalendarDays size={21} />
             </div>
             <div>
-              <p className="text-xs text-gray-500">Registration Date</p>
+              <p className="text-xs text-gray-500">
+                {t('profile.fields.registrationDate')}
+              </p>
               <p className="mt-1 text-sm font-bold text-gray-800">
                 {formatDate(member?.createdAt || user.createdAt)}
               </p>
@@ -335,88 +395,133 @@ const ProfilePage = () => {
 
       {/* Profile details */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <SectionCard title="Personal Information" icon={UserRound}>
+        <SectionCard title={t('profile.sections.personal')} icon={UserRound}>
           <InfoItem
             icon={User}
-            label="Full Name"
+            label={t('profile.fields.fullName')}
             value={member?.name || user.fullName}
+            emptyLabel={t('common.notProvided')}
           />
           <InfoItem
             icon={User}
-            label="Father / Husband Name"
+            label={t('profile.fields.fatherName')}
             value={member?.fatherOrHusbandName}
+            emptyLabel={t('common.notProvided')}
           />
           <InfoItem
             icon={CalendarDays}
-            label="Date of Form"
+            label={t('profile.fields.dateOfForm')}
             value={formatDate(member?.formDate)}
-          />
-          <InfoItem icon={Hash} label="PIN Code" value={member?.pinCode} />
-        </SectionCard>
-
-        <SectionCard title="Contact Information" icon={Phone}>
-          <InfoItem
-            icon={Phone}
-            label="Phone Number"
-            value={user.phoneNumber || member?.phoneNumber}
-          />
-          <InfoItem icon={Mail} label="Email Address" value={user.email} />
-          <InfoItem icon={MapPin} label="Location" value={member?.location} />
-          <InfoItem
-            icon={Map}
-            label="Complete Address"
-            value={member?.address}
-          />
-        </SectionCard>
-
-        <SectionCard title="Membership Details" icon={Building2}>
-          <InfoItem
-            icon={CreditCard}
-            label="Application Number"
-            value={member?.applicationNo}
-          />
-          <InfoItem
-            icon={Building2}
-            label="Prakoshth / Cell"
-            value={member?.prakoshth?.nameEn}
-          />
-          <InfoItem
-            icon={Landmark}
-            label="State"
-            value={member?.state?.nameEn}
-          />
-          <InfoItem
-            icon={MapPin}
-            label="District"
-            value={member?.district?.nameEn}
+            emptyLabel={t('common.notProvided')}
           />
           <InfoItem
             icon={Hash}
-            label="Reference Code"
-            value={member?.ref_code}
+            label={t('profile.fields.pin')}
+            value={member?.pinCode}
+            emptyLabel={t('common.notProvided')}
           />
         </SectionCard>
 
-        <SectionCard title="Account Information" icon={ShieldCheck}>
-          <InfoItem icon={User} label="Account Name" value={user.fullName} />
-          <InfoItem icon={Mail} label="Registered Email" value={user.email} />
-          <InfoItem icon={ShieldCheck} label="Account Role" value={user.role} />
+        <SectionCard title={t('profile.sections.contact')} icon={Phone}>
           <InfoItem
-            icon={CalendarDays}
-            label="Account Created"
-            value={formatDate(user.createdAt)}
+            icon={Phone}
+            label={t('profile.fields.phone')}
+            value={user.phoneNumber || member?.phoneNumber}
+            emptyLabel={t('common.notProvided')}
+          />
+          <InfoItem
+            icon={Mail}
+            label={t('profile.fields.email')}
+            value={user.email}
+            emptyLabel={t('common.notProvided')}
+          />
+          <InfoItem
+            icon={MapPin}
+            label={t('profile.fields.location')}
+            value={member?.location}
+            emptyLabel={t('common.notProvided')}
+          />
+          <InfoItem
+            icon={Map}
+            label={t('profile.fields.address')}
+            value={member?.address}
+            emptyLabel={t('common.notProvided')}
+          />
+        </SectionCard>
+
+        <SectionCard
+          title={t('profile.sections.organization')}
+          icon={Building2}
+        >
+          <InfoItem
+            icon={CreditCard}
+            label={t('profile.fields.applicationNo')}
+            value={member?.applicationNo}
+            emptyLabel={t('common.notProvided')}
+          />
+          <InfoItem
+            icon={Building2}
+            label={t('profile.fields.prakoshth')}
+            value={member?.prakoshth?.nameEn}
+            emptyLabel={t('common.notProvided')}
+          />
+          <InfoItem
+            icon={Landmark}
+            label={t('profile.fields.state')}
+            value={member?.state?.nameEn}
+            emptyLabel={t('common.notProvided')}
+          />
+          <InfoItem
+            icon={MapPin}
+            label={t('profile.fields.district')}
+            value={member?.district?.nameEn}
+            emptyLabel={t('common.notProvided')}
+          />
+          <InfoItem
+            icon={Hash}
+            label={t('join.labels.refCode')}
+            value={member?.ref_code}
+            emptyLabel={t('common.notProvided')}
+          />
+        </SectionCard>
+
+        <SectionCard title={t('profile.sections.account')} icon={ShieldCheck}>
+          <InfoItem
+            icon={User}
+            label={t('profile.fields.accountName')}
+            value={user.fullName}
+            emptyLabel={t('common.notProvided')}
+          />
+          <InfoItem
+            icon={Mail}
+            label={t('profile.fields.registeredEmail')}
+            value={user.email}
+            emptyLabel={t('common.notProvided')}
           />
           <InfoItem
             icon={ShieldCheck}
-            label="Account Status"
-            value={user.status === '0' ? 'Active' : user.status}
+            label={t('profile.fields.accountRole')}
+            value={user.role}
+            emptyLabel={t('common.notProvided')}
+          />
+          <InfoItem
+            icon={CalendarDays}
+            label={t('profile.fields.accountCreated')}
+            value={formatDate(user.createdAt)}
+            emptyLabel={t('common.notProvided')}
+          />
+          <InfoItem
+            icon={ShieldCheck}
+            label={t('profile.fields.accountStatus')}
+            value={user.status === '0' ? t('admin.common.active') : user.status}
+            emptyLabel={t('common.notProvided')}
           />
         </SectionCard>
       </div>
 
       {/* Declaration */}
       {member?.declarence && (
-        <SectionCard title="Member Declaration" icon={FileText}>
+        <SectionCard title={t('join.declarationSection')} icon={FileText}>
           <div className="col-span-full py-3">
             <p className="text-sm leading-7 text-gray-600">
               {member.declarence}
@@ -426,7 +531,17 @@ const ProfilePage = () => {
       )}
       <EditProfileModal
         isOpen={editModalOpen}
-        profile={profile}
+        profile={
+          profile
+            ? {
+                ...profile,
+                member: {
+                  ...profile.member,
+                  avatarPreviewUrl: headerAvatarUrl,
+                },
+              }
+            : null
+        }
         saving={savingProfile}
         onClose={() => setEditModalOpen(false)}
         onSubmit={handleUpdateProfile}

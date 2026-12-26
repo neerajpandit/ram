@@ -1,5 +1,6 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCoffee, faUser } from '@fortawesome/free-solid-svg-icons';
+import { useTranslation } from '../../../i18n/useTranslation';
 
 const DetailsCard = ({
   type = 'value',

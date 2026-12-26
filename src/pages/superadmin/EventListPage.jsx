@@ -717,6 +717,7 @@ import {
 } from '../../redux/apis/event';
 
 import AddEventModal from './components/AddEventModal';
+import { useTranslation } from '../../i18n/useTranslation';
 
 const CATEGORIES = [
   { value: 'MEETING', label: 'Meeting' },
@@ -784,6 +785,7 @@ const getStatusBadge = (status) => {
 };
 
 const EventListPage = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -1079,7 +1081,7 @@ const EventListPage = () => {
         return false;
       }
 
-      toast.success('Event created successfully');
+      toast.success(t('toast.eventCreated'));
 
       setShowAddModal(false);
 
@@ -1132,7 +1134,7 @@ const EventListPage = () => {
 
   const handleUpdateEvent = async (payload) => {
     if (!selectedEvent?._id) {
-      toast.error('Please select an event');
+      toast.error(t('toast.selectEvent'));
       return false;
     }
 
@@ -1145,7 +1147,7 @@ const EventListPage = () => {
         return false;
       }
 
-      toast.success('Event updated successfully');
+      toast.success(t('toast.eventUpdated'));
 
       handleCloseEditModal();
 
@@ -1357,24 +1359,17 @@ const EventListPage = () => {
           </thead>
 
           <tbody className="divide-y divide-gray-200">
-            {loading ? (
-              <tr>
-                <td
-                  colSpan={8}
-                  className="py-10 text-center text-sm text-gray-500"
-                >
-                  Loading events...
-                </td>
-              </tr>
-            ) : events.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={8}
-                  className="py-10 text-center text-sm font-medium text-gray-500"
-                >
-                  No events found.
-                </td>
-              </tr>
+            {events.length === 0 ? (
+              !loading ? (
+                <tr>
+                  <td
+                    colSpan={8}
+                    className="py-10 text-center text-sm font-medium text-gray-500"
+                  >
+                    No events found.
+                  </td>
+                </tr>
+              ) : null
             ) : (
               events.map((event, index) => (
                 <tr

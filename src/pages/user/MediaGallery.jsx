@@ -14,6 +14,7 @@ import {
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import { useTranslation } from '../../i18n/useTranslation';
 
 // Replace these sample assets with actual RAM media.
 const MEDIA_ITEMS = [
@@ -130,6 +131,7 @@ const getYouTubeThumbnail = (url) => {
 const PAGE_SIZE = 9;
 
 const MediaGallery = () => {
+  const { t } = useTranslation();
   const [activeFilter, setActiveFilter] = useState('all');
   const [activeCategory, setActiveCategory] = useState('All Categories');
 
@@ -199,7 +201,7 @@ const MediaGallery = () => {
             </span>
 
             <h1 className="mt-4 text-4xl font-black md:text-6xl">
-              Media Gallery
+              {t('mediaGallery.title')}
             </h1>
 
             <h2 className="mt-4 text-xl font-bold text-[#efbd62] md:text-2xl">
@@ -242,7 +244,7 @@ const MediaGallery = () => {
                 type="search"
                 value={search}
                 onChange={(e) => handleSearch(e.target.value)}
-                placeholder="Search gallery..."
+                placeholder={t('mediaGallery.searchPlaceholder')}
                 className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#79142f] focus:ring-2 focus:ring-[#79142f]/10"
               />
             </div>

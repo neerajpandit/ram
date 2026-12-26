@@ -1,19 +1,22 @@
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import { Link, useNavigate } from 'react-router-dom';
 import * as Yup from 'yup';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { fetchCaptcha, userLogin } from '../../redux/apis/auth';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
 import toast, { Toaster } from 'react-hot-toast';
 import { LuRefreshCw } from 'react-icons/lu';
-import CONSTANTS from '../../constants.json';
+import { useConstants } from '../../i18n/useConstants';
+import { useTranslation } from '../../i18n/useTranslation';
 import Underline from '../../components/Underline';
 import TroubleLogin from '../../components/TroubleLogin';
 import Navbar from '../user/components/Navbar';
 
 const LoginPage = () => {
+  const CONSTANTS = useConstants();
+  const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [toastId, setToastId] = useState(null);
   const [resetCaptcha, setResetCaptcha] = useState(false);
@@ -24,12 +27,15 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  // Validation schema with proper username regex validation
-  const validationSchema = Yup.object({
-    username: Yup.string().required('Username is required'),
-    password: Yup.string().required('Password is required'),
-    captchaInput: Yup.string().required('Captcha is required'),
-  });
+  const validationSchema = useMemo(
+    () =>
+      Yup.object({
+        username: Yup.string().required(t('validation.usernameRequired')),
+        password: Yup.string().required(t('validation.passwordRequired')),
+        captchaInput: Yup.string().required(t('validation.captchaRequired')),
+      }),
+    [t]
+  );
 
   const initialValues = {
     username: '',
@@ -74,17 +80,11 @@ const LoginPage = () => {
       <Navbar />
       <div className="w-full h-screen overflow-y-auto hide-scrollbar flex justify-center items-center relative">
         <div className="absolute inset-0 z-0 overflow-hidden">
-          {/* <img
-          src="#"
-          alt="Background"
-          className="w-full h-full object-cover object-center opacity-100"
-        /> */}
           <div className="absolute inset-0 bg-gradient-to-br from-slate-900/30 via-blue-900/10 to-slate-800/30" />
           <div className="absolute -top-32 -left-32 w-96 h-96 bg-blue-400 opacity-30 rounded-full blur-3xl animate-pulse" />
           <div className="absolute -bottom-32 -right-32 w-64 h-64 bg-violet-500 opacity-20 rounded-full blur-3xl animate-pulse" />
         </div>
 
-        {/* Triangle background image */}
         <div className="hidden h-full absolute left-0 top-0 z-0">
           <div
             className="w-full h-full"
@@ -102,14 +102,6 @@ const LoginPage = () => {
         </div>
         <div className="flex flex-col justify-center items-center z-10 w-full h-full sm:w-1/2 sm:h-auto">
           <div className="relative z-10 flex flex-row justify-center items-center gap-1 p-3 m-1">
-            {/* <div className="">
-            <img
-              src="/logo_ram.png"
-              alt=""
-              width="108"
-              className="rounded-lg"
-            />
-          </div> */}
             <div className="text-gray-900 font-bold text-2xl max-w-xl text-center uppercase">
               {CONSTANTS.PROJECT_NAME}
             </div>
@@ -123,7 +115,7 @@ const LoginPage = () => {
               validationSchema={validationSchema}
               onSubmit={handleSubmit}
             >
-              {({ isSubmitting, values }) => (
+              {({ isSubmitting }) => (
                 <Form className="mb-5">
                   <div className="mb-3">
                     <label
@@ -137,7 +129,7 @@ const LoginPage = () => {
                       type="text"
                       name="username"
                       className="custom-input bg-white/5 backdrop-blur-md text-gray-900 border-gray-700 focus:border-blue-500 focus:ring-blue-500 placeholder-gray-600"
-                      placeholder="Enter Username Or phoneNo"
+                      placeholder={t('login.usernamePlaceholder')}
                       onKeyDown={(e) => {
                         if (e.key === ' ') {
                           e.preventDefault();
@@ -157,7 +149,6 @@ const LoginPage = () => {
                       className="relative block text-left text-sm font-medium leading-6 text-gray-900"
                     >
                       {CONSTANTS.LABEL.PASSWORD}
-                      {/* Eye icon for show/hide password */}
                       <span
                         className="absolute inset-y-0 right-3 top-12 flex items-center cursor-pointer z-50"
                         onClick={togglePasswordVisibility}
@@ -172,7 +163,7 @@ const LoginPage = () => {
                       type={showPassword ? 'text' : 'password'}
                       name="password"
                       className="custom-input bg-white/5 backdrop-blur-md text-gray-900 border-gray-700 focus:border-blue-500 focus:ring-blue-500 placeholder-gray-600"
-                      placeholder="Enter password"
+                      placeholder={t('login.passwordPlaceholder')}
                     />
                     <ErrorMessage
                       name="password"
@@ -183,7 +174,7 @@ const LoginPage = () => {
 
                   <div className="mb-3">
                     <label className="block text-left text-sm font-medium text-gray-900">
-                      Captcha
+                      {t('login.captcha')}
                     </label>
 
                     <div className="flex items-center gap-2 mt-1">
@@ -206,7 +197,7 @@ const LoginPage = () => {
                     <Field
                       type="text"
                       name="captchaInput"
-                      placeholder="Enter captcha"
+                      placeholder={t('login.captchaPlaceholder')}
                       className="custom-input bg-white/5 text-gray-900 mt-2 backdrop-blur-md border-gray-500 focus:border-blue-500 focus:ring-blue-500 placeholder-gray-600"
                     />
 
@@ -222,7 +213,9 @@ const LoginPage = () => {
                     disabled={isSubmitting}
                     className="bg-primary2 text-white py-2 px-4 w-full rounded-lg hover:bg-primary"
                   >
-                    {isSubmitting ? 'Loggin In...' : CONSTANTS.BUTTON.LOGIN}
+                    {isSubmitting
+                      ? t('login.loggingInTypo')
+                      : CONSTANTS.BUTTON.LOGIN}
                   </button>
                   <div className="pt-3">
                     <Link

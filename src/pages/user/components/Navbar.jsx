@@ -1,28 +1,37 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from '../../../i18n/useTranslation';
+import LanguageSwitcher from '../../../i18n/LanguageSwitcher';
 
-export const NAV_ITEMS = [
-  { id: 'home', label: 'होम' },
-  { id: 'about', label: 'परिचय' },
-  { id: 'vision', label: 'पार्टी क्यों?' },
-  { id: 'join', label: 'जुड़ें' },
-  { id: 'gallery', label: 'मीडिया गैलरी' },
-  { id: 'events', label: 'कार्यक्रम' },
-  { id: 'contact', label: 'संपर्क' },
-  { id: 'support', label: 'सहयोग' },
-];
+export const useNavItems = () => {
+  const { t } = useTranslation();
+
+  return useMemo(
+    () => [
+      { id: 'home', label: t('nav.home') },
+      { id: 'about', label: t('nav.about') },
+      { id: 'vision', label: t('nav.vision') },
+      { id: 'join', label: t('nav.join') },
+      { id: 'gallery', label: t('nav.gallery') },
+      { id: 'events', label: t('nav.events') },
+      { id: 'contact', label: t('nav.contact') },
+      { id: 'support', label: t('nav.support') },
+    ],
+    [t]
+  );
+};
 
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
+  const NAV_ITEMS = useNavItems();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
 
-  // Active section detection
   useEffect(() => {
-    // Do not observe landing page sections on other routes
     if (location.pathname !== '/landingpage') {
       return;
     }
@@ -55,47 +64,41 @@ const Navbar = () => {
     sections.forEach((section) => observer.observe(section));
 
     return () => observer.disconnect();
-  }, [location.pathname]);
+  }, [location.pathname, NAV_ITEMS]);
 
-  // Navigation handler
   const handleNavigation = (sectionId) => {
     setIsMenuOpen(false);
 
-    // Support Us page
     if (sectionId === 'support') {
       setActiveSection('support');
       navigate('/support-us');
       return;
     }
 
-    // Join as member page
     if (sectionId === 'join') {
       setActiveSection('join');
       navigate('/join-as-member');
       return;
     }
-    // Media Gallery page
+
     if (sectionId === 'gallery') {
       setActiveSection('gallery');
       navigate('/media-gallery');
       return;
     }
 
-    // Events page
     if (sectionId === 'events') {
       setActiveSection('events');
       navigate('/events');
       return;
     }
 
-    // Navigate to landing page if currently on another page
     if (location.pathname !== '/landingpage') {
       navigate(`/landingpage#${sectionId}`);
       setActiveSection(sectionId);
       return;
     }
 
-    // Scroll to landing page section
     const section = document.getElementById(sectionId);
 
     if (!section) return;
@@ -103,7 +106,6 @@ const Navbar = () => {
     setActiveSection(sectionId);
 
     const navbarHeight = 16;
-
     const sectionPosition =
       section.getBoundingClientRect().top + window.scrollY;
 
@@ -113,7 +115,6 @@ const Navbar = () => {
     });
   };
 
-  // Login navigation
   const handleLogin = () => {
     setIsMenuOpen(false);
     navigate('/login');
@@ -122,34 +123,32 @@ const Navbar = () => {
   return (
     <header className="ram-header fixed inset-x-0 top-0 z-50 bg-white shadow-sm">
       <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 md:px-10 xl:px-16">
-        {/* Logo and Brand */}
         <button
           type="button"
           onClick={() => handleNavigation('home')}
           className="flex min-w-0 items-center gap-3 text-left"
-          aria-label="राष्ट्रीय अधिकार मोर्चा - होम"
+          aria-label={t('navbar.brandAria')}
         >
           <img
             src="/party-logo.webp"
-            alt="राष्ट्रीय अधिकार मोर्चा लोगो"
+            alt={t('navbar.logoAlt')}
             className="h-12 w-[76px] rounded-md object-contain"
           />
 
           <span className="min-w-0">
             <span className="block text-base font-extrabold leading-tight text-[#172743] sm:text-xl">
-              राष्ट्रीय अधिकार मोर्चा
+              {t('constants.projectName')}
             </span>
 
             <span className="mt-1 block text-[9px] font-medium tracking-wide text-[#9b7b45] sm:text-[11px]">
-              Rashtriya Adhikar Morcha (R.A.M.)
+              {t('navbar.brandSubtitle')}
             </span>
           </span>
         </button>
 
-        {/* Desktop Navigation */}
         <nav
           className="hidden items-center gap-5 lg:flex xl:gap-7"
-          aria-label="मुख्य नेविगेशन"
+          aria-label={t('navbar.mainNavAria')}
         >
           {NAV_ITEMS.map((item) => (
             <button
@@ -167,29 +166,28 @@ const Navbar = () => {
             </button>
           ))}
 
-          {/* Login Button */}
+          <LanguageSwitcher />
+
           <button
             type="button"
             onClick={handleLogin}
             className="rounded-md bg-[#79142f] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#5e1025]"
           >
-            लॉगिन
+            {t('navbar.login')}
           </button>
         </nav>
 
-        {/* Mobile Menu Button */}
         <button
           type="button"
           className="rounded-md p-2 text-[#79142f] lg:hidden"
           onClick={() => setIsMenuOpen((open) => !open)}
-          aria-label={isMenuOpen ? 'मेन्यू बंद करें' : 'मेन्यू खोलें'}
+          aria-label={isMenuOpen ? t('navbar.closeMenu') : t('navbar.openMenu')}
           aria-expanded={isMenuOpen}
         >
           {isMenuOpen ? <X size={27} /> : <Menu size={27} />}
         </button>
       </div>
 
-      {/* Mobile Navigation */}
       {isMenuOpen && (
         <nav className="border-t border-slate-100 bg-white px-5 py-4 shadow-lg lg:hidden">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-1">
@@ -211,13 +209,16 @@ const Navbar = () => {
               </button>
             ))}
 
-            {/* Mobile Login Button */}
+            <div className="mt-2 px-3">
+              <LanguageSwitcher className="w-full justify-center" />
+            </div>
+
             <button
               type="button"
               onClick={handleLogin}
               className="mt-2 rounded-md bg-[#79142f] px-4 py-3 text-left text-sm font-bold text-white"
             >
-              लॉगिन
+              {t('navbar.login')}
             </button>
           </div>
         </nav>

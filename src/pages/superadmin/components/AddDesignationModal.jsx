@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X, Plus } from 'lucide-react';
+import { useTranslation } from '../../../i18n/useTranslation';
 
 const LEVELS = [
   { value: 'NATIONAL', label: 'National' },

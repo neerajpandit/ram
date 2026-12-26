@@ -1,15 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { IoMdSettings, IoMdArrowDropdown } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
-import CONSTANTS from '../constants.json';
+import { useConstants } from '../i18n/useConstants';
+import { useTranslation } from '../i18n/useTranslation';
 import Cookies from 'js-cookie';
 import { useSelector } from 'react-redux';
-import { setUserRole } from '../utils/setUserRole';
+import { getUserRoleLabel } from '../utils/setUserRole';
 import { persistor } from '../redux/store';
 import { useDispatch } from 'react-redux';
 import { userLogout } from '../redux/apis/auth';
 const HeaderDropdown = ({ setModalOpen }) => {
   const dispatch = useDispatch();
+  const CONSTANTS = useConstants();
+  const { t } = useTranslation();
 
   const handleLogout = async () => {
     const result = await dispatch(userLogout());
@@ -56,7 +59,7 @@ const HeaderDropdown = ({ setModalOpen }) => {
           </span>
           -
           <span className="text-md font-semibold text-gray-700">
-            {setUserRole(userRole)}
+            {getUserRoleLabel(userRole, t)}
           </span>
           <div className="border border-gray-300 h-4"></div>
           <button

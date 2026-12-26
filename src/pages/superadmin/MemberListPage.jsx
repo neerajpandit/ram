@@ -4,7 +4,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useTable, useSortBy } from 'react-table';
 
-import CONSTANTS from '../../constants.json';
+import { useConstants } from '../../i18n/useConstants';
 import Pagination from '../../components/Pagination';
 import Underline from '../../components/Underline';
 
@@ -12,6 +12,7 @@ import { fetchMemberList } from '../../redux/apis/member';
 import { fetchStateList, fetchDistrictList } from '../../redux/apis/stateDist';
 
 import { RotateCcw } from 'lucide-react';
+import { useTranslation } from '../../i18n/useTranslation';
 
 const getList = (response, key) => {
   const data = response?.data?.data ?? response?.data ?? {};
@@ -24,6 +25,8 @@ const getList = (response, key) => {
 };
 
 const MemberListPage = () => {
+  const { t } = useTranslation();
+  const CONSTANTS = useConstants();
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -62,6 +65,10 @@ const MemberListPage = () => {
     searchParams.get('mPrakoshth') || ''
   );
 
+  const [selectedMembershipStatus, setSelectedMembershipStatus] = useState(
+    searchParams.get('mMembershipStatus') || ''
+  );
+
   const [recallApi, setRecallApi] = useState(false);
 
   const [pagination, setPagination] = useState({
@@ -87,12 +94,12 @@ const MemberListPage = () => {
         if (response?.success) {
           setStates(getList(response, 'states'));
         } else {
-          toast.error(response?.message || 'Unable to load states');
+          toast.error(response?.message || t('toast.unableLoadStates'));
         }
       } catch (error) {
         if (active) {
           console.error('State loading error:', error);
-          toast.error('Unable to load states');
+          toast.error(t('toast.unableLoadStates'));
         }
       }
     };
@@ -122,7 +129,9 @@ const MemberListPage = () => {
       try {
         setDistrictLoading(true);
 
-        const response = await dispatch(fetchDistrictList(selectedState));
+        const response = await dispatch(
+          fetchDistrictList({ state: selectedState, limit: 100 })
+        );
 
         if (!active) return;
 
@@ -130,13 +139,13 @@ const MemberListPage = () => {
           setDistricts(getList(response, 'districts'));
         } else {
           setDistricts([]);
-          toast.error(response?.message || 'Unable to load districts');
+          toast.error(response?.message || t('toast.unableLoadDistricts'));
         }
       } catch (error) {
         if (active) {
           console.error('District loading error:', error);
           setDistricts([]);
-          toast.error('Unable to load districts');
+          toast.error(t('toast.unableLoadDistricts'));
         }
       } finally {
         if (active) setDistrictLoading(false);
@@ -187,6 +196,7 @@ const MemberListPage = () => {
             state: selectedState,
             district: selectedDistrict,
             prakoshth: selectedPrakoshth,
+            membershipStatus: selectedMembershipStatus,
             limit: pagination.limit,
             page: pagination.currentPage,
             sortBy,
@@ -212,13 +222,13 @@ const MemberListPage = () => {
           }));
         } else {
           setMemberList([]);
-          toast.error(response?.message || 'Failed to fetch members');
+          toast.error(response?.message || t('toast.fetchMembersFailed'));
         }
       } catch (error) {
         if (active) {
           console.error('Fetch members error:', error);
           setMemberList([]);
-          toast.error(error?.message || 'Failed to fetch members');
+          toast.error(error?.message || t('toast.fetchMembersFailed'));
         }
       } finally {
         if (active) setLoading(false);
@@ -237,11 +247,16 @@ const MemberListPage = () => {
     selectedState,
     selectedDistrict,
     selectedPrakoshth,
+    selectedMembershipStatus,
     sortBy,
     sortOrder,
     pagination.currentPage,
     pagination.limit,
   ]);
+
+  useEffect(() => {
+    setSelectedMembershipStatus(searchParams.get('mMembershipStatus') || '');
+  }, [searchParams]);
 
   // --------------------------------------------------
   // URL Parameters
@@ -335,6 +350,20 @@ const MemberListPage = () => {
     });
   };
 
+  const handleMembershipStatusChange = (status) => {
+    setSelectedMembershipStatus(status);
+
+    setPagination((prev) => ({
+      ...prev,
+      currentPage: 1,
+    }));
+
+    updateUrlParams({
+      mMembershipStatus: status,
+      mPage: 1,
+    });
+  };
+
   // --------------------------------------------------
   // Clear Filters
   // --------------------------------------------------
@@ -344,6 +373,7 @@ const MemberListPage = () => {
     setSelectedState('');
     setSelectedDistrict('');
     setSelectedPrakoshth('');
+    setSelectedMembershipStatus('');
 
     setSortBy('createdAt');
     setSortOrder('-1');
@@ -358,6 +388,7 @@ const MemberListPage = () => {
       mState: '',
       mDistrict: '',
       mPrakoshth: '',
+      mMembershipStatus: '',
       mPage: 1,
       mSortBy: 'createdAt',
       mSortOrder: '-1',
@@ -410,11 +441,11 @@ const MemberListPage = () => {
   const columns = useMemo(
     () => [
       {
-        Header: 'Application Number',
+        Header: t('admin.memberList.columns.applicationNo'),
         accessor: 'applicationNo',
       },
       {
-        Header: 'Full Name',
+        Header: t('admin.memberList.columns.fullName'),
         accessor: 'fullName',
         Cell: ({ row }) => (
           <div>
@@ -428,7 +459,7 @@ const MemberListPage = () => {
         ),
       },
       {
-        Header: 'State',
+        Header: t('admin.memberList.columns.state'),
         accessor: 'state',
         disableSortBy: true,
         Cell: ({ value }) => (
@@ -443,7 +474,7 @@ const MemberListPage = () => {
         ),
       },
       {
-        Header: 'District',
+        Header: t('admin.memberList.columns.district'),
         accessor: 'district',
         disableSortBy: true,
         Cell: ({ value }) => (
@@ -473,12 +504,12 @@ const MemberListPage = () => {
         ),
       },
       {
-        Header: 'Phone',
+        Header: t('admin.memberList.columns.phone'),
         accessor: 'phoneNumber',
         Cell: ({ value }) => value || 'N/A',
       },
       {
-        Header: 'Membership Status',
+        Header: t('admin.memberList.columns.membershipStatus'),
         accessor: 'membershipStatus',
         Cell: ({ value }) => {
           const status = value || 'PENDING';
@@ -502,7 +533,7 @@ const MemberListPage = () => {
         },
       },
       {
-        Header: 'Actions',
+        Header: t('admin.memberList.columns.actions'),
         accessor: '_id',
         disableSortBy: true,
         Cell: ({ row }) => (
@@ -546,15 +577,15 @@ const MemberListPage = () => {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">
-            <span className="text-primary">Member</span> Master
+            {t('admin.memberList.title')}
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Manage and filter registered members.
+            {t('admin.memberList.subtitle')}
           </p>
         </div>
 
         <div className="text-sm text-gray-500">
-          Total Members:{' '}
+          {t('admin.memberList.totalMembers')}:{' '}
           <span className="font-bold text-gray-800">
             {pagination.totalCount}
           </span>
@@ -565,9 +596,11 @@ const MemberListPage = () => {
       <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-semibold text-gray-800">Member Filters</h2>
+            <h2 className="font-semibold text-gray-800">
+              {t('admin.memberList.filters')}
+            </h2>
             <p className="mt-1 text-xs text-gray-500">
-              Search and filter members.
+              {t('admin.memberList.filtersDesc')}
             </p>
           </div>
 
@@ -577,11 +610,11 @@ const MemberListPage = () => {
             className="flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600"
           >
             <RotateCcw size={15} />
-            Clear
+            {t('admin.common.clearFilters')}
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {/* Name / Global Search */}
           <div className="min-w-0">
             <label className="mb-1.5 block text-xs font-medium text-gray-600">
@@ -591,7 +624,7 @@ const MemberListPage = () => {
               type="search"
               value={searchInput}
               onChange={(e) => handleSearch(e.target.value)}
-              placeholder="Name, phone, application no."
+              placeholder={t('admin.memberList.namePlaceholder')}
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
             />
           </div>
@@ -628,7 +661,9 @@ const MemberListPage = () => {
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100 disabled:cursor-not-allowed disabled:bg-gray-100"
             >
               <option value="">
-                {districtLoading ? 'Loading districts...' : 'All Districts'}
+                {districtLoading
+                  ? t('admin.memberList.loadingDistricts')
+                  : t('admin.memberList.allDistricts')}
               </option>
               {districts.map((district) => (
                 <option key={district._id} value={district._id}>
@@ -656,6 +691,23 @@ const MemberListPage = () => {
                   {prakoshth.nameHi ? ` (${prakoshth.nameHi})` : ''}
                 </option>
               ))}
+            </select>
+          </div>
+
+          {/* Membership Status */}
+          <div className="min-w-0">
+            <label className="mb-1.5 block text-xs font-medium text-gray-600">
+              {t('admin.memberList.columns.membershipStatus')}
+            </label>
+            <select
+              value={selectedMembershipStatus}
+              onChange={(e) => handleMembershipStatusChange(e.target.value)}
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+            >
+              <option value="">All statuses</option>
+              <option value="PENDING">PENDING</option>
+              <option value="APPROVED">APPROVED</option>
+              <option value="REJECTED">REJECTED</option>
             </select>
           </div>
         </div>
@@ -698,24 +750,17 @@ const MemberListPage = () => {
           </thead>
 
           <tbody {...getTableBodyProps()} className="divide-y divide-gray-200">
-            {loading ? (
-              <tr>
-                <td
-                  colSpan={columns.length}
-                  className="py-10 text-center text-sm text-gray-500"
-                >
-                  Loading members...
-                </td>
-              </tr>
-            ) : rows.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={columns.length}
-                  className="py-10 text-center text-sm font-medium text-gray-500"
-                >
-                  {CONSTANTS.NO_DATA_MESSAGE}
-                </td>
-              </tr>
+            {rows.length === 0 ? (
+              !loading ? (
+                <tr>
+                  <td
+                    colSpan={columns.length}
+                    className="py-10 text-center text-sm font-medium text-gray-500"
+                  >
+                    {CONSTANTS.NO_DATA_MESSAGE}
+                  </td>
+                </tr>
+              ) : null
             ) : (
               rows.map((row) => {
                 prepareRow(row);

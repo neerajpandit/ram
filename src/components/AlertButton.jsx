@@ -11,9 +11,10 @@ import {
   HiMiniShieldExclamation,
 } from 'react-icons/hi2';
 import { Link } from 'react-router-dom';
-import CONSTANTS from '../constants.json';
+import { useConstants } from '../i18n/useConstants';
 
 const AlertButton = () => {
+  const CONSTANTS = useConstants();
   const [alerts, setAlerts] = useState([]);
   const [isAlertsModalOpen, setIsAlertsModalOpen] = useState(false);
   const [modalPosition, setModalPosition] = useState({ top: 0, left: 0 });

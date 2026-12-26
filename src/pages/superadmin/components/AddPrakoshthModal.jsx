@@ -4,7 +4,7 @@ import * as Yup from 'yup';
 import { RxCross1 } from 'react-icons/rx';
 import toast from 'react-hot-toast';
 import { useDispatch } from 'react-redux';
-import CONSTANTS from '../../../constants.json';
+import { useConstants } from '../../../i18n/useConstants';
 import { addPrakoshth, updatePrakoshth } from '../../../redux/apis/prakoshth';
 
 const AddPrakoshthModal = ({
@@ -13,6 +13,7 @@ const AddPrakoshthModal = ({
   setRecallApi,
   recallApi,
 }) => {
+  const CONSTANTS = useConstants();
   const dispatch = useDispatch();
 
   const initialValues = {

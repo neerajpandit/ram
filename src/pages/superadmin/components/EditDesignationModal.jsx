@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X, Save } from 'lucide-react';
+import { useTranslation } from '../../../i18n/useTranslation';
 
 const LEVELS = [
   { value: 'NATIONAL', label: 'National' },
@@ -313,8 +314,8 @@ const EditDesignationModal = ({ isOpen, designation, onClose, onSubmit }) => {
                 }
                 className={inputClass}
               >
-                <option value="true">Active</option>
-                <option value="false">Inactive</option>
+                <option value="true">{t('admin.common.active')}</option>
+                <option value="false">{t('admin.common.inactive')}</option>
               </select>
             </div>
           </div>

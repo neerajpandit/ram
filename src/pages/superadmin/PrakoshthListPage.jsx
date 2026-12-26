@@ -4,12 +4,13 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useTable } from 'react-table';
 
-import CONSTANTS from '../../constants.json';
+import { useConstants } from '../../i18n/useConstants';
 import Pagination from '../../components/Pagination';
 // import Search from '../../components/Search';
 import Underline from '../../components/Underline';
 import { fetchPrakoshthList } from '../../redux/apis/prakoshth';
 import AddPrakoshthModal from './components/AddPrakoshthModal';
+import { useTranslation } from '../../i18n/useTranslation';
 
 const Search = ({ searchInput = '', onSearch, placeHolder }) => {
   const [value, setValue] = useState(searchInput);
@@ -36,6 +37,8 @@ const Search = ({ searchInput = '', onSearch, placeHolder }) => {
 };
 
 const PrakoshthListPage = () => {
+  const { t } = useTranslation();
+  const CONSTANTS = useConstants();
   const dispatch = useDispatch();
 
   const { userRole } = useSelector((state) => state.userDetailsSlice.details);
@@ -102,7 +105,7 @@ const PrakoshthListPage = () => {
   const columns = useMemo(
     () => [
       {
-        Header: 'Sr. No',
+        Header: t('admin.common.srNo'),
         accessor: 'srNo',
         Cell: ({ row }) => (
           <span>
@@ -113,11 +116,6 @@ const PrakoshthListPage = () => {
       {
         Header: 'Prakoshth Name',
         accessor: 'nameEn',
-        Cell: ({ row }) => (
-          <span>
-            {row.original.nameEn} / {row.original.nameHi}
-          </span>
-        ),
         Cell: ({ row }) =>
           row ? (
             <div>
@@ -139,7 +137,8 @@ const PrakoshthListPage = () => {
       {
         Header: 'Status',
         accessor: 'status',
-        Cell: ({ value }) => (value ? 'Active' : 'Deactive'),
+        Cell: ({ value }) =>
+          value ? t('admin.common.active') : t('admin.common.deactive'),
       },
 
       {

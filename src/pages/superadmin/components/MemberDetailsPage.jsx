@@ -95,6 +95,7 @@
 // );
 
 // const MemberDetailsPage = () => {
+//   const { t } = useTranslation();
 //   const { id } = useParams();
 //   const dispatch = useDispatch();
 
@@ -416,31 +417,31 @@
 //               </h3>
 
 //               <div className="grid grid-cols-1 gap-7 sm:grid-cols-2">
-//                 <InfoBlock label="Full Name" value={member.name} />
+//                 <InfoBlock label={t('profile.fields.fullName')} value={member.name} />
 
 //                 <InfoBlock
-//                   label="Father / Husband Name"
+//                   label={t('profile.fields.fatherName')}
 //                   value={member.fatherOrHusbandName}
 //                 />
 
-//                 <InfoBlock label="Phone Number" value={member.phoneNumber} />
+//                 <InfoBlock label={t('profile.fields.phone')} value={member.phoneNumber} />
 
-//                 <InfoBlock label="Email" value={member.email} />
+//                 <InfoBlock label={t('profile.fields.email')} value={member.email} />
 
 //                 <InfoBlock
-//                   label="Age"
+//                   label={t('profile.fields.age')}
 //                   value={member.age ? `${member.age} Years` : 'N/A'}
 //                 />
 
-//                 <InfoBlock label="PIN Code" value={member.pinCode} />
+//                 <InfoBlock label={t('profile.fields.pin')} value={member.pinCode} />
 
 //                 <InfoBlock
-//                   label="Application Number"
+//                   label={t('profile.fields.applicationNo')}
 //                   value={member.applicationNo}
 //                 />
 
 //                 <InfoBlock
-//                   label="Application Date"
+//                   label={t('profile.fields.dateOfForm')}
 //                   value={formatDate(member.formDate)}
 //                 />
 //               </div>
@@ -455,17 +456,17 @@
 
 //               <div className="grid grid-cols-1 gap-7 sm:grid-cols-2">
 //                 <InfoBlock
-//                   label="Prakoshth / Cell"
+//                   label={t('profile.fields.prakoshth')}
 //                   value={member.prakoshth?.nameEn}
 //                   subValue={member.prakoshth?.nameHi}
 //                 />
 
-//                 <InfoBlock label="Reference Code" value={member.ref_code} />
+//                 <InfoBlock label={t('join.labels.refCode')} value={member.ref_code} />
 
-//                 <InfoBlock label="Member Status" value={status.toUpperCase()} />
+//                 <InfoBlock label={t('profile.fields.membershipStatus')} value={status.toUpperCase()} />
 
 //                 <InfoBlock
-//                   label="Registered On"
+//                   label={t('profile.fields.joinedDate')}
 //                   value={formatDate(member.createdAt)}
 //                 />
 //               </div>
@@ -480,23 +481,23 @@
 
 //               <div className="mb-8 grid grid-cols-1 gap-7 sm:grid-cols-2">
 //                 <InfoBlock
-//                   label="State"
+//                   label={t('profile.fields.state')}
 //                   value={member.state?.nameEn || member.state?.name}
 //                   subValue={member.state?.nameHi}
 //                 />
 
 //                 <InfoBlock
-//                   label="District"
+//                   label={t('profile.fields.district')}
 //                   value={member.district?.nameEn || member.district?.name}
 //                   subValue={member.district?.nameHi}
 //                 />
 
 //                 <InfoBlock
-//                   label="Registered Location"
+//                   label={t('profile.fields.location')}
 //                   value={member.location}
 //                 />
 
-//                 <InfoBlock label="PIN Code" value={member.pinCode} />
+//                 <InfoBlock label={t('profile.fields.pin')} value={member.pinCode} />
 //               </div>
 
 //               <div className="border-t border-gray-100 pt-6">
@@ -560,6 +561,7 @@ import {
 import { fetchMemberDetails } from '../../../redux/apis/member';
 import { updateUserByAdmin } from '../../../redux/apis/user';
 import apiClient from '../../../utils/axois';
+import { useTranslation } from '../../../i18n/useTranslation';
 
 // --------------------------------------------------
 // Constants
@@ -659,6 +661,7 @@ const InfoBlock = ({ label, value, subValue }) => (
 // --------------------------------------------------
 
 const MemberDetailsPage = () => {
+  const { t } = useTranslation();
   const { id } = useParams();
   const dispatch = useDispatch();
 
@@ -684,9 +687,11 @@ const MemberDetailsPage = () => {
   // Fetch Member Details
   // --------------------------------------------------
 
-  const loadMemberDetails = async () => {
+  const loadMemberDetails = async ({ background = false } = {}) => {
     try {
-      setLoading(true);
+      if (!background) {
+        setLoading(true);
+      }
 
       const res = await dispatch(fetchMemberDetails(id));
 
@@ -702,7 +707,9 @@ const MemberDetailsPage = () => {
 
       setMember(null);
     } finally {
-      setLoading(false);
+      if (!background) {
+        setLoading(false);
+      }
     }
   };
 
@@ -810,17 +817,17 @@ const MemberDetailsPage = () => {
     const userId = getUserAuthId(member?.userAuth);
 
     if (!userId) {
-      toast.error('User authentication ID is not available.');
+      toast.error(t('toast.authIdMissing'));
       return;
     }
 
     if (!accountForm.fullName.trim()) {
-      toast.error('Full name is required.');
+      toast.error(t('toast.fullNameRequired'));
       return;
     }
 
     if (!accountForm.phoneNumber.trim()) {
-      toast.error('Phone number is required.');
+      toast.error(t('toast.phoneRequired'));
       return;
     }
 
@@ -828,12 +835,12 @@ const MemberDetailsPage = () => {
       accountForm.email &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(accountForm.email)
     ) {
-      toast.error('Please enter a valid email address.');
+      toast.error(t('toast.invalidEmail'));
       return;
     }
 
     if (!ACCOUNT_STATUSES.includes(accountForm.accountStatus)) {
-      toast.error('Invalid account status.');
+      toast.error(t('toast.invalidAccountStatus'));
       return;
     }
 
@@ -855,19 +862,11 @@ const MemberDetailsPage = () => {
         throw new Error(result?.message || 'Unable to update account.');
       }
 
-      // Update local account data
-      setMember((prev) => ({
-        ...prev,
-        userAuth: {
-          ...(typeof prev.userAuth === 'object' ? prev.userAuth : {}),
-          _id: userId,
-          ...payload,
-        },
-      }));
-
       setShowEditModal(false);
 
-      toast.success('Member account updated successfully.');
+      toast.success(t('toast.memberUpdated'));
+
+      await loadMemberDetails({ background: true });
     } catch (error) {
       console.error('Account update error:', error);
 
@@ -891,16 +890,9 @@ const MemberDetailsPage = () => {
   // Loading State
   // --------------------------------------------------
 
+  // Initial fetch: global Loader (HomePage / Redux) handles UI; avoid duplicate spinners.
   if (loading) {
-    return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-        <LoaderCircle size={38} className="animate-spin text-orange-500" />
-
-        <p className="text-sm font-medium text-gray-500">
-          Fetching member records...
-        </p>
-      </div>
-    );
+    return null;
   }
 
   // --------------------------------------------------
@@ -1078,31 +1070,43 @@ const MemberDetailsPage = () => {
               </h3>
 
               <div className="grid grid-cols-1 gap-7 sm:grid-cols-2">
-                <InfoBlock label="Full Name" value={member.fullName} />
+                <InfoBlock
+                  label={t('profile.fields.fullName')}
+                  value={member.fullName}
+                />
 
                 <InfoBlock
-                  label="Father / Husband Name"
+                  label={t('profile.fields.fatherName')}
                   value={member.fatherOrHusbandName}
                 />
 
-                <InfoBlock label="Phone Number" value={member.phoneNumber} />
-
-                <InfoBlock label="Email" value={member.email} />
+                <InfoBlock
+                  label={t('profile.fields.phone')}
+                  value={member.phoneNumber}
+                />
 
                 <InfoBlock
-                  label="Age"
+                  label={t('profile.fields.email')}
+                  value={member.email}
+                />
+
+                <InfoBlock
+                  label={t('profile.fields.age')}
                   value={member.age ? `${member.age} Years` : 'N/A'}
                 />
 
-                <InfoBlock label="PIN Code" value={member.pinCode} />
+                <InfoBlock
+                  label={t('profile.fields.pin')}
+                  value={member.pinCode}
+                />
 
                 <InfoBlock
-                  label="Application Number"
+                  label={t('profile.fields.applicationNo')}
                   value={member.applicationNo}
                 />
 
                 <InfoBlock
-                  label="Application Date"
+                  label={t('profile.fields.dateOfForm')}
                   value={formatDate(member.formDate)}
                 />
               </div>
@@ -1117,17 +1121,23 @@ const MemberDetailsPage = () => {
 
               <div className="grid grid-cols-1 gap-7 sm:grid-cols-2">
                 <InfoBlock
-                  label="Prakoshth / Cell"
+                  label={t('profile.fields.prakoshth')}
                   value={member.prakoshth?.nameEn}
                   subValue={member.prakoshth?.nameHi}
                 />
 
-                <InfoBlock label="Reference Code" value={member.ref_code} />
-
-                <InfoBlock label="Member Status" value={status.toUpperCase()} />
+                <InfoBlock
+                  label={t('join.labels.refCode')}
+                  value={member.ref_code}
+                />
 
                 <InfoBlock
-                  label="Registered On"
+                  label={t('profile.fields.membershipStatus')}
+                  value={status.toUpperCase()}
+                />
+
+                <InfoBlock
+                  label={t('profile.fields.joinedDate')}
                   value={formatDate(member.createdAt)}
                 />
               </div>
@@ -1142,23 +1152,26 @@ const MemberDetailsPage = () => {
 
               <div className="mb-8 grid grid-cols-1 gap-7 sm:grid-cols-2">
                 <InfoBlock
-                  label="State"
+                  label={t('profile.fields.state')}
                   value={member.state?.nameEn || member.state?.name}
                   subValue={member.state?.nameHi}
                 />
 
                 <InfoBlock
-                  label="District"
+                  label={t('profile.fields.district')}
                   value={member.district?.nameEn || member.district?.name}
                   subValue={member.district?.nameHi}
                 />
 
                 <InfoBlock
-                  label="Registered Location"
+                  label={t('profile.fields.location')}
                   value={member.location}
                 />
 
-                <InfoBlock label="PIN Code" value={member.pinCode} />
+                <InfoBlock
+                  label={t('profile.fields.pin')}
+                  value={member.pinCode}
+                />
               </div>
 
               <div className="border-t border-gray-100 pt-6">
@@ -1419,7 +1432,9 @@ const MemberDetailsPage = () => {
                     <Save size={18} />
                   )}
 
-                  {accountUpdating ? 'Saving Changes...' : 'Save Changes'}
+                  {accountUpdating
+                    ? t('admin.common.savingChanges')
+                    : t('admin.common.saveChanges')}
                 </button>
               </div>
             </form>

@@ -3,6 +3,7 @@ import { Field, useFormikContext } from 'formik';
 import { ArrowRight, Upload, UserRound, X } from 'lucide-react';
 import { useDispatch } from 'react-redux';
 import toast from 'react-hot-toast';
+import { useTranslation } from '../../../i18n/useTranslation';
 
 import {
   fetchStateList,
@@ -22,6 +23,7 @@ const requiredFields = [
 ];
 
 const MemberStep1 = ({ nextStep }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const {
@@ -104,12 +106,12 @@ const MemberStep1 = ({ nextStep }) => {
           setStateList(response.data || []);
           setStatesLoaded(true);
         } else {
-          toast.error(response?.message || 'Failed to load states');
+          toast.error(response?.message || t('toast.loadStatesFailed'));
         }
       } catch (error) {
         if (active) {
           console.error('State loading error:', error);
-          toast.error('Unable to load states');
+          toast.error(t('toast.unableLoadStates'));
         }
       } finally {
         if (active) {
@@ -155,12 +157,12 @@ const MemberStep1 = ({ nextStep }) => {
           setDistrictList(response.data || []);
           setDistrictsLoaded(true);
         } else {
-          toast.error(response?.message || 'Failed to load districts');
+          toast.error(response?.message || t('toast.loadDistrictsFailed'));
         }
       } catch (error) {
         if (active) {
           console.error('District loading error:', error);
-          toast.error('Unable to load districts');
+          toast.error(t('toast.unableLoadDistricts'));
         }
       } finally {
         if (active) {
@@ -210,13 +212,13 @@ const MemberStep1 = ({ nextStep }) => {
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
     if (!allowedTypes.includes(file.type)) {
-      toast.error('Please select a JPG, PNG or WEBP image.');
+      toast.error(t('join.imageTypeError'));
       event.currentTarget.value = '';
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Photograph must be smaller than 5 MB.');
+      toast.error(t('join.imageSizeError'));
       event.currentTarget.value = '';
       return;
     }
@@ -237,7 +239,7 @@ const MemberStep1 = ({ nextStep }) => {
     }
   };
 
-  // Continue to next step
+  // {t('memberStep1.continue')} to next step
   const handleContinue = async () => {
     const validationErrors = await validateForm();
 
@@ -257,19 +259,19 @@ const MemberStep1 = ({ nextStep }) => {
     });
 
     if (invalidFields.length > 0) {
-      toast.error('Please complete all required fields.');
+      toast.error(t('join.completeRequired'));
       return;
     }
 
     if (!phoneValid) {
       setFieldTouched('phoneNumber', true);
-      toast.error('Enter a valid 10-digit mobile number.');
+      toast.error(t('validation.phoneInvalid10Dot'));
       return;
     }
 
     if (!pinValid) {
       setFieldTouched('pinCode', true);
-      toast.error('Enter a valid 6-digit PIN code.');
+      toast.error(t('validation.pinInvalid6'));
       return;
     }
 
@@ -279,7 +281,7 @@ const MemberStep1 = ({ nextStep }) => {
       statesLoading ||
       districtsLoading
     ) {
-      toast.error('Please wait until State and District data loads.');
+      toast.error(t('join.waitStateDistrict'));
       return;
     }
 
@@ -297,10 +299,10 @@ const MemberStep1 = ({ nextStep }) => {
 
           <div>
             <h3 className="text-xl font-bold text-[#631919]">
-              Member Information
+              {t('memberStep1.heading')}
             </h3>
             <p className="text-xs text-gray-500">
-              Enter your details to register as a member.
+              {t('memberStep1.headingDesc')}
             </p>
           </div>
         </div>
@@ -313,7 +315,7 @@ const MemberStep1 = ({ nextStep }) => {
       {/* Member fields */}
       <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
         <InputWrapper
-          label="Full Name / पूरा नाम"
+          label={t('join.labels.fullName')}
           required
           error={errors.name}
           touched={touched.name}
@@ -321,7 +323,7 @@ const MemberStep1 = ({ nextStep }) => {
           <Field
             name="name"
             type="text"
-            placeholder="Enter full name"
+            placeholder={t('memberStep1.placeholders.fullName')}
             autoComplete="name"
             className="custom-input"
             onChange={handleChange}
@@ -330,7 +332,7 @@ const MemberStep1 = ({ nextStep }) => {
         </InputWrapper>
 
         <InputWrapper
-          label="Phone Number / फोन नंबर"
+          label={t('join.labels.phone')}
           required
           error={errors.phoneNumber}
           touched={touched.phoneNumber}
@@ -342,7 +344,7 @@ const MemberStep1 = ({ nextStep }) => {
                 type="tel"
                 inputMode="numeric"
                 maxLength={10}
-                placeholder="Enter 10-digit mobile number"
+                placeholder={t('memberStep1.placeholders.phone')}
                 className="custom-input"
                 onChange={handlePhoneChange}
                 onBlur={handleBlur}
@@ -351,12 +353,12 @@ const MemberStep1 = ({ nextStep }) => {
           </Field>
 
           {touched.phoneNumber && values.phoneNumber && !phoneValid && (
-            <FieldError>Enter a valid 10-digit mobile number.</FieldError>
+            <FieldError>{t('validation.phoneInvalid10Dot')}</FieldError>
           )}
         </InputWrapper>
 
         <InputWrapper
-          label="Father / Husband Name / पिता या पति का नाम"
+          label={t('join.labels.fatherName')}
           required
           error={errors.fatherOrHusbandName}
           touched={touched.fatherOrHusbandName}
@@ -364,7 +366,7 @@ const MemberStep1 = ({ nextStep }) => {
           <Field
             name="fatherOrHusbandName"
             type="text"
-            placeholder="Enter father or husband name"
+            placeholder={t('memberStep1.placeholders.fatherName')}
             className="custom-input"
             onChange={handleChange}
             onBlur={handleBlur}
@@ -372,14 +374,14 @@ const MemberStep1 = ({ nextStep }) => {
         </InputWrapper>
 
         <InputWrapper
-          label="Email Address / ईमेल"
+          label={t('join.labels.email')}
           error={errors.email}
           touched={touched.email}
         >
           <Field
             name="email"
             type="email"
-            placeholder="Enter email address"
+            placeholder={t('memberStep1.placeholders.email')}
             autoComplete="email"
             className="custom-input"
             onChange={handleChange}
@@ -388,7 +390,7 @@ const MemberStep1 = ({ nextStep }) => {
         </InputWrapper>
 
         <InputWrapper
-          label="Password / पासवर्ड"
+          label={t('join.labels.password')}
           required
           error={errors.password}
           touched={touched.password}
@@ -397,7 +399,7 @@ const MemberStep1 = ({ nextStep }) => {
             name="password"
             type="password"
             autoComplete="new-password"
-            placeholder="Create account password"
+            placeholder={t('memberStep1.placeholders.password')}
             className="custom-input"
             onChange={handleChange}
             onBlur={handleBlur}
@@ -405,7 +407,7 @@ const MemberStep1 = ({ nextStep }) => {
         </InputWrapper>
 
         <InputWrapper
-          label="State / राज्य"
+          label={t('join.labels.state')}
           required
           error={errors.state}
           touched={touched.state}
@@ -420,7 +422,9 @@ const MemberStep1 = ({ nextStep }) => {
             disabled={statesLoading || !statesLoaded}
           >
             <option value="">
-              {statesLoading ? 'Loading states...' : 'Select State'}
+              {statesLoading
+                ? t('admin.common.loadingStates')
+                : t('memberStep1.selectState')}
             </option>
 
             {stateList.map((state) => (
@@ -432,7 +436,7 @@ const MemberStep1 = ({ nextStep }) => {
         </InputWrapper>
 
         <InputWrapper
-          label="District / जिला"
+          label={t('join.labels.district')}
           required
           error={errors.district}
           touched={touched.district}
@@ -448,10 +452,10 @@ const MemberStep1 = ({ nextStep }) => {
           >
             <option value="">
               {!values.state
-                ? 'Select state first'
+                ? t('admin.common.selectStateFirst')
                 : districtsLoading
-                  ? 'Loading districts...'
-                  : 'Select District'}
+                  ? t('admin.common.loadingDistricts')
+                  : t('memberStep1.selectDistrict')}
             </option>
 
             {districtList.map((district) => (
@@ -463,7 +467,7 @@ const MemberStep1 = ({ nextStep }) => {
         </InputWrapper>
 
         <InputWrapper
-          label="PIN Code / पिन कोड"
+          label={t('join.labels.pin')}
           required
           error={errors.pinCode}
           touched={touched.pinCode}
@@ -475,7 +479,7 @@ const MemberStep1 = ({ nextStep }) => {
                 type="text"
                 inputMode="numeric"
                 maxLength={6}
-                placeholder="Enter 6-digit PIN code"
+                placeholder={t('memberStep1.placeholders.pin')}
                 className="custom-input"
                 onChange={handlePinChange}
                 onBlur={handleBlur}
@@ -484,12 +488,12 @@ const MemberStep1 = ({ nextStep }) => {
           </Field>
 
           {touched.pinCode && values.pinCode && !pinValid && (
-            <FieldError>Enter a valid 6-digit PIN code.</FieldError>
+            <FieldError>{t('editProfile.validation.pin')}</FieldError>
           )}
         </InputWrapper>
 
         <InputWrapper
-          label="City / Village / शहर या गांव"
+          label={t('join.labels.city')}
           required
           error={errors.location}
           touched={touched.location}
@@ -497,7 +501,7 @@ const MemberStep1 = ({ nextStep }) => {
           <Field
             name="location"
             type="text"
-            placeholder="Enter city or village"
+            placeholder={t('memberStep1.placeholders.city')}
             className="custom-input"
             onChange={handleChange}
             onBlur={handleBlur}
@@ -506,7 +510,7 @@ const MemberStep1 = ({ nextStep }) => {
 
         <div className="sm:col-span-2">
           <InputWrapper
-            label="Full Address / पूरा आवासीय पता"
+            label={t('join.labels.address')}
             required
             error={errors.address}
             touched={touched.address}
@@ -515,7 +519,7 @@ const MemberStep1 = ({ nextStep }) => {
               name="address"
               as="textarea"
               rows={3}
-              placeholder="House number, street, area, landmark..."
+              placeholder={t('memberStep1.addressPlaceholder')}
               className="custom-input min-h-[100px] resize-y"
               onChange={handleChange}
               onBlur={handleBlur}
@@ -523,11 +527,11 @@ const MemberStep1 = ({ nextStep }) => {
           </InputWrapper>
         </div>
 
-        <InputWrapper label="Reference Code / रेफरेंस कोड (Optional)">
+        <InputWrapper label={t('memberStep1.refCodeOptional')}>
           <Field
             name="ref_code"
             type="text"
-            placeholder="Enter reference code"
+            placeholder={t('memberStep1.placeholders.refCode')}
             className="custom-input"
             onChange={handleChange}
             onBlur={handleBlur}
@@ -535,7 +539,7 @@ const MemberStep1 = ({ nextStep }) => {
         </InputWrapper>
 
         {/* Avatar upload */}
-        <InputWrapper label="Member Photograph / सदस्य की फोटो (Optional)">
+        <InputWrapper label={t('memberStep1.photoOptional')}>
           <label
             htmlFor="member-avatar-input"
             className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border border-dashed border-orange-300 bg-orange-50/40 px-4 py-3 transition hover:bg-orange-50"
@@ -543,7 +547,7 @@ const MemberStep1 = ({ nextStep }) => {
             <Upload size={18} className="shrink-0 text-[#FF7700]" />
 
             <span className="min-w-0 truncate text-sm text-gray-600">
-              {values.avatar?.name || 'Choose photograph'}
+              {values.avatar?.name || t('join.choosePhoto')}
             </span>
 
             <input
@@ -556,14 +560,14 @@ const MemberStep1 = ({ nextStep }) => {
           </label>
 
           <p className="mt-1 text-[10px] text-gray-400">
-            JPG, PNG or WEBP · Maximum size 5 MB
+            {t('memberStep1.imageFormatHint')}
           </p>
 
           {avatarPreview && (
             <div className="mt-3 flex items-center gap-3 rounded-xl border border-orange-100 bg-orange-50/40 p-3">
               <img
                 src={avatarPreview}
-                alt="Member photograph preview"
+                alt={t('memberStep1.photoPreviewAlt')}
                 className="h-20 w-20 rounded-xl border object-cover"
               />
 
@@ -581,7 +585,7 @@ const MemberStep1 = ({ nextStep }) => {
                   onClick={handleRemoveAvatar}
                   className="mt-2 text-xs font-semibold text-red-600 hover:text-red-700"
                 >
-                  Remove photograph
+                  {t('memberStep1.removePhoto')}
                 </button>
               </div>
             </div>
@@ -593,11 +597,15 @@ const MemberStep1 = ({ nextStep }) => {
       <div className="mt-8 border-t border-gray-100 pt-5">
         <div className="mb-3 flex items-center justify-between">
           <p className="text-xs text-gray-400">
-            <span className="text-red-500">*</span> Required fields
+            <span className="text-red-500">*</span>{' '}
+            {t('memberStep1.requiredFields')}
           </p>
 
           <p className="text-xs font-semibold text-gray-500">
-            {completedCount}/{requiredFields.length} required fields completed
+            {t('memberStep1.progress', {
+              done: completedCount,
+              total: requiredFields.length,
+            })}
           </p>
         </div>
 
@@ -620,13 +628,13 @@ const MemberStep1 = ({ nextStep }) => {
               : 'cursor-not-allowed bg-gray-200 text-gray-400'
           }`}
         >
-          Continue to Prakoshth
+          {t('memberStep1.continueToPrakoshth')}
           <ArrowRight size={18} />
         </button>
 
         {!isStepComplete && (
           <p className="mt-3 text-center text-xs text-gray-400">
-            Complete all required fields correctly to continue.
+            {t('memberStep1.completeToContinue')}
           </p>
         )}
       </div>

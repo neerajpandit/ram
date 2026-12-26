@@ -1,19 +1,19 @@
 import React from 'react';
+import { useTranslation } from '../i18n/useTranslation';
 
 const Pagination = ({ pagination, onPageChange }) => {
+  const { t } = useTranslation();
   const { currentPage, totalPages, limit, totalCount } = pagination;
+  const from = totalCount === 0 ? 0 : (currentPage - 1) * limit + 1;
+  const to = Math.min(currentPage * limit, totalCount);
 
   return (
     <div className="flex items-center justify-between mt-4">
-      {/* Display total results */}
       <div className="text-sm text-gray-600">
-        Showing {(currentPage - 1) * limit + 1} to{' '}
-        {Math.min(currentPage * limit, totalCount)} of {totalCount} results
+        {t('pagination.showing', { from, to, total: totalCount })}
       </div>
 
-      {/* Pagination buttons */}
       <div className="flex items-center gap-2">
-        {/* Previous Button */}
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
@@ -23,15 +23,13 @@ const Pagination = ({ pagination, onPageChange }) => {
               : 'bg-gray-100 hover:bg-gray-200 text-gray-800'
           }`}
         >
-          Prev
+          {t('pagination.prev')}
         </button>
 
-        {/* Current Page */}
         <button className="px-3 py-1 rounded-md bg-blue-500 text-white cursor-default">
           {currentPage}
         </button>
 
-        {/* Next Button */}
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages || totalPages === 0}
@@ -41,7 +39,7 @@ const Pagination = ({ pagination, onPageChange }) => {
               : 'bg-gray-100 hover:bg-gray-200 text-gray-800'
           }`}
         >
-          Next
+          {t('pagination.next')}
         </button>
       </div>
     </div>

@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { Toaster } from 'react-hot-toast';
 import { Outlet } from 'react-router-dom';
 import Header from '../../components/Header';
-import Sidebar from '../../components/Sidebar';
+import Sidebar, { MobileBottomNav } from '../../components/Sidebar';
 import Loader from '../../components/Loader';
 
 function HomePage() {
@@ -18,7 +18,7 @@ function HomePage() {
       <div className="flex flex-1 overflow-hidden bg-slate-100">
         {/* Sidebar */}
         <div
-          className={`p-4 pr-0 overflow-auto transition-width duration-300 ${
+          className={`hidden md:block p-4 pr-0 overflow-auto transition-width duration-300 ${
             toggleSidebar ? 'w-20' : 'w-60'
           }`}
         >
@@ -30,7 +30,7 @@ function HomePage() {
           </div>
         </div>
         {/* Main content area */}
-        <main className="p-4 flex-1 min-w-[25%]">
+        <main className="p-4 flex-1 min-w-[25%] max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]">
           <div className="p-2 rounded-xl shadow-md bg-white h-full overflow-y-scroll hide-scrollbar">
             <Outlet />
           </div>
@@ -38,6 +38,7 @@ function HomePage() {
       </div>
       <Toaster />
       {loader && <Loader />}
+      <MobileBottomNav />
     </div>
   );
 }

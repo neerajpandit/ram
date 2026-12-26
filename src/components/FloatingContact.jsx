@@ -1,17 +1,17 @@
 import React from 'react';
 import { Phone } from 'lucide-react';
+import { useTranslation } from '../i18n/useTranslation';
 
-const CONTACT_PHONE = '+91 8679280439'; // Replace with your number
+const CONTACT_PHONE = '+91 8679280439';
 const WHATSAPP_NO = '+91 9044629110';
 
 const FloatingContact = () => {
+  const { t } = useTranslation();
   const phoneNumber = CONTACT_PHONE.replace(/\D/g, '');
   const whatsappNumber = WHATSAPP_NO.replace(/\D/g, '');
 
   const handleWhatsApp = () => {
-    const message = encodeURIComponent(
-      'Hello, I want to know more about Rashtriya Adhikar Morcha.'
-    );
+    const message = encodeURIComponent(t('floatingContact.whatsappMessage'));
 
     window.open(
       `https://wa.me/${whatsappNumber}?text=${message}`,
@@ -22,11 +22,10 @@ const FloatingContact = () => {
 
   return (
     <div className="fixed bottom-6 right-5 z-[9999] flex flex-col gap-3">
-      {/* Call Button */}
       <a
         href={`tel:+${phoneNumber}`}
-        aria-label="Call us"
-        title="Call us"
+        aria-label={t('floatingContact.callAria')}
+        title={t('floatingContact.callTitle')}
         className="flex h-14 w-14 items-center justify-center rounded-full
         bg-blue-600 text-white shadow-lg transition-all duration-300
         hover:scale-110 hover:bg-blue-700"
@@ -34,17 +33,15 @@ const FloatingContact = () => {
         <Phone size={25} />
       </a>
 
-      {/* WhatsApp Button */}
       <button
         type="button"
         onClick={handleWhatsApp}
-        aria-label="Chat on WhatsApp"
-        title="Chat on WhatsApp"
+        aria-label={t('floatingContact.whatsappAria')}
+        title={t('floatingContact.whatsappTitle')}
         className="flex h-14 w-14 items-center justify-center rounded-full
         bg-[#25D366] text-white shadow-lg transition-all duration-300
         hover:scale-110 hover:bg-[#1ebe5d]"
       >
-        {/* WhatsApp SVG */}
         <svg
           viewBox="0 0 32 32"
           width="29"

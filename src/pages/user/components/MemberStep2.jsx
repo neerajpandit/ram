@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useFormikContext } from 'formik';
 import toast from 'react-hot-toast';
+import { useTranslation } from '../../../i18n/useTranslation';
 
 import { fetchPrakoshthList } from '../../../redux/apis/prakoshth';
 
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 
 const MemberStep2 = ({ prevStep, nextStep }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const dropdownRef = useRef(null);
 
@@ -39,7 +41,7 @@ const MemberStep2 = ({ prevStep, nextStep }) => {
       );
 
       if (!response?.success) {
-        throw new Error(response?.message || 'Unable to load Prakoshth list.');
+        throw new Error(response?.message || t('toast.loadPrakoshthFailed'));
       }
 
       const list = response?.data?.prakoshths || [];
@@ -47,7 +49,7 @@ const MemberStep2 = ({ prevStep, nextStep }) => {
       setPrakoshthList(list.filter((item) => item.status));
     } catch (error) {
       console.error('Prakoshth loading error:', error);
-      setLoadError(error?.message || 'Failed to load Prakoshth list.');
+      setLoadError(error?.message || t('memberStep2.loadError'));
     } finally {
       setIsLoading(false);
     }
@@ -97,7 +99,7 @@ const MemberStep2 = ({ prevStep, nextStep }) => {
 
   const handleContinue = () => {
     if (!values.prakoshth) {
-      toast.error('Please select a Prakoshth to continue.');
+      toast.error(t('join.selectPrakoshth'));
       return;
     }
 
@@ -114,10 +116,10 @@ const MemberStep2 = ({ prevStep, nextStep }) => {
 
           <div>
             <h3 className="text-2xl font-black text-[#631919]">
-              Select Your Prakoshth
+              {t('memberStep2.heading')}
             </h3>
             <p className="mt-1 text-sm text-gray-400">
-              Choose your preferred organization wing.
+              {t('memberStep2.headingDesc')}
             </p>
           </div>
         </div>
@@ -129,13 +131,13 @@ const MemberStep2 = ({ prevStep, nextStep }) => {
 
       <div className="relative" ref={dropdownRef}>
         <label className="mb-2 block text-sm font-bold text-gray-700">
-          Select Prakoshth <span className="text-red-500">*</span>
+          {t('memberStep2.title')} <span className="text-red-500">*</span>
         </label>
 
         {isLoading ? (
           <div className="flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-4 text-sm text-gray-400">
             <LoaderCircle size={19} className="animate-spin text-orange-500" />
-            Loading Prakoshth...
+            {t('join.loadingPrakoshth')}
           </div>
         ) : loadError ? (
           <div className="rounded-xl border border-red-100 bg-red-50 p-4">
@@ -147,7 +149,7 @@ const MemberStep2 = ({ prevStep, nextStep }) => {
               className="inline-flex items-center gap-2 text-sm font-bold text-orange-600"
             >
               <RefreshCw size={15} />
-              Try Again
+              {t('memberStep2.tryAgain')}
             </button>
           </div>
         ) : (
@@ -174,11 +176,13 @@ const MemberStep2 = ({ prevStep, nextStep }) => {
                             ? ` / ${selectedPrakoshth.nameHi}`
                             : ''
                         }`
-                      : 'Select your Prakoshth'}
+                      : t('memberStep2.selectPrakoshthPlaceholder')}
                   </p>
 
                   <p className="text-xs text-gray-400">
-                    {prakoshthList.length} active categories available
+                    {t('memberStep2.activeCategories', {
+                      count: prakoshthList.length,
+                    })}
                   </p>
                 </div>
               </div>
@@ -205,7 +209,7 @@ const MemberStep2 = ({ prevStep, nextStep }) => {
                       autoFocus
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
-                      placeholder="Search Prakoshth..."
+                      placeholder={t('join.searchPrakoshth')}
                       className="w-full rounded-lg bg-gray-50 py-3 pl-10 pr-10 text-sm outline-none focus:ring-2 focus:ring-orange-200"
                     />
 
@@ -229,7 +233,7 @@ const MemberStep2 = ({ prevStep, nextStep }) => {
                         className="mx-auto mb-2 text-gray-300"
                       />
                       <p className="text-sm font-semibold text-gray-500">
-                        No Prakoshth found
+                        {t('join.noPrakoshth')}
                       </p>
                     </div>
                   ) : (
@@ -275,7 +279,7 @@ const MemberStep2 = ({ prevStep, nextStep }) => {
           <Check size={20} className="shrink-0 text-green-600" />
           <div>
             <p className="text-xs font-semibold text-green-700">
-              Selected Prakoshth
+              {t('memberStep2.selectedLabel')}
             </p>
             <p className="text-sm font-bold text-gray-800">
               {selectedPrakoshth.nameEn}
@@ -293,7 +297,7 @@ const MemberStep2 = ({ prevStep, nextStep }) => {
           className="flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-bold text-gray-500 transition hover:bg-gray-100 hover:text-[#631919]"
         >
           <ChevronLeft size={19} />
-          BACK
+          {t('memberStep2.back')}
         </button>
 
         <button
@@ -302,7 +306,7 @@ const MemberStep2 = ({ prevStep, nextStep }) => {
           disabled={isLoading || Boolean(loadError) || !values.prakoshth}
           className="flex items-center justify-center gap-2 rounded-xl bg-[#631919] px-8 py-4 font-bold text-white transition hover:bg-[#4d1313] disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Continue to Declaration
+          {t('memberStep2.continueToDeclaration')}
           <ArrowRight size={18} />
         </button>
       </div>

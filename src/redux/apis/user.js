@@ -69,20 +69,32 @@ export const newUser = (payload) => async (dispatch) => {
   }
 };
 
-export const updateCurrentUser = (id, payload) => async (dispatch) => {
-  dispatch(startLoading());
+export const updateCurrentUser =
+  (id, payload, avatarFile = null) =>
+  async (dispatch) => {
+    dispatch(startLoading());
 
-  try {
-    const response = await apiClient.patch(`/member/${id}`, payload);
-    return response.data;
-  } catch (error) {
-    console.error('Update member error:', error);
-    handleApiError(error);
-    throw error;
-  } finally {
-    dispatch(stopLoading());
-  }
-};
+    try {
+      let requestBody = payload;
+
+      if (avatarFile instanceof File) {
+        const formData = new FormData();
+        formData.append('member', JSON.stringify(payload.member || {}));
+        formData.append('user', JSON.stringify(payload.user || {}));
+        formData.append('avatar', avatarFile, avatarFile.name);
+        requestBody = formData;
+      }
+
+      const response = await apiClient.patch(`/member/${id}`, requestBody);
+      return response.data;
+    } catch (error) {
+      console.error('Update member error:', error);
+      handleApiError(error);
+      throw error;
+    } finally {
+      dispatch(stopLoading());
+    }
+  };
 
 export const updateUserByAdmin = (userId, payload) => async (dispatch) => {
   dispatch(startLoading());

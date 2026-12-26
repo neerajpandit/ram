@@ -29,6 +29,7 @@ import { createPositionAssignment } from '../../redux/apis/positionAssignment';
 
 // Add this thunk in your Prakoshth Redux API file.
 import { fetchPrakoshthList } from '../../redux/apis/prakoshth';
+import { useTranslation } from '../../i18n/useTranslation';
 
 // --------------------------------------------------
 // CONSTANTS
@@ -184,6 +185,7 @@ const FormField = ({
 // --------------------------------------------------
 
 const AssignDesignationPage = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const [form, setForm] = useState(INITIAL_FORM);
@@ -287,7 +289,7 @@ const AssignDesignationPage = () => {
         if (response?.success) {
           setStateList(extractList(response, 'states'));
         } else {
-          toast.error(response?.message || 'Unable to load states');
+          toast.error(response?.message || t('toast.unableLoadStates'));
         }
       } catch (error) {
         if (active) {
@@ -473,7 +475,7 @@ const AssignDesignationPage = () => {
         if (response?.success) {
           setDistrictList(extractList(response, 'districts'));
         } else {
-          toast.error(response?.message || 'Unable to load districts');
+          toast.error(response?.message || t('toast.unableLoadDistricts'));
         }
       } catch (error) {
         if (active) {
@@ -581,12 +583,12 @@ const AssignDesignationPage = () => {
 
   const validateNewMember = () => {
     if (!newMember.name.trim()) {
-      toast.error('Member name is required');
+      toast.error(t('toast.memberNameRequired'));
       return false;
     }
 
     if (!/^[6-9]\d{9}$/.test(newMember.phoneNumber.trim())) {
-      toast.error('Enter a valid 10-digit Indian mobile number');
+      toast.error(t('toast.indianMobile10'));
       return false;
     }
 
@@ -594,12 +596,12 @@ const AssignDesignationPage = () => {
       newMember.email.trim() &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newMember.email.trim())
     ) {
-      toast.error('Enter a valid email address');
+      toast.error(t('toast.invalidEmail'));
       return false;
     }
 
     if (newMember.password.length < 8) {
-      toast.error('Temporary password must be at least 8 characters');
+      toast.error(t('toast.tempPasswordMin'));
       return false;
     }
 
@@ -607,13 +609,13 @@ const AssignDesignationPage = () => {
       const age = Number(newMember.age);
 
       if (!Number.isInteger(age) || age < 18 || age > 120) {
-        toast.error('Enter a valid age between 18 and 120');
+        toast.error(t('toast.validAgeRange'));
         return false;
       }
     }
 
     if (newMember.pinCode && !/^[1-9]\d{5}$/.test(newMember.pinCode.trim())) {
-      toast.error('Enter a valid PIN code');
+      toast.error(t('toast.validPinCode'));
       return false;
     }
 
@@ -622,7 +624,7 @@ const AssignDesignationPage = () => {
 
   const validateDates = () => {
     if (!form.startDate || !form.endDate) {
-      toast.error('Start date and end date are required');
+      toast.error(t('toast.datesRequired'));
       return false;
     }
 
@@ -630,12 +632,12 @@ const AssignDesignationPage = () => {
     const endDate = new Date(form.endDate);
 
     if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
-      toast.error('Please enter valid dates');
+      toast.error(t('toast.enterValidDates'));
       return false;
     }
 
     if (endDate <= startDate) {
-      toast.error('End date must be after start date');
+      toast.error(t('toast.endAfterStart'));
       return false;
     }
 
@@ -645,7 +647,7 @@ const AssignDesignationPage = () => {
   const validateForm = () => {
     if (isExistingMember) {
       if (!selectedMember || !form.member) {
-        toast.error('Please select an existing member');
+        toast.error(t('toast.selectExistingMember'));
         return false;
       }
     }
@@ -655,27 +657,27 @@ const AssignDesignationPage = () => {
     }
 
     if (!form.level) {
-      toast.error('Please select organizational level');
+      toast.error(t('toast.selectLevel'));
       return false;
     }
 
     if (!form.designation || !selectedDesignation) {
-      toast.error('Please select designation');
+      toast.error(t('toast.selectDesignation'));
       return false;
     }
 
     if (!isNational && !form.state) {
-      toast.error('Please select organizational state');
+      toast.error(t('toast.selectOrgState'));
       return false;
     }
 
     if (needsDistrict && !form.district) {
-      toast.error('Please select organizational district');
+      toast.error(t('toast.selectOrgDistrict'));
       return false;
     }
 
     if (isLocalLevel && !form.localUnitName.trim()) {
-      toast.error('Please enter local unit name');
+      toast.error(t('toast.localUnitRequired'));
       return false;
     }
 
@@ -685,7 +687,7 @@ const AssignDesignationPage = () => {
       form.appointmentOrderUrl.trim() &&
       !/^https?:\/\/.+/i.test(form.appointmentOrderUrl.trim())
     ) {
-      toast.error('Please enter a valid document URL');
+      toast.error(t('toast.invalidDocUrl'));
       return false;
     }
 
@@ -1014,12 +1016,7 @@ const AssignDesignationPage = () => {
 
                 {memberDropdownOpen && !selectedMember && (
                   <div className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg">
-                    {membersLoading ? (
-                      <div className="flex items-center justify-center gap-2 p-4 text-sm text-gray-500">
-                        <LoaderCircle size={17} className="animate-spin" />
-                        Searching members...
-                      </div>
-                    ) : memberList.length > 0 ? (
+                    {membersLoading ? null : memberList.length > 0 ? (
                       memberList.map((item) => (
                         <button
                           type="button"
@@ -1194,7 +1191,7 @@ const AssignDesignationPage = () => {
                   >
                     <option value="">
                       {prakoshthLoading
-                        ? 'Loading Prakoshth...'
+                        ? t('admin.common.loadingPrakoshth')
                         : 'Select Prakoshth'}
                     </option>
 
@@ -1272,7 +1269,7 @@ const AssignDesignationPage = () => {
                 >
                   <option value="">
                     {designationsLoading
-                      ? 'Loading designations...'
+                      ? t('admin.common.loadingDesignations')
                       : !form.level
                         ? 'Select level first'
                         : 'Select designation'}
@@ -1367,7 +1364,9 @@ const AssignDesignationPage = () => {
                     className={inputClass}
                   >
                     <option value="">
-                      {statesLoading ? 'Loading states...' : 'Select state'}
+                      {statesLoading
+                        ? t('admin.common.loadingStates')
+                        : t('admin.common.selectState')}
                     </option>
 
                     {stateList.map((item) => (
@@ -1394,7 +1393,7 @@ const AssignDesignationPage = () => {
                         {!form.state
                           ? 'Select state first'
                           : districtsLoading
-                            ? 'Loading districts...'
+                            ? t('admin.common.loadingDistricts')
                             : 'Select district'}
                       </option>
 

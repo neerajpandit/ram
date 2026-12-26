@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from '../../i18n/useTranslation';
 import { useDispatch } from 'react-redux';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
@@ -14,23 +15,12 @@ import {
   Info,
 } from 'lucide-react';
 
-import Navbar from './components/Navbar';
 import { fetchStateList, fetchDistrictList } from '../../redux/apis/stateDist';
 import { fetchDesignationList } from '../../redux/apis/designation';
 import {
   applyForPosition,
   fetchMyPositionApplications,
 } from '../../redux/apis/positionApplication';
-
-const LEVELS = [
-  { value: 'NATIONAL', label: 'National' },
-  { value: 'STATE', label: 'State' },
-  { value: 'DISTRICT', label: 'District' },
-  { value: 'NAGAR_NIKAY', label: 'Nagar Nikay' },
-  { value: 'BLOCK', label: 'Block' },
-  { value: 'GRAM_PANCHAYAT', label: 'Gram Panchayat' },
-  { value: 'TEHSIL', label: 'Tehsil' },
-];
 
 const initialValues = {
   designation: '',
@@ -46,38 +36,6 @@ const initialValues = {
 
 const localLevels = ['NAGAR_NIKAY', 'BLOCK', 'GRAM_PANCHAYAT', 'TEHSIL'];
 const districtLevels = ['DISTRICT', ...localLevels];
-
-const validationSchema = Yup.object({
-  designation: Yup.string().required('Please select a designation'),
-  level: Yup.string()
-    .oneOf(LEVELS.map((x) => x.value))
-    .required('Please select an organizational level'),
-  state: Yup.string().when('level', {
-    is: (level) => Boolean(level && level !== 'NATIONAL'),
-    then: (schema) => schema.required('Please select a state'),
-    otherwise: (schema) => schema.notRequired(),
-  }),
-  district: Yup.string().when('level', {
-    is: (level) => districtLevels.includes(level),
-    then: (schema) => schema.required('Please select a district'),
-    otherwise: (schema) => schema.notRequired(),
-  }),
-  localUnitName: Yup.string().when('level', {
-    is: (level) => localLevels.includes(level),
-    then: (schema) => schema.trim().required('Local unit name is required'),
-    otherwise: (schema) => schema.notRequired(),
-  }),
-  applicationReason: Yup.string()
-    .trim()
-    .min(20, 'Please write at least 20 characters')
-    .max(2000)
-    .required('Application reason is required'),
-  experience: Yup.string().max(2000).notRequired(),
-  declarationAccepted: Yup.boolean().oneOf(
-    [true],
-    'Please accept the declaration'
-  ),
-});
 
 const inputClass =
   'w-full rounded-xl border border-gray-200 bg-white px-3.5 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-orange-400 focus:ring-2 focus:ring-orange-100 disabled:cursor-not-allowed disabled:bg-gray-50';
@@ -112,7 +70,61 @@ const SectionHeading = ({ icon: Icon, title, description }) => (
 );
 
 const ApplyForPost = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
+
+  const LEVELS = useMemo(
+    () => [
+      { value: 'NATIONAL', label: t('applyForPost.levels.national') },
+      { value: 'STATE', label: t('applyForPost.levels.state') },
+      { value: 'DISTRICT', label: t('applyForPost.levels.district') },
+      { value: 'NAGAR_NIKAY', label: t('applyForPost.levels.nagarNikay') },
+      { value: 'BLOCK', label: t('applyForPost.levels.block') },
+      {
+        value: 'GRAM_PANCHAYAT',
+        label: t('applyForPost.levels.gramPanchayat'),
+      },
+      { value: 'TEHSIL', label: t('applyForPost.levels.tehsil') },
+    ],
+    [t]
+  );
+
+  const validationSchema = useMemo(
+    () =>
+      Yup.object({
+        designation: Yup.string().required(t('applyForPost.selectDesignation')),
+        level: Yup.string()
+          .oneOf(LEVELS.map((x) => x.value))
+          .required(t('applyForPost.selectLevel')),
+        state: Yup.string().when('level', {
+          is: (level) => Boolean(level && level !== 'NATIONAL'),
+          then: (schema) => schema.required(t('applyForPost.selectState')),
+          otherwise: (schema) => schema.notRequired(),
+        }),
+        district: Yup.string().when('level', {
+          is: (level) => districtLevels.includes(level),
+          then: (schema) => schema.required(t('applyForPost.selectDistrict')),
+          otherwise: (schema) => schema.notRequired(),
+        }),
+        localUnitName: Yup.string().when('level', {
+          is: (level) => localLevels.includes(level),
+          then: (schema) =>
+            schema.trim().required(t('applyForPost.localUnitRequired')),
+          otherwise: (schema) => schema.notRequired(),
+        }),
+        applicationReason: Yup.string()
+          .trim()
+          .min(20, t('applyForPost.reasonMin20'))
+          .max(2000)
+          .required(t('applyForPost.reasonRequired')),
+        experience: Yup.string().max(2000).notRequired(),
+        declarationAccepted: Yup.boolean().oneOf(
+          [true],
+          t('applyForPost.acceptDeclaration')
+        ),
+      }),
+    [t, LEVELS]
+  );
   const [designationList, setDesignationList] = useState([]);
   const [stateList, setStateList] = useState([]);
   const [districtList, setDistrictList] = useState([]);
@@ -133,7 +145,7 @@ const ApplyForPost = () => {
         if (!active) return;
         if (!response?.success)
           throw new Error(
-            response?.message || 'Unable to load your applications'
+            response?.message || t('applyForPost.loadApplicationsFailed')
           );
         const list =
           response?.data?.applications ||
@@ -144,7 +156,7 @@ const ApplyForPost = () => {
       } catch (error) {
         if (active)
           toast.error(
-            error?.message || 'Unable to load your previous applications'
+            error?.message || t('applyForPost.loadPreviousApplicationsFailed')
           );
       } finally {
         if (active) setApplicationsLoading(false);
@@ -163,9 +175,10 @@ const ApplyForPost = () => {
         const stateResponse = await dispatch(fetchStateList({ limit: 100 }));
         if (!active) return;
         if (stateResponse?.success) setStateList(stateResponse.data || []);
-        else toast.error(stateResponse?.message || 'Failed to load states');
+        else toast.error(stateResponse?.message || t('toast.loadStatesFailed'));
       } catch (error) {
-        if (active) toast.error(error?.message || 'Unable to load form data');
+        if (active)
+          toast.error(error?.message || t('toast.loadFormDataFailed'));
       } finally {
         if (active) setStatesLoading(false);
       }
@@ -189,9 +202,9 @@ const ApplyForPost = () => {
         fetchDistrictList({ state: stateId, limit: 100 })
       );
       if (response?.success) setDistrictList(response.data || []);
-      else toast.error(response?.message || 'Failed to load districts');
+      else toast.error(response?.message || t('toast.loadDistrictsFailed'));
     } catch (error) {
-      toast.error(error?.message || 'Unable to load districts');
+      toast.error(error?.message || t('toast.unableLoadDistricts'));
     } finally {
       setDistrictsLoading(false);
     }
@@ -238,9 +251,7 @@ const ApplyForPost = () => {
       if (
         isAlreadyApplied(values.designation, values.level, selectedLocation)
       ) {
-        toast.error(
-          'You have already applied for this position at this level and location.'
-        );
+        toast.error(t('applyForPost.alreadyApplied'));
         return;
       }
       const payload = {
@@ -260,19 +271,21 @@ const ApplyForPost = () => {
       };
       const response = await dispatch(applyForPosition(payload));
       if (!response?.success)
-        throw new Error(response?.message || 'Application submission failed');
+        throw new Error(
+          response?.message || t('applyForPost.submissionFailed')
+        );
       const application = response?.data?.application || response?.data || {};
       setSuccessData({ applicationNo: application.applicationNo || '' });
       setMyApplications((previous) => [application, ...previous]);
       resetForm();
       setDistrictList([]);
-      toast.success('Position application submitted successfully.');
+      toast.success(t('applyForPost.submitSuccess'));
     } catch (error) {
       console.error('Position application error:', error);
       toast.error(
         error?.response?.data?.message ||
           error?.message ||
-          'Unable to submit application'
+          t('applyForPost.submitFailed')
       );
     } finally {
       setSubmitting(false);
@@ -281,44 +294,28 @@ const ApplyForPost = () => {
 
   return (
     <div className="min-h-screen bg-[#FFFBF5] font-sans">
-      <Navbar />
       <main className="px-4 pb-10 pt-24 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl">
-          <header className="mb-7 text-center">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-orange-100 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#D76A23] shadow-sm">
-              <Flag size={15} /> Rashtriya Adhikar Morcha
-            </div>
-            <h1 className="text-2xl font-black tracking-tight text-[#631919] sm:text-3xl lg:text-4xl">
-              Apply for a Position
-            </h1>
-            <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-gray-500">
-              Select the designation and organizational area for which you want
-              to apply. Your application will be reviewed by the authorized
-              party office.
-            </p>
-          </header>
-
           <section className="mb-6 rounded-2xl border border-orange-100 bg-white p-4 shadow-sm sm:p-5">
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-[#631919]">
-                  Your Previous Position Applications
+                  {t('applyForPost.previousApplications')}
                 </h2>
                 <p className="mt-1 text-xs text-gray-500">
-                  Check the posts you have already applied for.
+                  {t('applyForPost.previousApplicationsDesc')}
                 </p>
               </div>
               <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-[#A64A13]">
-                {myApplications.length} Applied
+                {t('applyForPost.appliedCount', {
+                  count: myApplications.length,
+                })}
               </span>
             </div>
-            {applicationsLoading ? (
-              <p className="py-4 text-center text-sm text-gray-500">
-                Loading your applications...
-              </p>
-            ) : myApplications.length === 0 ? (
+            {applicationsLoading &&
+            myApplications.length === 0 ? null : myApplications.length === 0 ? (
               <p className="rounded-xl bg-gray-50 p-4 text-center text-sm text-gray-500">
-                You have not applied for any position yet.
+                {t('applyForPost.noApplicationsYet')}
               </p>
             ) : (
               <div className="space-y-3">
@@ -354,7 +351,7 @@ const ApplyForPost = () => {
                           {designation.nameEn ||
                             designation.designationName ||
                             designation.name ||
-                            'Position application'}
+                            t('applyForPost.positionFallback')}
                           {designation.nameHi ? ` / ${designation.nameHi}` : ''}
                         </p>
                         <p className="mt-1 text-xs text-gray-500">
@@ -363,7 +360,8 @@ const ApplyForPost = () => {
                         </p>
                         {application.applicationNo && (
                           <p className="mt-1 text-[11px] text-gray-400">
-                            Application No: {application.applicationNo}
+                            {t('applyForPost.applicationNo')}{' '}
+                            {application.applicationNo}
                           </p>
                         )}
                       </div>
@@ -398,12 +396,12 @@ const ApplyForPost = () => {
                   <section className="mb-7">
                     <SectionHeading
                       icon={BriefcaseBusiness}
-                      title="Position Details"
-                      description="Choose the designation and level at which you wish to serve."
+                      title={t('applyForPost.positionDetails')}
+                      description={t('applyForPost.designationDesc')}
                     />
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       <InputWrapper
-                        label="Organizational Level / संगठनात्मक स्तर"
+                        label={t('applyForPost.levelLabel')}
                         required
                         name="level"
                       >
@@ -434,7 +432,7 @@ const ApplyForPost = () => {
                               if (!response?.success)
                                 throw new Error(
                                   response?.message ||
-                                    'Unable to load designations'
+                                    t('applyForPost.loadDesignationsFailed')
                                 );
                               const list =
                                 response?.data?.designations ||
@@ -452,14 +450,17 @@ const ApplyForPost = () => {
                               );
                             } catch (error) {
                               toast.error(
-                                error?.message || 'Unable to load designations'
+                                error?.message ||
+                                  t('applyForPost.loadDesignationsFailed')
                               );
                             } finally {
                               setDesignationLoading(false);
                             }
                           }}
                         >
-                          <option value="">Select level first</option>
+                          <option value="">
+                            {t('applyForPost.selectLevelFirst')}
+                          </option>
                           {LEVELS.map((item) => (
                             <option key={item.value} value={item.value}>
                               {item.label}
@@ -468,7 +469,7 @@ const ApplyForPost = () => {
                         </Field>
                       </InputWrapper>
                       <InputWrapper
-                        label="Designation / पद"
+                        label={t('applyForPost.designationLabel')}
                         required
                         name="designation"
                       >
@@ -480,17 +481,17 @@ const ApplyForPost = () => {
                         >
                           <option value="">
                             {!values.level
-                              ? 'Select level first'
+                              ? t('applyForPost.selectLevelFirst')
                               : designationLoading
-                                ? 'Loading designations...'
-                                : 'Select designation'}
+                                ? t('applyForPost.loadingDesignations')
+                                : t('applyForPost.selectDesignationOption')}
                           </option>
                           {designationList.map((item) => (
                             <option key={item._id} value={item._id}>
                               {item.nameEn ||
                                 item.designationName ||
                                 item.name ||
-                                'Unnamed designation'}
+                                t('applyForPost.unnamedDesignation')}
                               {item.nameHi ? ` / ${item.nameHi}` : ''}
                             </option>
                           ))}
@@ -499,8 +500,7 @@ const ApplyForPost = () => {
                           !designationLoading &&
                           designationList.length === 0 && (
                             <p className="ml-1 text-xs text-amber-600">
-                              No active designations are available for this
-                              level.
+                              {t('applyForPost.noDesignationsForLevel')}
                             </p>
                           )}
                         {values.designation &&
@@ -515,8 +515,7 @@ const ApplyForPost = () => {
                               : null,
                           }) && (
                             <p className="ml-1 text-xs font-semibold text-red-600">
-                              You have already applied for this post at the
-                              selected level and location.
+                              {t('applyForPost.alreadyAppliedInline')}
                             </p>
                           )}
                       </InputWrapper>
@@ -527,19 +526,18 @@ const ApplyForPost = () => {
                   <section className="mb-7">
                     <SectionHeading
                       icon={MapPin}
-                      title="Requested Area"
-                      description="Select the geographical jurisdiction for the requested position."
+                      title={t('applyForPost.requestedArea')}
+                      description={t('applyForPost.jurisdictionDesc')}
                     />
                     {!values.level && (
                       <div className="mb-3 rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs text-blue-700">
-                        Select an organizational level to see the required
-                        location fields.
+                        {t('applyForPost.selectLevelForLocation')}
                       </div>
                     )}
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       {values.level && values.level !== 'NATIONAL' && (
                         <InputWrapper
-                          label="State / राज्य"
+                          label={t('applyForPost.stateLabel')}
                           required
                           name="state"
                         >
@@ -557,8 +555,8 @@ const ApplyForPost = () => {
                           >
                             <option value="">
                               {statesLoading
-                                ? 'Loading states...'
-                                : 'Select state'}
+                                ? t('admin.common.loadingStates')
+                                : t('admin.common.selectState')}
                             </option>
                             {stateList.map((item) => (
                               <option key={item._id} value={item._id}>
@@ -571,7 +569,7 @@ const ApplyForPost = () => {
                       )}
                       {districtLevels.includes(values.level) && (
                         <InputWrapper
-                          label="District / जिला"
+                          label={t('applyForPost.districtLabel')}
                           required
                           name="district"
                         >
@@ -583,10 +581,10 @@ const ApplyForPost = () => {
                           >
                             <option value="">
                               {!values.state
-                                ? 'Select state first'
+                                ? t('admin.common.selectStateFirst')
                                 : districtsLoading
-                                  ? 'Loading districts...'
-                                  : 'Select district'}
+                                  ? t('admin.common.loadingDistricts')
+                                  : t('admin.common.selectDistrict')}
                             </option>
                             {districtList.map((item) => (
                               <option key={item._id} value={item._id}>
@@ -600,24 +598,28 @@ const ApplyForPost = () => {
                       {localLevels.includes(values.level) && (
                         <>
                           <InputWrapper
-                            label="Local Unit Name / स्थानीय इकाई का नाम"
+                            label={t('applyForPost.localUnitNameLabel')}
                             required
                             name="localUnitName"
                           >
                             <Field
                               name="localUnitName"
                               className={inputClass}
-                              placeholder="Enter local unit name"
+                              placeholder={t(
+                                'applyForPost.localUnitPlaceholder'
+                              )}
                             />
                           </InputWrapper>
                           <InputWrapper
-                            label="Local Unit Code / स्थानीय इकाई कोड"
+                            label={t('applyForPost.localUnitCodeLabel')}
                             name="localUnitCode"
                           >
                             <Field
                               name="localUnitCode"
                               className={inputClass}
-                              placeholder="Code if available (optional)"
+                              placeholder={t(
+                                'applyForPost.localUnitCodePlaceholder'
+                              )}
                             />
                           </InputWrapper>
                         </>
@@ -625,8 +627,7 @@ const ApplyForPost = () => {
                     </div>
                     {values.level === 'NATIONAL' && (
                       <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs text-blue-700">
-                        National-level applications do not require state or
-                        district selection.
+                        {t('applyForPost.nationalNoLocation')}
                       </div>
                     )}
                   </section>
@@ -635,12 +636,12 @@ const ApplyForPost = () => {
                   <section className="mb-7">
                     <SectionHeading
                       icon={FileText}
-                      title="Application Information"
-                      description="Explain why you are applying and share relevant experience."
+                      title={t('applyForPost.applicationInfo')}
+                      description={t('applyForPost.motivationPlaceholder')}
                     />
                     <div className="space-y-4">
                       <InputWrapper
-                        label="Why do you want this position? / आप इस पद के लिए आवेदन क्यों करना चाहते हैं?"
+                        label={t('applyForPost.reasonLabel')}
                         required
                         name="applicationReason"
                       >
@@ -649,7 +650,7 @@ const ApplyForPost = () => {
                           name="applicationReason"
                           rows={5}
                           maxLength={2000}
-                          placeholder="Describe your motivation, contribution and plans..."
+                          placeholder={t('applyForPost.reasonPlaceholder')}
                           className={`${inputClass} resize-y`}
                         />
                         <p className="text-right text-[11px] text-gray-400">
@@ -657,7 +658,7 @@ const ApplyForPost = () => {
                         </p>
                       </InputWrapper>
                       <InputWrapper
-                        label="Previous Experience / पूर्व अनुभव"
+                        label={t('applyForPost.experienceLabel')}
                         name="experience"
                       >
                         <Field
@@ -665,7 +666,7 @@ const ApplyForPost = () => {
                           name="experience"
                           rows={4}
                           maxLength={2000}
-                          placeholder="Mention your organizational or social experience (optional)..."
+                          placeholder={t('applyForPost.experiencePlaceholder')}
                           className={`${inputClass} resize-y`}
                         />
                         <p className="text-right text-[11px] text-gray-400">
@@ -679,8 +680,8 @@ const ApplyForPost = () => {
                   <section className="mb-7">
                     <SectionHeading
                       icon={ShieldCheck}
-                      title="Declaration"
-                      description="Confirm that the information provided is accurate."
+                      title={t('applyForPost.declarationTitle')}
+                      description={t('applyForPost.declarationDesc')}
                     />
                     <label
                       className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition ${values.declarationAccepted ? 'border-green-300 bg-green-50' : 'border-orange-100 bg-orange-50/40 hover:border-orange-300'}`}
@@ -691,12 +692,7 @@ const ApplyForPost = () => {
                         className="mt-1 h-5 w-5 shrink-0 accent-[#631919]"
                       />
                       <span className="text-xs leading-6 text-gray-700">
-                        I declare that the information provided in this
-                        application is true and correct to the best of my
-                        knowledge. I understand that submitting this application
-                        does not guarantee appointment to the requested position
-                        and that the decision will be made by the authorized
-                        party authority.
+                        {t('applyForPost.declarationText')}
                       </span>
                     </label>
                     {touched.declarationAccepted &&
@@ -713,8 +709,7 @@ const ApplyForPost = () => {
                         size={17}
                         className="mt-0.5 shrink-0 text-orange-500"
                       />
-                      Your application will be submitted for review. You can
-                      check its status from your member dashboard.
+                      {t('applyForPost.reviewHint')}
                     </div>
                     <button
                       type="submit"
@@ -740,18 +735,17 @@ const ApplyForPost = () => {
                       {isSubmitting ? (
                         <>
                           <LoaderCircle size={19} className="animate-spin" />
-                          Submitting Application...
+                          {t('applyForPost.submitting')}
                         </>
                       ) : (
                         <>
                           <CheckCircle2 size={19} />
-                          Submit Position Application
+                          {t('applyForPost.submitButton')}
                         </>
                       )}
                     </button>
                     <p className="mt-3 text-center text-[11px] text-gray-400">
-                      By submitting, you confirm that all information is
-                      accurate.
+                      {t('applyForPost.submitAccurate')}
                     </p>
                   </div>
                 </Form>
@@ -771,18 +765,19 @@ const ApplyForPost = () => {
               <CheckCircle2 size={42} strokeWidth={2.5} />
             </div>
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-green-600">
-              Application received
+              {t('applyForPost.successEyebrow')}
             </p>
             <h2 className="mb-3 text-2xl font-black text-[#631919]">
-              Application submitted!
+              {t('applyForPost.successTitle')}
             </h2>
             <p className="mb-5 text-sm leading-6 text-gray-500">
-              Your position application has been submitted successfully. The
-              authorized party office will review it.
+              {t('applyForPost.successMessage')}
             </p>
             {successData.applicationNo && (
               <div className="mb-5 rounded-xl bg-orange-50 p-3">
-                <p className="text-xs text-gray-500">Application number</p>
+                <p className="text-xs text-gray-500">
+                  {t('applyForPost.successApplicationNo')}
+                </p>
                 <p className="mt-1 font-bold text-[#631919]">
                   {successData.applicationNo}
                 </p>
@@ -793,7 +788,7 @@ const ApplyForPost = () => {
               onClick={() => setSuccessData(null)}
               className="w-full rounded-xl bg-[#631919] py-3.5 text-sm font-black text-white transition hover:bg-[#7a2424]"
             >
-              DONE
+              {t('applyForPost.successDone')}
             </button>
           </div>
         </div>

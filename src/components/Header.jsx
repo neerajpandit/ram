@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import CONSTANTS from '../constants.json';
 import HeaderDropdown from './HeaderDropdown';
+import LanguageSwitcher from '../i18n/LanguageSwitcher';
 import ChangePassword from './ChangePassword';
 import AlertButton from './AlertButton.jsx';
 import { useSelector } from 'react-redux';
@@ -31,6 +31,7 @@ const Header = () => {
       <div className="flex gap-5 items-center">
         {/* {(userRole === '0' || userRole === '3') && <AlertButton />} */}
         {userRole === 0 || userRole === 3}
+        <LanguageSwitcher />
         <HeaderDropdown setModalOpen={setModalOpen} />
       </div>
       {/* Change Password Modal */}

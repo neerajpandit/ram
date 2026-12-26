@@ -32,12 +32,7 @@ import { fetchStateList, fetchDistrictList } from '../../redux/apis/stateDist';
 import { fetchPrakoshthList } from '../../redux/apis/prakoshth';
 
 import { addMember, downloadMemberForm } from '../../redux/apis/member';
-
-const DECLARATION_1 =
-  'I have true faith and allegiance to the Constitution of India and being influenced by the objectives of Rashtriya Adhikar Morcha (R.A.M.) and having faith in its constitution, I wish to become a member of the organization. I am above 18 years of age.';
-
-const DECLARATION_2 =
-  'I will deposit the annual membership fee of the organization as per ₹10/- (Rupees Ten only) for three membership years for the period from March 2026 to February 2029.';
+import { useTranslation } from '../../i18n/useTranslation';
 
 const getTodayDate = () => {
   const date = new Date();
@@ -64,46 +59,6 @@ const initialValues = {
   acceptedDeclaration1: false,
   acceptedDeclaration2: false,
 };
-
-const validationSchema = Yup.object({
-  fullName: Yup.string().trim().required('Full name is required'),
-
-  phoneNumber: Yup.string()
-    .matches(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number')
-    .required('Phone number is required'),
-
-  password: Yup.string()
-    .min(8, 'Password must be at least 8 characters')
-    .required('Password is required'),
-
-  fatherOrHusbandName: Yup.string()
-    .trim()
-    .required('Father or husband name is required'),
-
-  address: Yup.string().trim().required('Address is required'),
-
-  pinCode: Yup.string()
-    .matches(/^[1-9]\d{5}$/, 'Enter a valid 6-digit PIN code')
-    .required('PIN code is required'),
-
-  state: Yup.string().required('Please select a state'),
-
-  district: Yup.string().required('Please select a district'),
-
-  prakoshth: Yup.string().required('Please select a Prakoshth'),
-
-  declarence: Yup.string().required('Please accept both declarations'),
-
-  acceptedDeclaration1: Yup.boolean().oneOf(
-    [true],
-    'Please accept the first declaration'
-  ),
-
-  acceptedDeclaration2: Yup.boolean().oneOf(
-    [true],
-    'Please accept the second declaration'
-  ),
-});
 
 const InputWrapper = ({ label, required = false, children, fullName }) => (
   <div className="min-w-0 space-y-1.5">
@@ -138,7 +93,43 @@ const SectionHeading = ({ icon: Icon, title, description }) => (
 );
 
 const JoinMemberForm = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
+
+  const validationSchema = useMemo(
+    () =>
+      Yup.object({
+        fullName: Yup.string()
+          .trim()
+          .required(t('validation.fullNameRequired')),
+        phoneNumber: Yup.string()
+          .matches(/^[6-9]\d{9}$/, t('validation.phoneInvalid10'))
+          .required(t('validation.phoneRequired')),
+        password: Yup.string()
+          .min(8, t('validation.passwordMin8'))
+          .required(t('validation.passwordRequired')),
+        fatherOrHusbandName: Yup.string()
+          .trim()
+          .required(t('validation.fatherNameRequired')),
+        address: Yup.string().trim().required(t('validation.addressRequired')),
+        pinCode: Yup.string()
+          .matches(/^[1-9]\d{5}$/, t('validation.pinInvalid6'))
+          .required(t('validation.pinRequired')),
+        state: Yup.string().required(t('validation.stateRequired')),
+        district: Yup.string().required(t('validation.districtRequired')),
+        prakoshth: Yup.string().required(t('validation.prakoshthRequired')),
+        declarence: Yup.string().required(t('validation.declarationsRequired')),
+        acceptedDeclaration1: Yup.boolean().oneOf(
+          [true],
+          t('validation.declaration1Required')
+        ),
+        acceptedDeclaration2: Yup.boolean().oneOf(
+          [true],
+          t('validation.declaration2Required')
+        ),
+      }),
+    [t]
+  );
   const dropdownRef = useRef(null);
 
   const [stateList, setStateList] = useState([]);
@@ -177,12 +168,12 @@ const JoinMemberForm = () => {
         if (response?.success) {
           setStateList(response.data || []);
         } else {
-          toast.error(response?.message || 'Failed to load states');
+          toast.error(response?.message || t('toast.loadStatesFailed'));
         }
       } catch (error) {
         if (active) {
           console.error(error);
-          toast.error('Unable to load states');
+          toast.error(t('toast.unableLoadStates'));
         }
       } finally {
         if (active) setStatesLoading(false);
@@ -207,7 +198,7 @@ const JoinMemberForm = () => {
       );
 
       if (!response?.success) {
-        throw new Error(response?.message || 'Unable to load Prakoshth list');
+        throw new Error(response?.message || t('toast.loadPrakoshthFailed'));
       }
 
       const list = response?.data?.prakoshths || [];
@@ -215,7 +206,7 @@ const JoinMemberForm = () => {
       setPrakoshthList(list.filter((item) => item.status));
     } catch (error) {
       console.error(error);
-      setPrakoshthError(error?.message || 'Failed to load Prakoshth list');
+      setPrakoshthError(error?.message || t('memberStep2.loadError'));
     } finally {
       setPrakoshthLoading(false);
     }
@@ -278,7 +269,7 @@ const JoinMemberForm = () => {
       }
     } catch (error) {
       console.error(error);
-      toast.error('Unable to load districts');
+      toast.error(t('toast.unableLoadDistricts'));
     } finally {
       setDistrictsLoading(false);
     }
@@ -292,13 +283,13 @@ const JoinMemberForm = () => {
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
     if (!allowedTypes.includes(file.type)) {
-      toast.error('Please select a JPG, PNG or WEBP image.');
+      toast.error(t('join.imageTypeError'));
       event.currentTarget.value = '';
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Photograph must be smaller than 5 MB.');
+      toast.error(t('join.imageSizeError'));
       event.currentTarget.value = '';
       return;
     }
@@ -309,7 +300,7 @@ const JoinMemberForm = () => {
   const handleSubmit = async (values, { setSubmitting, resetForm }) => {
     try {
       if (!values.acceptedDeclaration1 || !values.acceptedDeclaration2) {
-        toast.error('Please accept both declarations.');
+        toast.error(t('join.acceptBoth'));
         return;
       }
 
@@ -363,7 +354,7 @@ const JoinMemberForm = () => {
       setAvatarPreview('');
       setDistrictList([]);
 
-      toast.success('Membership application submitted successfully.');
+      toast.success(t('join.successMessage'));
     } catch (error) {
       console.error('Member registration error:', error);
 
@@ -379,7 +370,7 @@ const JoinMemberForm = () => {
 
   const handleDownload = async () => {
     if (!submittedMemberId) {
-      toast.error('Application ID not found.');
+      toast.error(t('join.applicationIdMissing'));
       return;
     }
 
@@ -388,7 +379,7 @@ const JoinMemberForm = () => {
       await dispatch(downloadMemberForm(submittedMemberId));
     } catch (error) {
       console.error(error);
-      toast.error('Unable to download application.');
+      toast.error(t('join.downloadFailed'));
     } finally {
       setDownloading(false);
     }
@@ -396,7 +387,7 @@ const JoinMemberForm = () => {
 
   const handleShare = async () => {
     if (!navigator.share) {
-      toast.error('Sharing is not supported on this browser.');
+      toast.error(t('join.shareUnsupported'));
       return;
     }
 
@@ -408,7 +399,7 @@ const JoinMemberForm = () => {
       });
     } catch (error) {
       if (error.name !== 'AbortError') {
-        toast.error('Unable to share application.');
+        toast.error(t('join.shareFailed'));
       }
     }
   };
@@ -418,7 +409,9 @@ const JoinMemberForm = () => {
     setFieldValue('acceptedDeclaration2', second);
 
     const declarationText =
-      first && second ? `${DECLARATION_1}\n\n${DECLARATION_2}` : '';
+      first && second
+        ? `${t('join.declaration1')}\n\n${t('join.declaration2')}`
+        : '';
 
     setFieldValue('declarence', declarationText);
     setFieldTouched('declarence', true, false);
@@ -434,16 +427,15 @@ const JoinMemberForm = () => {
           <div className="mb-5 text-center">
             <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-orange-100 bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#D76A23] shadow-sm">
               <Flag size={15} />
-              RAM Membership
+              {t('join.badge')}
             </div>
 
             <h1 className="text-2xl font-black tracking-tight text-[#631919] sm:text-3xl lg:text-4xl">
-              Membership Registration
+              {t('join.title')}
             </h1>
 
             <p className="mx-auto mt-2 max-w-2xl text-xs leading-6 text-gray-500 sm:text-sm">
-              Become a part of Rashtriya Adhikar Morcha. Complete your
-              membership details and submit your application.
+              {t('join.subtitle')}
             </p>
           </div>
 
@@ -500,16 +492,19 @@ const JoinMemberForm = () => {
                     <section className="mb-6">
                       <SectionHeading
                         icon={UserRound}
-                        title="Personal Information"
-                        description="Provide your basic details for membership registration."
+                        title={t('join.personalInfo')}
+                        description={t('join.personalInfoDesc')}
                       />
 
                       <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
-                        <InputWrapper label="Full Name / पूरा नाम" required>
+                        <InputWrapper
+                          label={t('join.labels.fullName')}
+                          required
+                        >
                           <Field
                             name="fullName"
                             type="text"
-                            placeholder="Enter your full name"
+                            placeholder={t('editProfile.placeholders.fullName')}
                             autoComplete="fullName"
                             className="custom-input"
                             onChange={(event) => {
@@ -521,7 +516,7 @@ const JoinMemberForm = () => {
                           />
                         </InputWrapper>
 
-                        <InputWrapper label="Phone Number / फोन नंबर" required>
+                        <InputWrapper label={t('join.labels.phone')} required>
                           <input
                             name="phoneNumber"
                             type="tel"
@@ -537,7 +532,7 @@ const JoinMemberForm = () => {
                               setFieldValue('phoneNumber', value);
                             }}
                             onBlur={() => setFieldTouched('phoneNumber', true)}
-                            placeholder="Enter 10-digit mobile number"
+                            placeholder={t('editProfile.placeholders.phone')}
                             className="custom-input"
                           />
 
@@ -551,13 +546,15 @@ const JoinMemberForm = () => {
                         </InputWrapper>
 
                         <InputWrapper
-                          label="Father / Husband Name / पिता या पति का नाम"
+                          label={t('join.labels.fatherName')}
                           required
                         >
                           <Field
                             name="fatherOrHusbandName"
                             type="text"
-                            placeholder="Enter father or husband name"
+                            placeholder={t(
+                              'memberStep1.placeholders.fatherName'
+                            )}
                             className="custom-input"
                             onChange={(event) => {
                               const value = event.target.value
@@ -568,12 +565,15 @@ const JoinMemberForm = () => {
                           />
                         </InputWrapper>
 
-                        <InputWrapper label="Create Password / पासवर्ड" required>
+                        <InputWrapper
+                          label={t('join.labels.password')}
+                          required
+                        >
                           <Field
                             name="password"
                             type="password"
                             autoComplete="new-password"
-                            placeholder="Create min 8 length password"
+                            placeholder={t('memberStep1.placeholders.password')}
                             className="custom-input"
                           />
                           <small
@@ -593,7 +593,7 @@ const JoinMemberForm = () => {
                         {/* PHOTO UPLOAD */}
                         <div>
                           <label className="mb-1.5 ml-1 block text-xs font-bold text-gray-600">
-                            Member Photograph / सदस्य की फोटो
+                            {t('join.labels.photo')}
                           </label>
 
                           <label
@@ -606,7 +606,7 @@ const JoinMemberForm = () => {
                             />
 
                             <span className="min-w-0 truncate text-sm text-gray-600">
-                              {values.avatar?.name || 'Choose photograph'}
+                              {values.avatar?.name || t('join.choosePhoto')}
                             </span>
 
                             <input
@@ -643,14 +643,14 @@ const JoinMemberForm = () => {
                           </label>
 
                           <p className="mt-1 text-[10px] text-gray-400">
-                            JPG, PNG or WEBP · Maximum 5 MB
+                            {t('memberStep1.imageFormatHint')}
                           </p>
 
                           {avatarPreview && (
                             <div className="mt-2 flex items-center gap-2 rounded-lg border border-orange-100 bg-orange-50/40 p-2">
                               <img
                                 src={avatarPreview}
-                                alt="Member photograph preview"
+                                alt={t('memberStep1.photoPreviewAlt')}
                                 className="h-12 w-12 rounded-lg border object-cover"
                               />
 
@@ -680,7 +680,7 @@ const JoinMemberForm = () => {
                                   }}
                                   className="mt-1 text-xs font-semibold text-red-600"
                                 >
-                                  Remove photograph
+                                  {t('memberStep1.removePhoto')}
                                 </button>
                               </div>
                             </div>
@@ -695,12 +695,12 @@ const JoinMemberForm = () => {
                     <section className="mb-6">
                       <SectionHeading
                         icon={MapPin}
-                        title="Address Information"
-                        description="Enter your current residential address."
+                        title={t('join.addressInfo')}
+                        description={t('join.addressInfoDesc')}
                       />
 
                       <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
-                        <InputWrapper label="State / राज्य" required>
+                        <InputWrapper label={t('join.labels.state')} required>
                           <Field
                             name="state"
                             as="select"
@@ -723,7 +723,10 @@ const JoinMemberForm = () => {
                           </Field>
                         </InputWrapper>
 
-                        <InputWrapper label="District / जिला" required>
+                        <InputWrapper
+                          label={t('join.labels.district')}
+                          required
+                        >
                           <Field
                             name="district"
                             as="select"
@@ -747,7 +750,7 @@ const JoinMemberForm = () => {
                           </Field>
                         </InputWrapper>
 
-                        <InputWrapper label="PIN Code / पिन कोड" required>
+                        <InputWrapper label={t('join.labels.pin')} required>
                           <input
                             name="pinCode"
                             type="text"
@@ -762,7 +765,7 @@ const JoinMemberForm = () => {
                               setFieldValue('pinCode', value);
                             }}
                             onBlur={() => setFieldTouched('pinCode', true)}
-                            placeholder="Enter 6-digit PIN code"
+                            placeholder={t('memberStep1.placeholders.pin')}
                             className="custom-input"
                           />
 
@@ -772,11 +775,11 @@ const JoinMemberForm = () => {
                             </p>
                           )}
                         </InputWrapper>
-                        <InputWrapper label="Reference Code / रेफरेंस कोड (Optional)">
+                        <InputWrapper label={t('memberStep1.refCodeOptional')}>
                           <Field
                             name="ref_code"
                             type="text"
-                            placeholder="Enter reference code"
+                            placeholder={t('memberStep1.placeholders.refCode')}
                             className="custom-input"
                             onChange={(event) => {
                               const value = event.target.value.replace(
@@ -790,14 +793,14 @@ const JoinMemberForm = () => {
 
                         <div className="md:col-span-2">
                           <InputWrapper
-                            label="Full Address / पूरा आवासीय पता"
+                            label={t('join.labels.address')}
                             required
                           >
                             <Field
                               name="address"
                               as="textarea"
                               rows={3}
-                              placeholder="House number, street, area, landmark..."
+                              placeholder={t('memberStep1.addressPlaceholder')}
                               className="custom-input min-h-[72px] resize-y"
                               onChange={(event) => {
                                 const value = event.target.value
@@ -817,7 +820,7 @@ const JoinMemberForm = () => {
                     <section className="mb-6">
                       <div ref={dropdownRef} className="relative">
                         <label className="mb-2 block text-xs font-bold text-gray-600">
-                          Select Prakoshth / प्रकोष्ठ
+                          {t('join.labels.prakoshth')}
                           <span className="ml-1 text-red-500">*</span>
                         </label>
 
@@ -827,7 +830,7 @@ const JoinMemberForm = () => {
                               size={18}
                               className="animate-spin text-orange-500"
                             />
-                            Loading Prakoshth...
+                            {t('join.loadingPrakoshth')}
                           </div>
                         ) : prakoshthError ? (
                           <div className="rounded-xl border border-red-100 bg-red-50 p-4">
@@ -841,7 +844,7 @@ const JoinMemberForm = () => {
                               className="inline-flex items-center gap-2 text-sm font-bold text-orange-600"
                             >
                               <RefreshCw size={15} />
-                              Try Again
+                              {t('memberStep2.tryAgain')}
                             </button>
                           </div>
                         ) : (
@@ -904,7 +907,7 @@ const JoinMemberForm = () => {
                                       onChange={(event) =>
                                         setPrakoshthSearch(event.target.value)
                                       }
-                                      placeholder="Search Prakoshth..."
+                                      placeholder="{t('join.searchPrakoshth')}"
                                       className="w-full rounded-lg bg-gray-50 py-3 pl-10 pr-10 text-sm outline-none focus:ring-2 focus:ring-orange-200"
                                     />
 
@@ -1019,8 +1022,8 @@ const JoinMemberForm = () => {
                     <section className="mb-6">
                       <SectionHeading
                         icon={FileText}
-                        title="Member Declaration"
-                        description="Please carefully read and accept both declarations."
+                        title={t('join.declarationSection')}
+                        description={t('join.declarationSectionDesc')}
                       />
 
                       <div className="space-y-3">
@@ -1044,7 +1047,7 @@ const JoinMemberForm = () => {
                           />
 
                           <span className="text-xs leading-5 text-gray-700">
-                            {DECLARATION_1}
+                            {t('join.declaration1')}
                           </span>
                         </label>
 
@@ -1068,7 +1071,7 @@ const JoinMemberForm = () => {
                           />
 
                           <span className="text-xs leading-5 text-gray-700">
-                            {DECLARATION_2}
+                            {t('join.declaration2')}
                           </span>
                         </label>
                       </div>

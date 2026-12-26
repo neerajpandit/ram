@@ -1,16 +1,19 @@
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
 import toast, { Toaster } from 'react-hot-toast';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { RxCross1 } from 'react-icons/rx';
-import CONSTANTS from '../constants.json';
+import { useConstants } from '../i18n/useConstants';
+import { useTranslation } from '../i18n/useTranslation';
 import { resetPassword } from '../redux/apis/auth';
 import { useDispatch } from 'react-redux';
 
 const ResetPassword = () => {
+  const CONSTANTS = useConstants();
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
 
@@ -20,18 +23,25 @@ const ResetPassword = () => {
 
   const navigate = useNavigate();
 
-  const validationSchema = Yup.object({
-    newPassword: Yup.string()
-      .min(8, 'Password must be at least 8 characters')
-      .matches(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/,
-        'Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character'
-      )
-      .required('New password is required'),
-    confirmPassword: Yup.string()
-      .oneOf([Yup.ref('newPassword'), null], 'Passwords must match')
-      .required('Confirm password is required'),
-  });
+  const validationSchema = useMemo(
+    () =>
+      Yup.object({
+        newPassword: Yup.string()
+          .min(8, t('validation.passwordMin8'))
+          .matches(
+            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/,
+            t('validation.passwordComplexity')
+          )
+          .required(t('validation.newPasswordRequired')),
+        confirmPassword: Yup.string()
+          .oneOf(
+            [Yup.ref('newPassword'), null],
+            t('validation.passwordsMustMatch')
+          )
+          .required(t('validation.confirmPasswordRequired')),
+      }),
+    [t]
+  );
 
   const initialValues = {
     newPassword: '',
@@ -42,9 +52,7 @@ const ResetPassword = () => {
     const payload = { ...values, token };
     dispatch(resetPassword(payload)).then((res) => {
       if (res.success) {
-        toast.success(
-          'Password reset successfully. You will be redirected to the login page.'
-        );
+        toast.success(t('resetPassword.success'));
         setTimeout(() => {
           navigate('/');
         }, 2000);
@@ -74,7 +82,6 @@ const ResetPassword = () => {
         >
           {({ isSubmitting }) => (
             <Form>
-              {/* New Password */}
               <div className="mb-3">
                 <div className="relative">
                   <label
@@ -87,7 +94,7 @@ const ResetPassword = () => {
                     type={showNewPassword ? 'text' : 'password'}
                     name="newPassword"
                     className="custom-input"
-                    placeholder="Enter new password"
+                    placeholder={t('changePassword.newPlaceholder')}
                   />
                   <span
                     className="absolute inset-y-0 right-3 top-6 flex items-center cursor-pointer"
@@ -106,7 +113,6 @@ const ResetPassword = () => {
                 />
               </div>
 
-              {/* Confirm Password */}
               <div className="mb-3">
                 <div className="relative">
                   <label
@@ -119,7 +125,7 @@ const ResetPassword = () => {
                     type={showConfirmPassword ? 'text' : 'password'}
                     name="confirmPassword"
                     className="custom-input"
-                    placeholder="Confirm new password"
+                    placeholder={t('changePassword.confirmPlaceholder')}
                   />
                   <span
                     className="absolute inset-y-0 right-3 top-6 flex items-center cursor-pointer"
@@ -154,7 +160,9 @@ const ResetPassword = () => {
                     type="submit"
                     disabled={isSubmitting}
                   >
-                    {isSubmitting ? 'Resetting...' : CONSTANTS.BUTTON.SAVE}
+                    {isSubmitting
+                      ? t('common.resetting')
+                      : CONSTANTS.BUTTON.SAVE}
                   </button>
                 </div>
               </div>

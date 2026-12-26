@@ -1,4 +1,8 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import {
+  createBrowserRouter,
+  Navigate,
+  RouterProvider,
+} from 'react-router-dom';
 import { lazy, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import Cookies from 'js-cookie';
@@ -24,6 +28,7 @@ import DesignationMemberList from '../pages/superadmin/DesignationMemberList';
 import DesignationMemberDetails from '../pages/superadmin/DesignationMemberDetails';
 import SuperAdminDashboard from '../pages/superadmin/DashboardPage';
 import ApplyForPost from '../pages/user/ApplyForPost';
+import VerifyMembershipPage from '../pages/user/VerifyMembershipPage';
 
 // Lazy load components
 const PublicOutlet = lazy(() => import('./PublicOutlet'));
@@ -114,6 +119,10 @@ const RouterComponent = () => {
       {
         path: '/events',
         element: <EnventPage />,
+      },
+      {
+        path: '/verify-membership/:token',
+        element: <VerifyMembershipPage />,
       },
 
       // Login
@@ -213,7 +222,7 @@ const RouterComponent = () => {
     ]);
   }, [userRole]);
 
-  return router;
+  return <RouterProvider router={router} />;
 };
 
 export default RouterComponent;

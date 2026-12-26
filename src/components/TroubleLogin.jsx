@@ -1,26 +1,34 @@
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import toast from 'react-hot-toast';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { RxCross1 } from 'react-icons/rx';
-import CONSTANTS from '../constants.json';
+import { useConstants } from '../i18n/useConstants';
+import { useTranslation } from '../i18n/useTranslation';
 import { sendLink } from '../redux/apis/auth';
 import { useDispatch } from 'react-redux';
 
 const TroubleLogin = ({ closeModal }) => {
+  const CONSTANTS = useConstants();
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [emailSent, setEmailSent] = useState(false);
 
-  const validationSchema = Yup.object({
-    emailOrUsername: Yup.string()
-      .required('Email or username is required')
-      .test(
-        'emailOrUsername',
-        'Enter a valid email or username',
-        (value) =>
-          /^[0-9]{8}$/.test(value) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-      ),
-  });
+  const validationSchema = useMemo(
+    () =>
+      Yup.object({
+        emailOrUsername: Yup.string()
+          .required(t('validation.emailOrUsernameRequired'))
+          .test(
+            'emailOrUsername',
+            t('validation.emailOrUsernameInvalid'),
+            (value) =>
+              /^[0-9]{8}$/.test(value) ||
+              /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+          ),
+      }),
+    [t]
+  );
 
   const initialValues = {
     emailOrUsername: '',
@@ -29,9 +37,7 @@ const TroubleLogin = ({ closeModal }) => {
   const handleSubmit = (values, { setSubmitting }) => {
     dispatch(sendLink(values)).then((res) => {
       if (res.success) {
-        toast.success(
-          'A password reset link has been sent successfully. Please check your email and follow the instructions to reset your password.'
-        );
+        toast.success(t('troubleLogin.resetLinkSuccess'));
         closeModal();
       } else {
         toast.error(res.message);
@@ -58,7 +64,7 @@ const TroubleLogin = ({ closeModal }) => {
 
         {emailSent ? (
           <p className="text-green-500 text-sm">
-            Check your email for the reset link.
+            {t('troubleLogin.emailSent')}
           </p>
         ) : (
           <Formik
@@ -68,13 +74,12 @@ const TroubleLogin = ({ closeModal }) => {
           >
             {({ isSubmitting }) => (
               <Form>
-                {/* Email / Username Input */}
                 <div className="mb-3">
                   <Field
                     type="text"
                     name="emailOrUsername"
                     className="custom-input"
-                    placeholder="Enter email or username"
+                    placeholder={t('troubleLogin.emailPlaceholder')}
                     onInput={(e) =>
                       (e.target.value = e.target.value.replace(/\s/g, ''))
                     }
@@ -102,7 +107,9 @@ const TroubleLogin = ({ closeModal }) => {
                       type="submit"
                       disabled={isSubmitting}
                     >
-                      {isSubmitting ? 'Sending...' : CONSTANTS.BUTTON.SEND_LINK}
+                      {isSubmitting
+                        ? t('common.sending')
+                        : CONSTANTS.BUTTON.SEND_LINK}
                     </button>
                   </div>
                 </div>

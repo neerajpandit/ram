@@ -1,10 +1,19 @@
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
+import { useMemo } from 'react';
 import { RxCross1 } from 'react-icons/rx';
 import toast from 'react-hot-toast';
-import CONSTANTS from '../constants.json';
+import { useConstants } from '../i18n/useConstants';
+import { useTranslation } from '../i18n/useTranslation';
 import { useDispatch } from 'react-redux';
 import { updateStatus } from '../redux/apis/object';
+
+const typeLabelKey = (type) => {
+  if (type === 'property type') return 'actionModal.propertyType';
+  if (type === 'additional charge') return 'actionModal.additionalCharge';
+  if (type === 'one time charge') return 'actionModal.oneTimeCharge';
+  return null;
+};
 
 const ActionModal = ({
   closeModal,
@@ -14,18 +23,25 @@ const ActionModal = ({
   setRecallApi,
   recallApi,
 }) => {
-  // Validation schema for Formik
-  const validationSchema = Yup.object({
-    status: Yup.string()
-      .oneOf(['0', '1'], 'Invalid status selected')
-      .required('Action is required'),
-  });
+  const CONSTANTS = useConstants();
+  const { t } = useTranslation();
+  const dispatch = useDispatch();
+
+  const validationSchema = useMemo(
+    () =>
+      Yup.object({
+        status: Yup.string()
+          .oneOf(['0', '1'], t('validation.invalidStatus'))
+          .required(t('validation.actionRequired')),
+      }),
+    [t]
+  );
 
   const initialValues = {
     status: currentStatus || '1',
   };
 
-  const dispatch = useDispatch();
+  const typeLabel = typeLabelKey(type) ? t(typeLabelKey(type)) : type;
 
   const handleSubmit = (values, { setSubmitting }) => {
     const payload = {};
@@ -66,7 +82,7 @@ const ActionModal = ({
           <RxCross1 />
         </button>
         <h3 className="mt-4 mb-6 text-gray-600 font-semibold uppercase">
-          {type} {CONSTANTS.MODAL_HEADING.ACTION_MODAL}
+          {typeLabel} {CONSTANTS.MODAL_HEADING.ACTION_MODAL}
         </h3>
         <Formik
           initialValues={initialValues}
@@ -75,7 +91,6 @@ const ActionModal = ({
         >
           {({ isSubmitting }) => (
             <Form>
-              {/* Dropdown for Choose Action */}
               <div className="mb-5">
                 <label
                   htmlFor="status"
@@ -87,10 +102,10 @@ const ActionModal = ({
                   as="select"
                   name="status"
                   className="custom-input text-xs uppercase text-gray-500 font-semibold"
-                  placeholder="Select an action"
+                  placeholder={t('actionModal.selectAction')}
                 >
-                  <option value="0" label="ACTIVE" />
-                  <option value="1" label="IN-ACTIVE" />
+                  <option value="0" label={t('status.active')} />
+                  <option value="1" label={t('status.inactive')} />
                 </Field>
                 <ErrorMessage
                   name="status"
@@ -99,10 +114,10 @@ const ActionModal = ({
                 />
               </div>
 
-              {/* Buttons */}
               <div className="flex gap-5 justify-between w-full">
                 <div className="flex-1">
                   <button
+                    type="button"
                     className="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 w-full"
                     onClick={closeModal}
                   >
@@ -115,7 +130,7 @@ const ActionModal = ({
                     type="submit"
                     disabled={isSubmitting}
                   >
-                    {isSubmitting ? 'Saving...' : CONSTANTS.BUTTON.SAVE}
+                    {isSubmitting ? t('common.saving') : CONSTANTS.BUTTON.SAVE}
                   </button>
                 </div>
               </div>
